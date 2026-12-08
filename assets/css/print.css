@@ -7,12 +7,18 @@
     --accent: #000000;
     --border: #000000;
   }
-  html { font-size: 75%; }
-  body { background: var(--bg); color: var(--fg); }
+  @page { margin: 15mm 17mm; }
+  html { font-size: 11pt; }
+  body { background: var(--bg); color: var(--fg); line-height: 1.4; }
+  .container { max-width: none; margin: 0; padding: 0; }
+  .section { padding-block: .5rem; }
+  .author-img { width: 20mm; height: 20mm; border: 0; box-shadow: none; }
+  .meta, .period { font-size: 10pt; }
   a { color: inherit; text-decoration: none; }
-  .no-print { display: none !important; }
-  .lang-switcher { display: none !important; }
-  #experience h3, #experience h4 { break-after: avoid; }
-  @page { size: A4; margin: 12mm 16mm; }
-  .container { max-width: none; padding: 0; }
+  .no-print, .lang-switcher { display: none !important; }
+
+  /* A role can span pages, but its heading and period belong with its opening lines. */
+  .employer, .role { display: block; }
+  h1, h2, h3, h4, .period { break-after: avoid; }
+  p, li { orphans: 2; widows: 2; }
 }

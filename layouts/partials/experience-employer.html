@@ -1,0 +1,26 @@
+{{ $employer := . }}
+<div class="employer">
+  {{ with .company }}<h3>{{ . }}</h3>{{ end }}
+  {{ if .roles }}
+    {{ $showPeriod := or .start .end }}
+    {{ range .roles }}
+      {{ if and (eq (string .start) (string $employer.start)) (eq (string .end) (string $employer.end)) }}
+        {{ $showPeriod = false }}
+        {{ break }}
+      {{ end }}
+    {{ end }}
+    {{ if $showPeriod }}{{ partial "experience-period.html" . }}{{ end }}
+    {{ partial "experience-details.html" . }}
+  {{ end }}
+  {{ range .roles | default (slice .) }}
+    <div class="role">
+      {{ with .role }}
+        {{ if $employer.company }}<h4 class="role-title">{{ . }}</h4>{{ else }}<h3 class="role-title">{{ . }}</h3>{{ end }}
+      {{ end }}
+      {{ partial "experience-period.html" . }}
+      {{ if or .summary .bullets }}
+        <div class="description">{{ partial "experience-details.html" . }}</div>
+      {{ end }}
+    </div>
+  {{ end }}
+</div>

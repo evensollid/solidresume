@@ -1,11 +1,26 @@
-{{- $v := . | safeHTML -}}
-{{- $s := printf "%v" $v -}}
-{{- $isoYear := gt (len (findRE `^\d{4}$` $s)) 0 -}}
-{{- $isoYearMonth := gt (len (findRE `^\d{4}-\d{2}$` $s)) 0 -}}
-{{- $isoFull := gt (len (findRE `^\d{4}-\d{2}-\d{2}$` $s)) 0 -}}
-{{- if or $isoYear $isoYearMonth $isoFull -}}
-  <time datetime="{{ $s }}">{{ $s }}</time>
-{{- else -}}
-  <span>{{ $s }}</span>
+{{- $value := string . -}}
+{{- if eq (printf "%T" .) "time.Time" -}}
+  {{- $value = .Format "2006-01-02" -}}
 {{- end -}}
-
+{{- $label := $value -}}
+{{- $valid := and (findRE `^[0-9]{4}$` $value) (ne $value "0000") -}}
+{{- $month := findRE `^[0-9]{4}-[0-9]{2}$` $value -}}
+{{- if or $month (findRE `^[0-9]{4}-[0-9]{2}-[0-9]{2}$` $value) -}}
+  {{- $date := $value -}}
+  {{- $format := ":date_medium" -}}
+  {{- if $month -}}
+    {{- $date = printf "%s-01" $value -}}
+    {{- $format = cond (findRE `^(ja|zh)(-|$)` site.Language.Locale) "2006年1月" "Jan 2006" -}}
+  {{- end -}}
+  {{- with try (time.AsTime $date) -}}
+    {{- if and .Value (not (hasPrefix $value "0000-")) -}}
+      {{- $valid = true -}}
+      {{- $label = time.Format $format .Value -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if $valid -}}
+  <time datetime="{{ $value }}">{{ $label }}</time>
+{{- else -}}
+  <span>{{ $value }}</span>
+{{- end -}}

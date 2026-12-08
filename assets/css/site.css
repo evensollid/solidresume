@@ -18,7 +18,7 @@
 html, body {
   margin: 0; padding: 0;
   background: var(--bg); color: var(--fg);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-family: system-ui, sans-serif;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -31,17 +31,44 @@ footer a { color: inherit; }
 }
 header { display:flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
 h1 { line-height:1.25; margin: 1.25rem 0 .5rem; }
+h1, h2 { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
 /* Image aligned to far right (as its own flex item) */
 .author-img { width:120px; height:120px; border-radius:50%; object-fit:cover; border:3px solid #fff; box-shadow: 0 2px 12px rgba(0,0,0,.18); }
-h2, h3, .experience-roles h4 { line-height:1.25; margin: 1.25rem 0 .5rem; }
-.experience-roles { padding-inline-start: 1rem; border-inline-start: 1px solid var(--border); }
+h2, h3 { line-height:1.25; margin: 1.25rem 0 .5rem; }
+#experience h2 { margin-bottom: 1.5rem; }
+.employer + .employer {
+  margin-block-start: 1.625rem;
+  padding-block-start: 1.2rem;
+  border-block-start: 1px solid var(--border);
+}
+.employer > h3 { margin: 0; font-size: 1.22rem; }
+.employer > p { margin: .25rem 0 0; max-width: 65ch; }
+.role {
+  display: grid;
+  grid-template-columns: 10.3rem minmax(0, 1fr);
+  grid-template-areas: "period title" ". description";
+  column-gap: 1.5rem;
+  align-items: baseline;
+  margin-block-start: 1rem;
+}
+.role-title { grid-area: title; margin: 0; font-size: 1.02rem; font-weight: 650; line-height: 1.4; }
+.period { grid-area: period; font-variant-numeric: tabular-nums; }
+.period time { white-space: nowrap; }
+.description { grid-area: description; max-width: 62ch; }
+.description p, .description .list { margin: .2rem 0 0; }
+.description .list { padding-inline-start: 1em; }
+@media screen and (max-width: 40rem) {
+  .role { display: block; }
+  .role .period { margin-block-start: .125rem; }
+}
 .section { padding: 1rem 0; border-top: 1px solid var(--border); }
 .section:first-of-type { border-top: 0; }
 .meta { color: var(--muted); font-size: .9rem; }
 .lang-switcher { font-size: .9rem; width:100%; flex-basis:100%; order:-1; display:block; padding-bottom:.5rem; margin-bottom:.75rem; border-bottom:1px solid var(--border); }
 .lang-switcher .current-lang { color: var(--muted); cursor: default; }
 .list { margin: .5rem 0 0 0; padding-left: 1.25rem; }
-.badge { display:inline-block; border:1px solid var(--border); border-radius:.5rem; padding:.15rem .5rem; margin:.15rem; font-size:.85rem; }
+.skills-list { display: flex; flex-wrap: wrap; gap: .3rem; list-style: none; padding: 0; }
+.skills-list li { border: 1px solid var(--border); border-radius: .5rem; padding: .15rem .5rem; font-size: .85rem; }
 @media (max-width: 600px){
   .container { margin: 1rem auto; }
 }

@@ -2,6 +2,8 @@
 
 **SolidResume** turns a data file into a responsive, printable, single-page CV. Each language gets its own URL. The published site uses static HTML and CSS.
 
+Each CV also publishes a `cv.md` beside its HTML page. The visible Markdown link and the `text/markdown` alternate link in the page head point to this static file. Hugo generates it from the same language-specific CV data, preserving sections, employer and role headings, and the precision of the original dates.
+
 ## Quickstart
 
 ### Publish from a GitHub fork
@@ -12,7 +14,7 @@
 
 ### Use the module in your own Hugo site
 
-SolidResume v0.4.0 requires Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is sufficient. If upgrading from v0.2.0, update Hugo first, replace `languageCode` with `locale` and rename each configured language’s `languageName` to `label`.
+SolidResume v0.5.0 requires Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is sufficient. If upgrading from v0.2.0, update Hugo first, replace `languageCode` with `locale` and rename each configured language’s `languageName` to `label`.
 
 1. Create a site and initialize its module. Use your site's repository path if you have one.
 
@@ -34,7 +36,7 @@ SolidResume v0.4.0 requires Hugo 0.158.0 or later and Go 1.25 or later. The stan
 3. Install this release.
 
    ```bash
-   hugo mod get github.com/evensollid/SolidResume@v0.4.0
+   hugo mod get github.com/evensollid/SolidResume@v0.5.0
    hugo mod tidy
    ```
 
@@ -238,6 +240,8 @@ An `experience` list can mix single-role entries and employers with several role
 
 To group roles, give the employer a `roles` list. The employer's optional `start`, `end` and `summary` describe the full employment period. Each role has its own title, dates, summary and bullets. Roles appear in the order you list them, and their dates can overlap.
 
+On wide screens, each role's dates sit in a left column. On narrow screens, they appear below its title. If the employer's dates exactly match one of its roles, the page shows that period once, beside the role.
+
 ```yaml
 profile:
   name: "Your Name"           # required (used for the page title)
@@ -315,7 +319,7 @@ contact:                       # optional; renders a simple list
 Notes:
 - The profile and its name are required. Omit other sections to leave them off the page.
 - Dates:
-  - Use ISO formats `YYYY`, `YYYY-MM`, or `YYYY-MM-DD` for `start`/`end` to get machine‑readable `<time datetime="…">` markup.
+  - Use ISO formats `YYYY`, `YYYY-MM`, or `YYYY-MM-DD` for `start`/`end`. The page displays dates in the current language and preserves their original precision in `<time datetime="…">`.
   - For ongoing roles, set `end: "Present"` (or your localized equivalent). Non‑ISO values render as plain text (not inside `datetime`) to keep HTML5 valid.
   - Alternatively, omit `end` entirely for current roles.
 - Links in `profile.links` render inline with separators.

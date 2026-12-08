@@ -1,0 +1,8 @@
+{{ .EnableAllLanguages }}
+{{ .AddPage (dict
+  "path" "solidresume-markdown"
+  "type" "solidresume-markdown"
+  "url" "cv.md"
+  "outputs" (slice "CVMarkdown")
+  "build" (dict "list" "never" "render" "always")
+) }}

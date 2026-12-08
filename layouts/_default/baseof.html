@@ -1,5 +1,6 @@
 {{- $lang := .Site.Language -}}
 {{- $cv := partialCached "util/cv.html" $lang.Name $lang.Name -}}
+{{- $markdown := (.Site.GetPage "/solidresume-markdown").OutputFormats.Get "CVMarkdown" -}}
 {{- $translations := .Site.Home.AllTranslations -}}
 {{- $theme := .Site.Params.themes.default | default "auto" -}}
 <!doctype html>
@@ -21,6 +22,7 @@
   <link rel="stylesheet" href="{{ $print.RelPermalink }}" integrity="{{ $print.Data.Integrity }}" media="print" />
 
   {{ partial "head/ld-json.html" . }}
+  {{ with $markdown }}<link rel="alternate" type="text/markdown" href="{{ .RelPermalink }}" />{{ end }}
 
   {{- range $translations -}}
     <link rel="alternate" hreflang="{{ .Language.Locale }}" href="{{ .Permalink }}" />
@@ -45,10 +47,15 @@
 
       <div>
         <h1>{{ $cv.profile.name }}</h1>
+        {{ if or $cv.profile.role $cv.profile.location }}
         <div class="meta">
           {{ with $cv.profile.role }}{{ . }}{{ end }}{{ if and $cv.profile.role $cv.profile.location }} · {{ end }}
           {{ with $cv.profile.location }}{{ . }}{{ end }}
         </div>
+        {{ end }}
+        {{ with or $cv.profile.email $cv.contact.email }}
+          <a href="mailto:{{ . }}">{{ . }}</a>
+        {{ end }}
       </div>
 
       {{ with .Site.Params.author.image }}
@@ -64,6 +71,7 @@
 
     {{ block "main" . }}{{ end }}
 
+    {{ with $markdown }}<p class="no-print"><a href="{{ .RelPermalink }}" type="text/markdown">{{ i18n "markdown_version" }}</a></p>{{ end }}
     {{ partial "footer.html" . }}
   </main>
 </body>

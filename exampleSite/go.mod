@@ -2,6 +2,6 @@ module example.com/solidresume-example
 
 go 1.25.0
 
-require github.com/evensollid/SolidResume v0.4.0
+require github.com/evensollid/SolidResume v0.5.0
 
 replace github.com/evensollid/SolidResume => ../

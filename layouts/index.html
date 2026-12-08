@@ -19,20 +19,7 @@
   <section class="section" id="experience">
     <h2>{{ i18n "experience" }}</h2>
     {{ range . }}
-      {{ if .roles }}
-        <h3>{{ .company }}</h3>
-      {{ else }}
-        <h3>{{ .role }}{{ if and .role .company }} — {{ end }}{{ .company }}</h3>
-      {{ end }}
-      {{ partial "experience-details.html" . }}
-      {{ with .roles }}
-        <div class="experience-roles">
-          {{ range . }}
-            <h4>{{ .role }}</h4>
-            {{ partial "experience-details.html" . }}
-          {{ end }}
-        </div>
-      {{ end }}
+      {{ partial "experience-employer.html" . }}
     {{ end }}
   </section>
   {{ end }}
@@ -56,7 +43,11 @@
   <section class="section" id="projects">
     <h2>{{ i18n "projects" }}</h2>
     {{ range . }}
-      <h3>{{ .name }}{{ with .url }} — <a href="{{ . }}">{{ . }}</a>{{ end }}</h3>
+      {{ if .url }}
+        <h3><a href="{{ .url }}">{{ or .name .url }}</a></h3>
+      {{ else if .name }}
+        <h3>{{ .name }}</h3>
+      {{ end }}
       {{ with .summary }}<p>{{ . }}</p>{{ end }}
     {{ end }}
   </section>
@@ -67,7 +58,10 @@
   {{ if gt (len .) 0 }}
   <section class="section" id="skills">
     <h2>{{ i18n "skills" }}</h2>
-    <p>{{ range . }}<span class="badge">{{ . }}</span>{{ end }}</p>
+    <ul class="skills-list" role="list">
+      {{/* Retain a word boundary in plain-text extraction after HTML minification. */}}
+      {{ range $i, $skill := . }}<li>{{ if $i }}&thinsp;{{ end }}{{ $skill }}</li>{{ end }}
+    </ul>
   </section>
   {{ end }}
   {{ end }}

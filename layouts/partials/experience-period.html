@@ -1,0 +1,7 @@
+{{- if or .start .end -}}
+  <div class="meta period">
+    {{- with .start }}{{ partial "util/time.html" . }}{{ end -}}
+    {{- if and .start .end }} – {{ end -}}
+    {{- with .end }}{{ partial "util/time.html" . }}{{ end -}}
+  </div>
+{{- end -}}
