@@ -97,7 +97,7 @@ class SiteTests(unittest.TestCase):
             "- Prosessforenkling", "## Språk", "- Engelsk — Morsmål", "## Kontakt",
         ):
             self.assertIn(text, markdown)
-        self.assertEqual(markdown.count("peter.gibbons@example.com"), 1)
+        self.assertEqual(sum("peter.gibbons@example.com" in line for line in markdown.splitlines()), 1)
         self.assertIn("## 職務経歴", (self.output / "ja/resume.md").read_text(encoding="utf-8"))
         for path, heading, role in [
             ("", "Talks and workshops", "Chair, Anti-Printer-Jam Working Group"),
@@ -609,6 +609,7 @@ class SiteTests(unittest.TestCase):
                 cv = {"profile": {"name": "Alex Rivera"}, "contact": {"email": contact}}
                 if email:
                     cv["profile"]["email"] = email
+                    (site / "data/contact.yaml").write_text("{}")
                 (site / "data/cv/en.json").write_text(json.dumps(cv))
                 build = self.build(site)
                 self.assertEqual(build.returncode, 0, build.stdout)
@@ -617,6 +618,103 @@ class SiteTests(unittest.TestCase):
                 self.assertIn(f"mailto:{email or contact}", header)
                 self.assertIn(f">{email or contact}</a>", header)
                 self.assertEqual(header.count("mailto:"), 1)
+
+    def test_shared_contacts_in_all_languages_and_exports(self):
+        site = self.standalone()
+        with (site / "hugo.toml").open("a") as config:
+            config.write('[params]\njsonResume = true\n[languages.en]\nweight = 1\n[languages.nb]\nweight = 2\n')
+        languages = [("en", self.output, "Portfolio"), ("nb", self.output / "nb", "Portefølje")]
+        personal = "https://github.com/alex"
+        organization = "https://github.com/alex-studio"
+        for lang, _, _ in languages:
+            cv = {"profile": {
+                "name": "Alex", "email": "old@legacy.example", "url": "https://legacy.example/",
+                "links": [{"label": "Outdated", "url": "https://legacy.example/profile"},
+                          {"label": "Studio", "url": organization}],
+            }, "contact": {"email": "office@legacy.example", "website": "https://legacy.example/work"}}
+            (site / f"data/cv/{lang}.json").write_text(json.dumps(cv))
+
+        email = "alex@example.org"
+        phone = "+4790000000"
+        website = "https://alex.example/"
+        items = [
+            {"label": "Email", "url": f"mailto:{email}", "icon": "mail"},
+            {"label": "Phone", "url": f"tel:{phone}"},
+            {"label": "Portfolio", "labels": {"nb": "Portefølje"}, "url": website, "kind": "website"},
+            {"label": "Personal GitHub", "url": personal, "icon": "brand-github", "kind": "profile"},
+            {"label": "Studio GitHub", "url": organization, "icon": "brand-github"},
+            {"label": "Audio", "url": "https://radio.example/", "icon": "nonexistent-icon"},
+            {"label": "Oslo"},
+        ]
+        contact_file = site / "data/contact.yaml"
+        contact_file.write_text(json.dumps({"items": items}))
+        build = self.build(site)
+        self.assertEqual(build.returncode, 0, build.stdout)
+        urls = [item["url"] for item in items if "url" in item]
+        for lang, directory, portfolio in languages:
+            with self.subTest(lang=lang):
+                html = directory / "index.html"
+                header = html.read_text().partition("<header>")[2].partition("</header>")[0]
+                self.assertRegex(header, r'\bid=["\']?contact\b')
+                self.assertIn("<ul", header)
+                self.assertEqual(header.count("<svg"), 3)
+                page = Page(html)
+                self.assertTrue(all(svg.get("aria-hidden") == "true" for svg in page.attributes("svg")))
+                links = [a for a in page.attributes("a") if a["href"] in urls]
+                self.assertEqual([link["href"] for link in links], urls)
+                self.assertEqual(links[2].get("data-print-address"), "alex.example/")
+                self.assertEqual([link["href"] for link in links if link.get("rel") == "me"], [personal])
+                markdown = (directory / "resume.md").read_text()
+                self.assertNotIn("<svg", markdown)
+                labels = [item.get("labels", {}).get(lang, item["label"]) for item in items]
+                for content in (header, markdown):
+                    positions = [content.index(label) for label in labels]
+                    self.assertEqual(positions, sorted(positions))
+                for url in urls:
+                    self.assertIn(url, markdown)
+                resume = json.loads((directory / "resume.json").read_text())
+                basics = resume["basics"]
+                self.assertEqual((basics["email"], basics["phone"], basics["url"]), (email, phone, website))
+                self.assertEqual([profile["url"] for profile in basics["profiles"]], [personal])
+                person = next(json.loads(text) for text in page.content if '"@context"' in text)
+                self.assertEqual(person["sameAs"], [personal])
+                for content in (html.read_text(), markdown, json.dumps(resume)):
+                    self.assertNotIn("legacy.example", content)
+                self.assertIn(portfolio, page.content)
+
+        # Change and remove entries in the shared file while the old language files still exist.
+        items[2]["url"] = "https://new.example/"
+        items = [entry for entry in items if entry.get("url") != organization]
+        for current in (items, []):
+            contact_file.write_text(json.dumps({"items": current}))
+            build = self.build(site)
+            self.assertEqual(build.returncode, 0, build.stdout)
+            for lang, directory, _ in languages:
+                with self.subTest(lang=lang, empty=not current):
+                    html = (directory / "index.html").read_text()
+                    markdown = (directory / "resume.md").read_text()
+                    resume = (directory / "resume.json").read_text()
+                    for content in (html, markdown, resume):
+                        for stale in (website, organization, "legacy.example"):
+                            self.assertNotIn(stale, content)
+                        if current:
+                            self.assertIn("https://new.example/", content)
+                    if not current:
+                        self.assertNotRegex(html, r'\bid=["\']?contact\b')
+                        self.assertEqual(markdown, "# Alex\n")
+                        self.assertEqual(json.loads(resume)["basics"], {"name": "Alex"})
+
+    def test_invalid_shared_contacts_identify_the_field(self):
+        site = self.standalone()
+        (site / "data/cv/en.json").write_text('{"profile": {"name": "Alex"}}')
+        for items, field in [({"label": "Alex"}, "items"), ([{"label": "  "}], "label"),
+                             ([{"label": "Home", "url": "example.org"}], "url")]:
+            with self.subTest(field=field):
+                (site / "data/contact.yaml").write_text(json.dumps({"items": items}))
+                build = self.build(site)
+                self.assertNotEqual(build.returncode, 0, build.stdout)
+                self.assertIn("data/contact", build.stdout)
+                self.assertIn(field, build.stdout)
 
     def test_incomplete_translation(self):
         site = self.standalone()

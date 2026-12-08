@@ -11,7 +11,7 @@ To offer a machine-readable download beside the Markdown version, enable the [JS
 ### Publish from a GitHub fork
 
 1. Fork this repository. In your fork, open **Settings → Pages** and select **GitHub Actions** as the source. Enable workflows in the **Actions** tab if GitHub prompts you.
-2. Replace the sample profile and work history in `exampleSite/data/cv/en.yaml`. Edit the other language files you want to publish, and remove unused language entries from `exampleSite/config/_default/hugo.toml`. Set the default content language to one you kept. Update the site title, description and author image in the same config.
+2. Replace the sample profile and work history in `exampleSite/data/cv/en.yaml`. Edit the other language files you want to publish and set your shared contact links in `exampleSite/data/contact.yaml`. Remove unused language entries from `exampleSite/config/_default/hugo.toml` and set the default content language to one you kept. Update the site title, description and author image in the same config.
 3. Commit your changes to `main`. Open the Pages workflow in **Actions** and follow the deployment URL when it finishes. The workflow uses the Pages address of your fork, including a configured custom domain.
 
 ### Use the module in your own Hugo site
@@ -48,10 +48,9 @@ SolidResume v0.7.0 requires Hugo 0.158.0 or later and Go 1.25 or later. The stan
    profile:
      name: "Alex Rivera"
      role: "Software developer"
-     links:
-       - label: "Portfolio"
-         url: "https://alex.example/"
    ```
+
+   To show an email address or social profiles under your name, add a [shared contact list](#shared-contact-list).
 
 5. Preview your CV.
 
@@ -234,6 +233,37 @@ image = "img/author.jpg"  # path below static/ or a full URL
 
 The image renders in the header. A square image works best.
 
+## Shared contact list
+
+Create `data/contact.yaml` in your Hugo site. Each language shows these items under the name and role, in the order you write them. Editing a link in this file updates every language on the next build.
+
+```yaml
+items:
+  - label: "alex@example.org"
+    url: "mailto:alex@example.org"
+    icon: mail
+  - label: "Portfolio"
+    labels:
+      nb: "Portefølje"
+    url: "https://alex.example.org/"
+    icon: world
+    kind: website
+  - label: "Mastodon · @alex"
+    url: "https://social.example.org/@alex"
+    icon: brand-mastodon
+    kind: profile
+  - label: "Oslo, Norge"
+    icon: map-pin
+```
+
+- `label` is required. Each entry in `labels` overrides the text for one configured language code. In the example, the Norwegian CV displays “Portefølje” and every other language displays “Portfolio”.
+- Omit `url` for plain text such as a location. Use an absolute web address for a website or social profile, `mailto:` for email and `tel:` for a phone number. Give each account its own row, including multiple accounts on the same service.
+- Set `icon` to an Outline icon name from Tabler’s catalog. Hugo embeds the selected SVG from the version of Tabler Icons pinned by SolidResume. A missing or unknown name leaves the label and link usable. [Browse Tabler Icons](https://tabler.io/icons)
+- Links follow your theme’s `accent` color. To give the contact links their own color, set `tokens.contact_accent` in your theme’s YAML file. Printed CVs include the address beside a short web link label. Markdown uses ordinary links.
+- The optional `kind` field identifies your `website` or a personal `profile` for JSON Resume and structured data. Leave it out for links such as a project repository. Email addresses and phone numbers are recognized from their URLs.
+
+When the site has a shared `items` list, it supplies all contact entries. Move any contacts you want to publish from `profile.email`, `profile.url`, `profile.links`, `contact.email` and `contact.website` into this list. Set `items: []` to hide contacts across all languages. If the file or the `items` key is absent, each CV uses its original per-language contact fields, including the `label` and `url` pairs in `profile.links`.
+
 ## CV Data Format
 
 Store CV data per language, e.g. `data/cv/en.yaml`, `data/cv/nb.yaml`.
@@ -249,15 +279,8 @@ profile:
   name: "Your Name"           # required (used for the page title)
   role: "Your Role"           # optional
   location: "City, Country"   # optional
-  email: "you@example.com"    # optional
-  url: "https://your-site"    # optional
   summary: |
     One or two short paragraphs about you.
-  links:                       # optional; rendered inline
-    - label: "LinkedIn"
-      url: "https://linkedin.com/in/you"
-    - label: "GitHub"
-      url: "https://github.com/you"
 
 experience:                    # optional list; omit to hide section
   - company: "Company A"
@@ -312,10 +335,6 @@ spoken_languages:              # optional list
     level: "Native"
   - name: "German"
     level: "Professional"
-
-contact:                       # optional; renders a simple list
-  email: "you@example.com"
-  website: "https://your-site"
 ```
 
 Notes:
@@ -324,7 +343,6 @@ Notes:
   - Use ISO formats `YYYY`, `YYYY-MM`, or `YYYY-MM-DD` for `start`/`end`. The page displays dates in the current language and preserves their original precision in `<time datetime="…">`.
   - For ongoing roles, set `end: "Present"` (or your localized equivalent). Non‑ISO values render as plain text (not inside `datetime`) to keep HTML5 valid.
   - Alternatively, omit `end` entirely for current roles.
-- Links in `profile.links` render inline with separators.
 - Data is read from the consuming site, not from within the module.
 
 ### Custom sections and role references
@@ -384,7 +402,7 @@ When turning off the export, deploy a fresh build directory or rebuild your Hugo
 
 | SolidResume data | JSON Resume output |
 | --- | --- |
-| Profile and contact | `basics` contains the name, headline, summary, contact details, author image and profile links when available. Profile email and URL take precedence over the contact block. The free-text location label stays in HTML and Markdown. |
+| Profile and contact | `basics` contains the name, headline, summary, author image and contacts. With shared contact items, `mailto:` supplies email, `tel:` supplies phone, `kind: website` supplies the URL and `kind: profile` adds a profile. With per-language contacts, profile email and URL take precedence over the contact block. Free-text locations appear in HTML and Markdown. |
 | Experience | Each role becomes a `work` entry with its employer, position, dates, summary and bullet points. Grouped roles retain their order and may overlap. Employer-wide dates and summaries appear in the full CV. |
 | Education and projects | The school maps to `institution` and the full degree label to `studyType`. Projects use `name`, `url` and `summary`. |
 | Skills and spoken languages | Each skill becomes a `skills` entry. Language names and levels map to `language` and `fluency`. |

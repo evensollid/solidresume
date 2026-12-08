@@ -63,8 +63,10 @@
           {{ with $cv.profile.location }}{{ . }}{{ end }}
         </div>
         {{ end }}
-        {{ with or $cv.profile.email $cv.contact.email }}
-          <a href="mailto:{{ . }}">{{ . }}</a>
+        {{ if $cv._solidresume.hasSharedContact }}
+          {{ with $cv._solidresume.contactItems }}{{ partial "contact-items.html" . }}{{ end }}
+        {{ else }}
+          {{ with or $cv.profile.email $cv.contact.email }}<a href="mailto:{{ . }}">{{ . }}</a>{{ end }}
         {{ end }}
       </div>
 

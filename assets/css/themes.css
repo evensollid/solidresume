@@ -14,6 +14,7 @@ Fallbacks to default-light tokens. Auto mode = no data-theme attribute:
   --fg: {{ $light.tokens.fg }};
   --muted: {{ $light.tokens.muted }};
   --accent: {{ $light.tokens.accent }};
+  --contact-accent: {{ $light.tokens.contact_accent | default "var(--accent)" }};
   --border: {{ $light.tokens.border }};
 }
 @media (prefers-color-scheme: dark){
@@ -22,6 +23,7 @@ Fallbacks to default-light tokens. Auto mode = no data-theme attribute:
     --fg: {{ $dark.tokens.fg }};
     --muted: {{ $dark.tokens.muted }};
     --accent: {{ $dark.tokens.accent }};
+    --contact-accent: {{ $dark.tokens.contact_accent | default "var(--accent)" }};
     --border: {{ $dark.tokens.border }};
   }
 }
@@ -33,6 +35,7 @@ html[data-theme="{{ $name }}"]{
   --fg: {{ or $def.tokens.fg $light.tokens.fg }};
   --muted: {{ or $def.tokens.muted $light.tokens.muted }};
   --accent: {{ or $def.tokens.accent $light.tokens.accent }};
+  --contact-accent: {{ $def.tokens.contact_accent | default "var(--accent)" }};
   --border: {{ or $def.tokens.border $light.tokens.border }};
 }
 {{- end -}}

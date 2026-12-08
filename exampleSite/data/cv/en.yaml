@@ -4,16 +4,9 @@ profile:
   name: "Peter Gibbons"
   role: "Software Engineer (TPS Reports Averse)"
   location: "Austin, TX"
-  email: "peter.gibbons@example.com"
-  url: "https://initech.example.com/~pgibbons"
   summary: >
     Results-oriented engineer who believes in removing unnecessary bureaucracy,
     simplifying processes, and protecting staplers at all costs.
-  links:
-    - label: "LinkedIn"
-      url: "#"
-    - label: "GitHub"
-      url: "#"
 
 # Remove 'experience' entirely or make it an empty list to hide the section.
 experience:
@@ -96,8 +89,3 @@ spoken_languages:
     level: "Native"
   - name: "Norwegian"
     level: "Casual 'hei' level"
-
-# Optional contact block; if removed, Contact will not render.
-contact:
-  email: "peter.gibbons@example.com"
-  website: "https://initech.example.com/~pgibbons"

@@ -49,14 +49,21 @@
 
 {{ with .profile.role }}{{ template "cv-text" . }}{{ end }}{{ if and .profile.role .profile.location }} · {{ end }}{{ with .profile.location }}{{ template "cv-text" . }}{{ end }}
 {{- end }}
-{{- if or .profile.summary .profile.links }}
+{{- with ._solidresume.contactItems }}
+
+## {{ i18n "contact" }}
+{{ range . }}
+- {{ template "cv-link" . }}
+{{- end }}{{ end }}
+{{- $links := and (not ._solidresume.hasSharedContact) .profile.links -}}
+{{- if or .profile.summary $links }}
 
 ## {{ i18n "about" }}
 {{- with .profile.summary }}
 
 {{ template "cv-text" . }}
 {{- end }}
-{{- with .profile.links }}
+{{- with $links }}
 {{ range . }}
 - {{ template "cv-link" . }}
 {{- end }}{{ end }}{{ end }}
@@ -129,7 +136,7 @@
 - {{ template "cv-text" .name }}{{ with .level }} — {{ template "cv-text" . }}{{ end }}
 {{- end }}{{ end }}
 {{- $contact := uniq (slice .profile.email .contact.email .profile.url .contact.website) -}}
-{{- if or .profile.email .contact.email .profile.url .contact.website }}
+{{- if and (not ._solidresume.hasSharedContact) (or .profile.email .contact.email .profile.url .contact.website) }}
 
 ## {{ i18n "contact" }}
 {{ range $contact }}{{ with . }}

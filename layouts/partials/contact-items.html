@@ -1,0 +1,17 @@
+<ul class="contact-items" id="contact" role="list" aria-label="{{ i18n "contact" }}">
+  {{- range . }}
+    <li>
+      {{- if .url -}}
+        {{- $address := replaceRE `(?i)^(https?://|mailto:|tel:)` "" .url -}}
+        {{- $showAddress := and (ne .label .url) (ne (strings.TrimSuffix "/" .label) (strings.TrimSuffix "/" $address)) -}}
+        {{- if hasPrefix (lower .url) "tel:" -}}
+          {{- $showAddress = ne (replaceRE `[() .-]` "" .label) (replaceRE `[() .-]` "" $address) -}}
+        {{- end -}}
+        <a href="{{ .url | safeURL }}"{{ if eq .kind "profile" }} rel="me"{{ end }}{{ if $showAddress }} data-print-address="{{ $address }}"{{ end }}>
+      {{- end -}}
+      {{- with .icon }}{{ partialCached "contact-icon.html" . . }}{{ end -}}
+      <span>{{ .label }}</span>
+      {{- if .url }}</a>{{ end -}}
+    </li>
+  {{- end }}
+</ul>

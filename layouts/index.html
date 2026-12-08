@@ -1,14 +1,15 @@
 {{ define "main" }}
   {{ $cv := partialCached "util/cv.html" .Site.Language.Name .Site.Language.Name }}
 
-  {{ if or $cv.profile.summary $cv.profile.links }}
+  {{ $links := and (not $cv._solidresume.hasSharedContact) $cv.profile.links }}
+  {{ if or $cv.profile.summary $links }}
   <section class="section" id="about">
     <h2>{{ i18n "about" }}</h2>
     {{ with $cv.profile.summary }}<p>{{ . }}</p>{{ end }}
-    {{ with $cv.profile.links }}
+    {{ with $links }}
       <p>
         {{ range $i, $l := . }}
-          <a href="{{ $l.url }}" rel="me">{{ $l.label }}</a>{{ if lt (add $i 1) (len $cv.profile.links) }} · {{ end }}
+          <a href="{{ $l.url }}" rel="me">{{ $l.label }}</a>{{ if lt (add $i 1) (len $links) }} · {{ end }}
         {{ end }}
       </p>
     {{ end }}
@@ -93,7 +94,7 @@
   {{ end }}
   {{ end }}
 
-  {{ with $cv.contact }}
+  {{ with and (not $cv._solidresume.hasSharedContact) $cv.contact }}
   <section class="section" id="contact">
     <h2>{{ i18n "contact" }}</h2>
     <ul class="list">

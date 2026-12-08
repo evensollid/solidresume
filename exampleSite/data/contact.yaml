@@ -1,0 +1,17 @@
+items:
+  - label: "peter.gibbons@example.com"
+    url: "mailto:peter.gibbons@example.com"
+    icon: mail
+  - label: "Personal website"
+    labels:
+      nb: "Personlig nettside"
+      ja: "個人サイト"
+    url: "https://initech.example.com/~pgibbons"
+    icon: world
+    kind: website
+  - label: "CV source"
+    labels:
+      nb: "Kildekode for CV-en"
+      ja: "履歴書のソースコード"
+    url: "https://github.com/evensollid/SolidResume"
+    icon: brand-github

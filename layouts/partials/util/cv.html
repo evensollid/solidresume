@@ -8,4 +8,7 @@
   {{- $cv = dict -}}
 {{- end -}}
 {{- $relations := partial "util/section-roles.html" (dict "cv" $cv "lang" .) -}}
+{{- if and (reflect.IsMap hugo.Data.contact) (isset hugo.Data.contact "items") -}}
+  {{- $relations = merge $relations (partial "util/shared-contact.html" (dict "items" hugo.Data.contact.items "lang" .)) -}}
+{{- end -}}
 {{- return (merge (dict "_solidresume" $relations) $cv) -}}

@@ -1,0 +1,48 @@
+{{- $items := slice -}}
+{{- $metadata := newScratch -}}
+{{- if not (reflect.IsSlice .items) -}}
+  {{- errorf "SolidResume: data/contact.items must be a list." -}}
+{{- else -}}
+  {{- range $index, $item := .items -}}
+    {{- $field := printf "data/contact.items[%d]" $index -}}
+    {{- if not (and (reflect.IsMap $item) (eq (printf "%T" $item.label) "string") (strings.TrimSpace $item.label)) -}}
+      {{- errorf "SolidResume: provide a non-empty label for %s." $field -}}
+      {{- continue -}}
+    {{- end -}}
+    {{- $label := strings.TrimSpace $item.label -}}
+    {{- with $item.labels -}}
+      {{- if reflect.IsMap . -}}
+        {{- with index . $.lang -}}
+          {{- if eq (printf "%T" .) "string" -}}
+            {{- with strings.TrimSpace . }}{{ $label = . }}{{ end -}}
+          {{- else -}}
+            {{- errorf "SolidResume: %s.labels.%s must be text." $field $.lang -}}
+          {{- end -}}
+        {{- end -}}
+      {{- else -}}
+        {{- errorf "SolidResume: %s.labels must map language codes to text." $field -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $url := strings.TrimSpace ($item.url | default "" | string) -}}
+    {{- with $url -}}
+      {{- $parsed := (try (urls.Parse .)).Value -}}
+      {{- $web := and $parsed (in (slice "https" "http") $parsed.Scheme) $parsed.Hostname -}}
+      {{- $address := and $parsed (in (slice "mailto" "tel") $parsed.Scheme) $parsed.Opaque -}}
+      {{- if or (not (or $web $address)) (findRE `[[:space:][:cntrl:]]` .) -}}
+        {{- errorf "SolidResume: %s.url must be an absolute HTTP(S), mailto: or tel: URL." $field -}}
+        {{- continue -}}
+      {{- end -}}
+      {{- if eq $parsed.Scheme "mailto" -}}
+        {{- if not ($metadata.Get "email") }}{{ $metadata.Set "email" $parsed.Opaque }}{{ end -}}
+      {{- else if eq $parsed.Scheme "tel" -}}
+        {{- if not ($metadata.Get "phone") }}{{ $metadata.Set "phone" $parsed.Opaque }}{{ end -}}
+      {{- else if eq $item.kind "website" -}}
+        {{- if not ($metadata.Get "url") }}{{ $metadata.Set "url" $url }}{{ end -}}
+      {{- else if eq $item.kind "profile" -}}
+        {{- $metadata.Add "links" (slice (dict "label" $label "url" $url)) -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $items = $items | append (dict "label" $label "url" $url "icon" ($item.icon | default "" | string) "kind" $item.kind) -}}
+  {{- end -}}
+{{- end -}}
+{{- return (dict "hasSharedContact" true "contactItems" $items "contactMetadata" $metadata.Values) -}}

@@ -1,6 +1,8 @@
 # SolidResume example site
 
-This is the site published by the repository’s GitHub Pages workflow. Its English, Norwegian and Japanese CVs live in `data/cv/`. The example imports the module from the parent checkout through a local `replace` in `go.mod`.
+This is the site published by the repository’s GitHub Pages workflow. Its English, Norwegian and Japanese CVs live in `data/cv/`. Edit the shared contact list once to change links on all three CVs. You can translate any label in the same file. [Shared contact data](data/contact.yaml)
+
+The example imports the module from the parent checkout through a local `replace` in `go.mod`.
 
 Each CV includes talks and workshops, a field guide and selected results. Follow the chain icon next to a talk or result to find Peter’s role at the time. Print the page or open its Markdown version to see the role and employer written out. The [custom sections example](../README.md#custom-sections-and-role-references) shows how to add your own.
 

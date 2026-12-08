@@ -17,6 +17,11 @@
   .author-img { width: 20mm; height: 20mm; border: 0; box-shadow: none; }
   .meta, .period { font-size: 10pt; }
   a { color: inherit; text-decoration: none; }
+  .contact-items { gap: .1rem .8rem; }
+  .contact-items li, .contact-items a { display: inline; }
+  .contact-items svg { margin: 0 .3em 0 0; vertical-align: -.14em; }
+  .contact-items a { color: inherit; }
+  .contact-items a[data-print-address]::after { content: " (" attr(data-print-address) ")"; }
   .no-print, .lang-switcher { display: none !important; }
   .role-reference { display: none; }
   .role-reference-print { display: block; }

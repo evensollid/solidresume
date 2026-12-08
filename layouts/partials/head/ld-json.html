@@ -9,13 +9,18 @@
 {{ with $cv.profile.location }}
   {{ $person = merge $person (dict "homeLocation" (dict "@type" "Place" "name" .)) }}
 {{ end }}
-{{ with $cv.profile.email }}
+{{ $contact := $cv.profile }}
+{{ if $cv._solidresume.hasSharedContact }}{{ $contact = $cv._solidresume.contactMetadata }}{{ end }}
+{{ with $contact.email }}
   {{ $person = merge $person (dict "email" .) }}
 {{ end }}
-{{ with $cv.profile.url }}
+{{ with $cv._solidresume.contactMetadata.phone }}
+  {{ $person = merge $person (dict "telephone" .) }}
+{{ end }}
+{{ with $contact.url }}
   {{ $person = merge $person (dict "url" .) }}
 {{ end }}
-{{ with $cv.profile.links }}
+{{ with $contact.links }}
   {{ if gt (len .) 0 }}
     {{ $urls := slice }}
     {{ range . }}

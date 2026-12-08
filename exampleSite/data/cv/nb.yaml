@@ -2,16 +2,9 @@ profile:
   name: "Peter Gibbons"
   role: "Programmerer (Allergisk mot TPS-skjema)"
   location: "Austin, Texas"
-  email: "peter.gibbons@example.com"
-  url: "https://initech.example.com/~pgibbons"
   summary: >
     Praktisk anlagt utvikler som liker å kutte unødig byråkrati, forenkle prosesser
     og beskytte røde stiftemaskiner.
-  links:
-    - label: "LinkedIn"
-      url: "#"
-    - label: "GitHub"
-      url: "#"
 
 experience:
   - company: "Initech"
@@ -89,7 +82,3 @@ spoken_languages:
     level: "Morsmål"
   - name: "Norsk"
     level: "Grunnleggende"
-
-contact:
-  email: "peter.gibbons@example.com"
-  website: "https://initech.example.com/~pgibbons"

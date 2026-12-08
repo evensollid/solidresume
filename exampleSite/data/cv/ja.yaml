@@ -2,16 +2,9 @@ profile:
   name: "ピーター・ギボンズ"
   role: "ソフトウェアエンジニア（TPSレポート嫌い）"
   location: "テキサス州オースティン"
-  email: "peter.gibbons@example.com"
-  url: "https://initech.example.com/~pgibbons"
   summary: >
     成果志向のエンジニア。不要な官僚主義を取り除き、プロセスを簡素化し、
     あらゆる手段でホッチキスを守ることを信条とする。
-  links:
-    - label: "LinkedIn"
-      url: "#"
-    - label: "GitHub"
-      url: "#"
 
 experience:
   - company: "イニテック (Initech)"
@@ -93,8 +86,3 @@ spoken_languages:
     level: "母語"
   - name: "ノルウェー語"
     level: "あいさつ程度"
-
-contact:
-  email: "peter.gibbons@example.com"
-  website: "https://initech.example.com/~pgibbons"
-
