@@ -54,6 +54,22 @@
   {{ end }}
   {{ end }}
 
+  {{ range $cv.sections }}
+    {{ if .entries }}
+    <section class="section cv-section">
+      <h2>{{ .title }}</h2>
+      {{ $list := eq .layout "list" }}
+      {{ if $list }}<ul class="section-entry-list">{{ end }}
+      {{ range .entries }}
+        {{ if $list }}<li class="section-entry">{{ else }}<div class="section-entry{{ if .date }} section-entry-dated{{ end }}">{{ end }}
+          {{ partial "section-entry.html" (dict "entry" . "roles" $cv._solidresume.roles "list" $list) }}
+        {{ if $list }}</li>{{ else }}</div>{{ end }}
+      {{ end }}
+      {{ if $list }}</ul>{{ end }}
+    </section>
+    {{ end }}
+  {{ end }}
+
   {{ with $cv.skills }}
   {{ if gt (len .) 0 }}
   <section class="section" id="skills">

@@ -1,3 +1,9 @@
+[role_reference_link]
+other = "{{ with .Company }}{{ . }}の{{ end }}「{{ .Role }}」の職務経歴へ"
+
+[role_reference_text]
+other = "{{ with .Company }}{{ . }}の{{ end }}{{ .Role }}として"
+
 [markdown_version]
 other = "Markdown 形式の履歴書"
 

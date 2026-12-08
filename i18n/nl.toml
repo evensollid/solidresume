@@ -1,3 +1,9 @@
+[role_reference_link]
+other = "Ga naar de functie {{ .Role }}{{ with .Company }} bij {{ . }}{{ end }}"
+
+[role_reference_text]
+other = "Als {{ .Role }}{{ with .Company }} bij {{ . }}{{ end }}"
+
 [markdown_version]
 other = "Cv in Markdown"
 

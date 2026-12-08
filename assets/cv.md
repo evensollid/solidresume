@@ -3,6 +3,9 @@
   {{- $text := replaceRE "([\\\\`*_\\[\\]<>])" `\${1}` (strings.TrimSpace (string .)) -}}
   {{- replaceRE `(?m)^(#{1,6}|[-+])([ \t])` `\${1}${2}` $text -}}
 {{- end -}}
+{{- define "cv-inline-text" -}}
+  {{- template "cv-text" (replaceRE `\s*[\r\n]+\s*` " " (string .)) -}}
+{{- end -}}
 {{- define "cv-link" -}}
   {{- $label := or .label .name .url -}}
   {{- if .url -}}
@@ -20,6 +23,26 @@
   {{- if or .start .end }}{{ "\n\n" }}{{ template "cv-period" . }}{{ end -}}
   {{- with .summary }}{{ "\n\n" }}{{ template "cv-text" . }}{{ end -}}
   {{- with .bullets }}{{ "\n" }}{{ range . }}{{ "\n- " }}{{ template "cv-text" . }}{{ end }}{{ end -}}
+{{- end -}}
+{{- define "cv-entry-metadata" -}}
+  {{- $entry := .entry -}}
+  {{- $separator := .separator -}}
+  {{- with $entry.date -}}
+    {{- $date := . -}}
+    {{- if eq (printf "%T" .) "time.Time" }}{{ $date = .Format "2006-01-02" }}{{ end -}}
+    {{- $separator }}{{ template "cv-inline-text" $date -}}
+  {{- end -}}
+  {{- with $entry.context }}{{ $separator }}{{ template "cv-inline-text" . }}{{ end -}}
+  {{- if and (not .list) $entry.summary }}{{ $separator }}{{ template "cv-text" $entry.summary }}{{ end -}}
+  {{- with $entry.links -}}
+    {{- $separator }}{{ range $i, $link := . }}{{ if $i }} · {{ end -}}
+      {{- $label := replaceRE `\s*[\r\n]+\s*` " " (or $link.label $link.url) -}}
+      {{- template "cv-link" (dict "url" $link.url "label" $label) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- with $entry.role_ref -}}
+    {{- with index $.roles (string .) }}{{ $separator }}{{ template "cv-inline-text" (i18n "role_reference_text" .) }}{{ end -}}
+  {{- end -}}
 {{- end -}}
 # {{ template "cv-text" .profile.name }}
 {{- if or .profile.role .profile.location }}
@@ -76,6 +99,22 @@
 {{- with .summary }}
 
 {{ template "cv-text" . }}
+{{- end }}{{ end }}{{ end }}
+{{- range .sections }}
+{{- $section := . }}
+{{- with .entries }}
+
+## {{ template "cv-inline-text" $section.title }}
+{{- $list := eq $section.layout "list" }}
+{{- if $list }}{{ "\n" }}{{ end }}
+{{- range . }}
+{{- if $list }}
+- **{{ template "cv-inline-text" .title }}**{{ with .summary }} – {{ template "cv-inline-text" . }}{{ end }}
+{{- else }}
+
+### {{ template "cv-inline-text" .title }}
+{{- end }}
+{{- template "cv-entry-metadata" (dict "entry" . "roles" $._solidresume.roles "list" $list "separator" (cond $list "  \n  " "\n\n")) }}
 {{- end }}{{ end }}{{ end }}
 {{- with .skills }}
 

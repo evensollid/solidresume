@@ -1,3 +1,9 @@
+[role_reference_link]
+other = "Go to the role of {{ .Role }}{{ with .Company }} at {{ . }}{{ end }}"
+
+[role_reference_text]
+other = "As {{ .Role }}{{ with .Company }} at {{ . }}{{ end }}"
+
 [markdown_version]
 other = "CV in Markdown"
 

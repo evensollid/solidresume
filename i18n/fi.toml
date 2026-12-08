@@ -1,3 +1,9 @@
+[role_reference_link]
+other = "Siirry tehtävään {{ .Role }}{{ with .Company }} ({{ . }}){{ end }}"
+
+[role_reference_text]
+other = "Tehtävässä {{ .Role }}{{ with .Company }} ({{ . }}){{ end }}"
+
 [markdown_version]
 other = "CV Markdown-muodossa"
 

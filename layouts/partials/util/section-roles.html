@@ -1,0 +1,46 @@
+{{- $source := printf "data/cv/%s" .lang -}}
+{{- $roles := newScratch -}}
+{{- range .cv.experience -}}
+  {{- $company := .company -}}
+  {{- range .roles | default (slice .) -}}
+    {{- if isset . "id" -}}
+      {{- $id := .id -}}
+      {{- if not (and (eq (printf "%T" $id) "string") (findRE `^[\p{L}\p{N}][\p{L}\p{N}_.-]*$` $id)) -}}
+        {{- errorf "SolidResume: invalid role id %v in %s. Use a string starting with a letter or number, followed by letters, numbers, dots, underscores or hyphens." $id $source -}}
+      {{- else if $roles.Get $id -}}
+        {{- errorf "SolidResume: duplicate role id %q in %s." $id $source -}}
+      {{- else if not (and (eq (printf "%T" .role) "string") (strings.TrimSpace .role)) -}}
+        {{- errorf "SolidResume: role id %q in %s needs a non-empty role title." $id $source -}}
+      {{- else -}}
+        {{- $roles.Set $id (dict "Role" .role "Company" $company) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $hasRefs := false -}}
+{{- range .cv.sections -}}
+  {{- if .entries -}}
+    {{- if not (and (eq (printf "%T" .title) "string") (strings.TrimSpace .title)) -}}
+      {{- errorf "SolidResume: a section with entries needs a non-empty title in %s." $source -}}
+    {{- end -}}
+    {{- with .layout -}}
+      {{- if not (in (slice "entries" "list") .) -}}
+        {{- errorf "SolidResume: unknown section layout %q in %s. Use entries or list." . $source -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $section := .title -}}
+  {{- range .entries -}}
+    {{- if not (and (eq (printf "%T" .title) "string") (strings.TrimSpace .title)) -}}
+      {{- errorf "SolidResume: an entry in section %q needs a non-empty title in %s." $section $source -}}
+    {{- end -}}
+    {{- if isset . "role_ref" -}}
+      {{- if and (eq (printf "%T" .role_ref) "string") ($roles.Get .role_ref) -}}
+        {{- $hasRefs = true -}}
+      {{- else -}}
+        {{- errorf "SolidResume: unknown role_ref %v on entry %q in %s. Use the id of a role in this language." .role_ref .title $source -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return (dict "roles" $roles.Values "hasRoleRefs" $hasRefs) -}}

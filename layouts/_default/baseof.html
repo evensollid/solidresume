@@ -21,6 +21,11 @@
   {{ $print := resources.Get "css/print.css" | minify | fingerprint }}
   <link rel="stylesheet" href="{{ $print.RelPermalink }}" integrity="{{ $print.Data.Integrity }}" media="print" />
 
+  {{ if $cv._solidresume.hasRoleRefs }}
+    {{ $script := resources.Get "js/role-references.js" | minify | fingerprint }}
+    <script defer src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}"></script>
+  {{ end }}
+
   {{ partial "head/ld-json.html" . }}
   {{ with $markdown }}<link rel="alternate" type="text/markdown" href="{{ .RelPermalink }}" />{{ end }}
 

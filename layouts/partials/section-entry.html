@@ -1,0 +1,27 @@
+{{- $entry := .entry -}}
+{{- $role := dict -}}
+{{- with $entry.role_ref }}{{ $role = index $.roles (string .) }}{{ end -}}
+{{ if .list }}<strong class="entry-title">{{ else }}<h3 class="entry-title">{{ end -}}
+  {{- $entry.title -}}
+  {{- with $role }}&nbsp;<a class="role-reference" href="#role-{{ $entry.role_ref }}"
+    aria-label="{{ i18n "role_reference_link" . }}">
+    <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24"
+      fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7m2.2 5.8a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>
+    </svg>
+  </a>{{ end -}}
+{{- if .list }}</strong>{{ else }}</h3>{{ end -}}
+{{ if and .list $entry.summary }} <span class="section-entry-summary">– {{ $entry.summary }}</span>{{ end }}
+{{ with $entry.date }}<div class="meta entry-date">{{ partial "util/time.html" . }}</div>{{ end }}
+{{ if or $entry.context (and (not .list) $entry.summary) $entry.links $role }}
+<div class="entry-details">
+  {{ with $entry.context }}<p class="entry-context">{{ . }}</p>{{ end }}
+  {{ if not .list }}{{ with $entry.summary }}<p>{{ . }}</p>{{ end }}{{ end }}
+  {{ with $entry.links }}
+    <p class="entry-links">
+      {{ range $i, $link := . }}{{ if $i }} · {{ end }}<a href="{{ $link.url }}">{{ or $link.label $link.url }}</a>{{ end }}
+    </p>
+  {{ end }}
+  {{ with $role }}<p class="meta role-reference-print">{{ i18n "role_reference_text" . }}</p>{{ end }}
+</div>
+{{ end }}

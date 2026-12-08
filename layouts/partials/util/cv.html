@@ -7,4 +7,5 @@
   {{- errorf "SolidResume: provide a non-empty profile.name in data/cv/%s.yaml (or .json or .toml) for language %q." . . -}}
   {{- $cv = dict -}}
 {{- end -}}
-{{- return $cv -}}
+{{- $relations := partial "util/section-roles.html" (dict "cv" $cv "lang" .) -}}
+{{- return (merge (dict "_solidresume" $relations) $cv) -}}

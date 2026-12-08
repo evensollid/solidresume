@@ -1,3 +1,9 @@
+[role_reference_link]
+other = "Ir para o cargo de {{ .Role }}{{ with .Company }} em {{ . }}{{ end }}"
+
+[role_reference_text]
+other = "No cargo de {{ .Role }}{{ with .Company }} em {{ . }}{{ end }}"
+
 [markdown_version]
 other = "CV em Markdown"
 

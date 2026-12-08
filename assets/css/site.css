@@ -43,7 +43,7 @@ h2, h3 { line-height:1.25; margin: 1.25rem 0 .5rem; }
 }
 .employer > h3 { margin: 0; font-size: 1.22rem; }
 .employer > p { margin: .25rem 0 0; max-width: 65ch; }
-.role {
+.role, .section-entry-dated {
   display: grid;
   grid-template-columns: 10.3rem minmax(0, 1fr);
   grid-template-areas: "period title" ". description";
@@ -51,15 +51,40 @@ h2, h3 { line-height:1.25; margin: 1.25rem 0 .5rem; }
   align-items: baseline;
   margin-block-start: 1rem;
 }
-.role-title { grid-area: title; margin: 0; font-size: 1.02rem; font-weight: 650; line-height: 1.4; }
+.role-title, .section-entry-dated .entry-title { grid-area: title; margin: 0; font-size: 1.02rem; font-weight: 650; line-height: 1.4; }
 .period { grid-area: period; font-variant-numeric: tabular-nums; }
 .period time { white-space: nowrap; }
 .description { grid-area: description; max-width: 62ch; }
 .description p, .description .list { margin: .2rem 0 0; }
 .description .list { padding-inline-start: 1em; }
+.section-entry { margin-block-start: 1rem; }
+.section-entry .entry-title { margin-block: 0; }
+.entry-date { grid-area: period; font-variant-numeric: tabular-nums; }
+.entry-details { grid-area: description; max-width: 65ch; }
+.entry-details p { margin: .2rem 0 0; }
+.section-entry-list { padding-inline-start: 1.25rem; max-width: 65ch; }
+.section-entry-list .section-entry { margin-block-start: .35rem; }
+.role-reference {
+  position: relative;
+  display: inline-flex;
+  vertical-align: -.08em;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+.role-reference svg { display: block; width: .9rem; height: .9rem; }
+.role-reference::after { content: ""; position: absolute; inset: -.3rem; }
+.role-title[id] { width: fit-content; }
+.role-reference-print { display: none; }
+@media screen {
+  .role-highlight .role-title-text { background: #ffe678; color: #211b09; }
+}
+@media (pointer: coarse) {
+  .role-reference::after { inset: 50% auto auto 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
+}
 @media screen and (max-width: 40rem) {
-  .role { display: block; }
-  .role .period { margin-block-start: .125rem; }
+  .role, .section-entry-dated { display: block; }
+  .role .period, .entry-date { margin-block-start: .125rem; }
 }
 .section { padding: 1rem 0; border-top: 1px solid var(--border); }
 .section:first-of-type { border-top: 0; }

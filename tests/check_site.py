@@ -9,12 +9,14 @@ import unittest
 from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE_URL = "https://cv.example/portfolio/"
-MODULE_VERSION = "v0.5.0"
+MODULE_VERSION = re.search(
+    r"\bgithub\.com/evensollid/SolidResume (v\S+)", (ROOT / "exampleSite/go.mod").read_text()
+)[1]
 
 
 class Page(HTMLParser):
@@ -71,6 +73,18 @@ class SiteTests(unittest.TestCase):
             self.assertIn(text, markdown)
         self.assertEqual(markdown.count("peter.gibbons@example.com"), 1)
         self.assertIn("## 職務経歴", (self.output / "ja/cv.md").read_text(encoding="utf-8"))
+        for path, heading, role in [
+            ("", "Talks and workshops", "Chair, Anti-Printer-Jam Working Group"),
+            ("nb", "Foredrag og verksteder", "Leder for arbeidsgruppen mot papirstopp"),
+            ("ja", "講演・ワークショップ", "プリンタ紙詰まり対策ワーキンググループ座長"),
+        ]:
+            with self.subTest(language=path):
+                page = Page(self.output / path / "index.html")
+                self.assertIn(heading, page.content)
+                reference = next(a for a in page.attributes("a") if a["href"] == "#role-initech-printers")
+                self.assertIn(role, reference["aria-label"])
+                markdown = (self.output / path / "cv.md").read_text(encoding="utf-8")
+                self.assertIn(role, markdown.split("## " + heading)[1])
         for path, label in [("nb", "jan. 1999"), ("ja", "1999年1月")]:
             with self.subTest(language=path):
                 page = Page(self.output / path / "index.html")
@@ -97,6 +111,7 @@ class SiteTests(unittest.TestCase):
                 footer = html.read_text(encoding="utf-8").partition("<footer")[2].partition("</footer>")[0]
                 self.assertIn(f">SolidResume {MODULE_VERSION}</a>", footer)
                 page = Page(html)
+                self.assertFalse(any("role-references" in s.get("src", "") for s in page.attributes("script")))
                 links = page.attributes("link")
                 alternates = {a["hreflang"]: a["href"] for a in links if a["rel"] == "alternate" and "hreflang" in a}
                 self.assertEqual(alternates, {key: BASE_URL + p for key, p in paths.items()})
@@ -184,6 +199,108 @@ class SiteTests(unittest.TestCase):
         self.assertIn("# Alex & Lee\n", markdown)
         self.assertIn(r"### [R&D \[tools\]](<https://example.org/a(b)>)", markdown)
         self.assertIn("### Developer\n\n2020 – Present", markdown)
+
+    def test_custom_sections_and_role_references(self):
+        site = self.standalone()
+        cv = {
+            "profile": {"name": "Alex Rivera"},
+            "experience": [
+                {"company": "Studio", "role": "Editor", "id": "studio-editor"},
+                {"company": "Northstar & Co", "roles": [
+                    {"role": "Reporter"},
+                    {"role": "Features lead", "id": "features-lead"},
+                ]},
+            ],
+            "sections": [
+                {"title": "In public", "entries": [
+                    {"title": "Conference talk", "context": "Media Forum", "date": "2021-08",
+                     "role_ref": "features-lead", "summary": "A talk about local reporting.",
+                     "links": [{"label": "Recording", "url": "https://example.org/talk"}]},
+                    {"title": "Community radio", "date": "2024"},
+                    {"title": "Oral histories"},
+                ]},
+                {"title": "Selected results", "layout": "list", "entries": [
+                    {"title": "Doubled subscriptions", "role_ref": "studio-editor"},
+                    {"title": "Released a free archive", "summary": "Open to all.\n\nNo subscription required."},
+                ]},
+            ],
+        }
+        (site / "data/cv/en.json").write_text(json.dumps(cv))
+        build = self.build(site)
+        self.assertEqual(build.returncode, 0, build.stdout)
+        page = Page(self.output / "index.html", keep_tags=("ul", "li"))
+        markdown = (self.output / "cv.md").read_text()
+        scripts = [s["src"] for s in page.attributes("script") if "role-references" in s.get("src", "")]
+        self.assertEqual(len(scripts), 1)
+        self.assertTrue((self.output / urlsplit(scripts[0]).path.removeprefix("/portfolio/")).is_file())
+
+        titles = []
+        for section in cv["sections"]:
+            titles.append(section["title"])
+            titles.extend(entry["title"] for entry in section["entries"])
+        for output in (" ".join(page.content), markdown):
+            positions = [output.index(title) for title in titles]
+            self.assertEqual(positions, sorted(positions))
+            talk = output.split("Conference talk", 1)[1].split("Community radio", 1)[0]
+            for text in ("Media Forum", "A talk about local reporting.", "Recording", "Features lead", "Northstar & Co"):
+                self.assertIn(text, talk)
+            result = output.split("Doubled subscriptions", 1)[1].split("Released a free archive", 1)[0]
+            self.assertIn("Editor", result)
+            self.assertIn("Studio", result)
+
+        roles = ["role-features-lead", "role-studio-editor"]
+        links = [link for link in page.attributes("a") if "role-reference" in link.get("class", "").split()]
+        self.assertEqual([link["href"] for link in links], ["#" + role for role in roles])
+        self.assertTrue(all(link.get("aria-label") for link in links))
+        headings = [attrs for tag, attrs in page.elements if tag in ("h3", "h4") and attrs.get("id") in roles]
+        self.assertCountEqual([heading["id"] for heading in headings], roles)
+        self.assertTrue(all(heading.get("tabindex") == "-1" for heading in headings))
+        print_refs = [attrs for _, attrs in page.elements if "role-reference-print" in attrs.get("class", "").split()]
+        self.assertEqual(len(print_refs), 2)
+        self.assertIn("https://example.org/talk", [link["href"] for link in page.attributes("a")])
+        self.assertEqual([attrs["datetime"] for attrs in page.attributes("time")], ["2021-08", "2024"])
+        result_list = page.content[page.content.index("Selected results") + 1:]
+        self.assertEqual(result_list[:2], ["<ul>", "<li>"])
+        self.assertEqual(result_list.count("<li>"), 2)
+        self.assertIn("2021-08", markdown)
+        self.assertIn("[Recording](<https://example.org/talk>)", markdown)
+        self.assertRegex(markdown, r"(?m)^- [^\n]*Doubled subscriptions")
+        self.assertIn("- **Released a free archive** – Open to all. No subscription required.", markdown)
+
+    def test_invalid_role_references(self):
+        site = self.standalone()
+        data = site / "data/cv/en.json"
+        for ref in ("missing-id", "duplicate-id"):
+            with self.subTest(role=ref):
+                experience = [{"id": "duplicate-id", "company": "Studio", "role": "Editor"}]
+                if ref == "duplicate-id":
+                    experience.append({"company": "Northstar", "roles": [{"id": ref, "role": "Lead"}]})
+                data.write_text(json.dumps({
+                    "profile": {"name": "Alex Rivera"}, "experience": experience,
+                    "sections": [{"title": "Talks", "entries": [{"title": "Media Forum", "role_ref": ref}]}],
+                }))
+                build = self.build(site)
+                self.assertNotEqual(build.returncode, 0, build.stdout)
+                self.assertIn("data/cv/en", build.stdout)
+                self.assertIn(ref, build.stdout)
+
+    def test_custom_entry_with_toml_date_and_role_without_employer(self):
+        site = self.standalone()
+        (site / "data/cv/en.toml").write_text(
+            '[profile]\nname = "Alex"\n[[experience]]\nid = "rédaction"\nrole = "Editor"\n'
+            '[[sections]]\ntitle = "Workshops"\n[[sections.entries]]\ntitle = "Open editing"\n'
+            'date = 2024-06-03\nrole_ref = "rédaction"\n', encoding="utf-8",
+        )
+        build = self.build(site)
+        self.assertEqual(build.returncode, 0, build.stdout)
+        page = Page(self.output / "index.html")
+        links = [unquote(a["href"]) for a in page.attributes("a")]
+        self.assertIn("#role-rédaction", links)
+        self.assertIn("role-rédaction", [a.get("id") for a in page.attributes("h3")])
+        self.assertEqual([a["datetime"] for a in page.attributes("time")], ["2024-06-03"])
+        entry = (self.output / "cv.md").read_text().split("### Open editing")[1]
+        self.assertRegex(entry, r"(?m)^2024-06-03$")
+        self.assertIn("Editor", entry)
 
     def test_markdown_on_separate_language_hosts(self):
         site = self.standalone()

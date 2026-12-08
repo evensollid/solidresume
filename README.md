@@ -1,6 +1,6 @@
 # SolidResume
 
-**SolidResume** turns a data file into a responsive, printable, single-page CV. Each language gets its own URL. The published site uses static HTML and CSS.
+**SolidResume** turns a data file into a responsive, printable, single-page CV. Each language gets its own URL. Alongside work history and education, you can add your own sections for talks, launches, results or other work. The site publishes static HTML and CSS, with a small script on CVs that link entries to roles.
 
 Each CV also publishes a `cv.md` beside its HTML page. The visible Markdown link and the `text/markdown` alternate link in the page head point to this static file. Hugo generates it from the same language-specific CV data, preserving sections, employer and role headings, and the precision of the original dates.
 
@@ -14,7 +14,7 @@ Each CV also publishes a `cv.md` beside its HTML page. The visible Markdown link
 
 ### Use the module in your own Hugo site
 
-SolidResume v0.5.0 requires Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is sufficient. If upgrading from v0.2.0, update Hugo first, replace `languageCode` with `locale` and rename each configured language’s `languageName` to `label`.
+SolidResume v0.6.0 requires Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is sufficient. If upgrading from v0.2.0, update Hugo first, replace `languageCode` with `locale` and rename each configured language’s `languageName` to `label`.
 
 1. Create a site and initialize its module. Use your site's repository path if you have one.
 
@@ -36,7 +36,7 @@ SolidResume v0.5.0 requires Hugo 0.158.0 or later and Go 1.25 or later. The stan
 3. Install this release.
 
    ```bash
-   hugo mod get github.com/evensollid/SolidResume@v0.5.0
+   hugo mod get github.com/evensollid/SolidResume@v0.6.0
    hugo mod tidy
    ```
 
@@ -324,6 +324,43 @@ Notes:
   - Alternatively, omit `end` entirely for current roles.
 - Links in `profile.links` render inline with separators.
 - Data is read from the consuming site, not from within the module.
+
+### Custom sections and role references
+
+Add `sections` to the CV data file for each language you publish. Give each section a title and list its entries in the order you want readers to see them. These sections appear after projects and before skills. The built-in `projects` field still works on its own.
+
+```yaml
+experience:
+  - company: "Initech"
+    roles:
+      - id: "initech-printers"
+        role: "Printer task force lead"
+        start: "2000-01"
+        end: "2000-06"
+
+sections:
+  - title: "Talks and workshops"
+    entries:
+      - title: "Why the printer jams on page two"
+        date: "2000-04"
+        context: "Initech engineering lunch"
+        role_ref: "initech-printers"
+      - title: "Repair your own office printer"
+        context: "Austin repair café"
+        links:
+          - label: "Workshop notes"
+            url: "https://example.org/repair-notes"
+  - title: "Selected results"
+    layout: list
+    entries:
+      - title: "Eight hours saved each week"
+        summary: "Removed the second approval step for routine supply orders."
+```
+
+- A title is enough for an entry. Add `date` for a dated row, `context` for the venue or publication, `summary` for a description, and `links` for recordings or supporting material. Dates use the same year, month or day precision as role dates. An undated entry uses the full text column.
+- Set `layout: list` for compact bullet points. A section with several dated or undated entries uses individual headings by default.
+- To link an entry to a role, put an `id` beside its `role` and copy that ID into the entry’s `role_ref`. This works for both a role under `roles` and a single role beside `company`. Use a unique string within each language file, such as `"initech-printers"`. Begin with a letter or digit. Subsequent characters may also include periods, underscores and hyphens. Hugo reports an error for a duplicate ID or an unresolved reference.
+- On screen, a chain icon beside an entry title jumps to the role and highlights its title in yellow. Clicking, tapping or scrolling elsewhere dismisses the highlight. Print, PDF and `cv.md` spell out the role and employer beneath the entry. An entry without a `role_ref` stands on its own.
 
 ## Roadmap
 

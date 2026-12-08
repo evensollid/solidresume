@@ -14,8 +14,10 @@
   {{ end }}
   {{ range .roles | default (slice .) }}
     <div class="role">
-      {{ with .role }}
-        {{ if $employer.company }}<h4 class="role-title">{{ . }}</h4>{{ else }}<h3 class="role-title">{{ . }}</h3>{{ end }}
+      {{ if .role }}
+        {{ if $employer.company }}<h4 class="role-title"{{ with .id }} id="role-{{ . }}" tabindex="-1"{{ end }}>{{ else }}<h3 class="role-title"{{ with .id }} id="role-{{ . }}" tabindex="-1"{{ end }}>{{ end -}}
+        {{ if .id }}<span class="role-title-text">{{ .role }}</span>{{ else }}{{ .role }}{{ end -}}
+        {{ if $employer.company }}</h4>{{ else }}</h3>{{ end }}
       {{ end }}
       {{ partial "experience-period.html" . }}
       {{ if or .summary .bullets }}

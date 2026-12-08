@@ -26,11 +26,13 @@ experience:
         bullets:
           - "Optimaliserte helgearbeid ved å fjerne unødvendige lørdagsøkter"
       - role: "Leder for arbeidsgruppen mot papirstopp"
+        id: "initech-printers"
         start: "2000-01"
         end: "2000-06"
         summary: "Kartla gjentatte papirstopp ved siden av arbeidet med TPS-rapporter."
   - company: "Initrode"
     role: "Juniorutvikler"
+    id: "initrode-developer"
     start: "1997-06"
     end: "1998-12"
     summary: "Bisto med systemintegrasjoner og holdt kaffemaskinene i gang."
@@ -48,6 +50,31 @@ projects:
   - name: "Printer Jam Predictor"
     url: "https://example.com/pjp"
     summary: "Enkel modell som forsøker å forutse papirstopp."
+
+sections:
+  - title: "Foredrag og verksteder"
+    entries:
+      - title: "Hva betyr egentlig PC LOAD LETTER?"
+        date: "2000-04"
+        context: "Lunsjforedrag hos Initech"
+        summary: "Lånte skriveren fra tredje etasje for å vise forskjellen på tom papirskuff og papirstopp."
+        role_ref: "initech-printers"
+      - title: "Ta med den ødelagte skriveren din"
+        date: "2002"
+        context: "Frivillig reparasjonsverksted i Austin"
+        summary: "Hjalp naboer med å rense matevalser og skifte slitte reimer på egne skrivere."
+  - title: "Veiledninger"
+    entries:
+      - title: "Papirbanen på ett ark"
+        summary: "Tegnet et tverrsnitt av en utrangert kontorskriver og merket valsene man kunne rense selv. Vi la et eksemplar på hver arbeidsbenk på reparasjonsverkstedet."
+  - title: "Utvalgte resultater"
+    layout: list
+    entries:
+      - title: "Fra åtte påminnelser til én"
+        summary: "Erstattet rundskrivene om forsiden på TPS-rapporten med én påminnelse ved innlevering."
+        role_ref: "initrode-developer"
+      - title: "Tolv skrivere tilbake i bruk"
+        summary: "Det vanligste problemet på verkstedet var matevalser som glapp. Hver skriver måtte klare en prøveutskrift på ti sider før eieren tok den med hjem."
 
 skills:
   - "Go"

@@ -26,11 +26,13 @@ experience:
         bullets:
           - "不要な土曜出勤を廃止し、週末の業務負荷を最適化。"
       - role: "プリンタ紙詰まり対策ワーキンググループ座長"
+        id: "initech-printers"
         start: "2000-01"
         end: "2000-06"
         summary: "TPSレポートの業務と並行して、繰り返し発生する紙詰まりの状況を調査。"
   - company: "イニトロード (Initrode)"
     role: "ジュニアデベロッパー"
+    id: "initrode-developer"
     start: "1997-06"
     end: "1998-12"
     summary: >
@@ -52,6 +54,31 @@ projects:
   - name: "Printer Jam Predictor"
     url: "https://example.com/pjp"
     summary: "紙詰まりリスクを（やや疑わしい精度で）予測するナイーブベイズモデル。"
+
+sections:
+  - title: "講演・ワークショップ"
+    entries:
+      - title: "「PC LOAD LETTER」ってどういう意味？"
+        date: "2000-04"
+        context: "イニテック社内のランチ勉強会"
+        summary: "3階のプリンタを借りて、用紙切れと紙詰まりの見分け方を実演。"
+        role_ref: "initech-printers"
+      - title: "壊れたプリンタ、持ち寄って直そう"
+        date: "2002"
+        context: "オースティンのボランティア修理教室"
+        summary: "近所の人たちが持ち寄ったプリンタで、給紙ローラーの掃除や古くなったベルトの交換を手伝った。"
+  - title: "手引き"
+    entries:
+      - title: "1枚でわかるプリンタの搬送経路"
+        summary: "引退したオフィスプリンタの断面図を描き、自分で掃除できるローラーに印を付けた。修理教室では作業台ごとに1枚ずつ置いて使った。"
+  - title: "主な成果"
+    layout: list
+    entries:
+      - title: "表紙のリマインダーを8回から1回に削減"
+        summary: "TPSレポートの表紙について何度も回覧していた社内メモを廃止し、提出時に一度だけ確認する仕組みを導入。"
+        role_ref: "initrode-developer"
+      - title: "プリンタ12台が復活"
+        summary: "修理教室で最も多かった不具合は給紙ローラーの空回り。どのプリンタも、持ち帰る前に10枚連続で印刷できることを確認した。"
 
 skills:
   - "Go"
