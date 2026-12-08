@@ -1,0 +1,28 @@
+{{- /* Keep the source precision. Pad only the temporary value used to check the calendar. */ -}}
+{{- $result := "" -}}
+{{- if ne .value nil -}}
+  {{- $value := strings.TrimSpace (printf "%v" .value) -}}
+  {{- if eq (printf "%T" .value) "time.Time" }}{{ $value = .value.Format "2006-01-02" }}{{ end -}}
+  {{- $current := slice
+    "present" "current" "ongoing" "now" "today"
+    "nå" "nåværende" "d.d." "dags dato" "i dag" "nu" "idag" "pågående" "í dag" "nú"
+    "nykyhetki" "nykyinen" "heute" "aktuell" "heden"
+    "aujourd’hui" "aujourd'hui" "présent" "en cours" "actualidad" "presente" "atual" "現在" "至今"
+  -}}
+  {{- if and $value (not (and $.end (in $current (lower $value)))) -}}
+    {{- if findRE `^[12][0-9]{3}(-(0[1-9]|1[0-2])(-[0-9]{2})?)?$` $value -}}
+      {{- $fullDate := $value -}}
+      {{- if eq (len $value) 4 }}{{ $fullDate = print $value "-01-01" }}{{ end -}}
+      {{- if eq (len $value) 7 }}{{ $fullDate = print $value "-01" }}{{ end -}}
+      {{- if (try (time.AsTime $fullDate)).Value }}{{ $result = $value }}{{ end -}}
+    {{- end -}}
+    {{- if not $result -}}
+      {{- if $.end -}}
+        {{- errorf "SolidResume JSON Resume: invalid end date %q in %s. Use a valid YYYY, YYYY-MM or YYYY-MM-DD from 1000 to 2999, or omit the end date for an ongoing entry." $value $.field -}}
+      {{- else -}}
+        {{- warnidf "solidresume-jsonresume-field" "SolidResume JSON Resume: omitted %s (%q). Use YYYY, YYYY-MM or YYYY-MM-DD with a valid date from 1000 to 2999." $.field $value -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $result -}}

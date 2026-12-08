@@ -1,6 +1,7 @@
-"""Build the example and a standalone CV with the Hugo and Go versions on PATH."""
+"""Build and validate the sites. Install the validator with npm ci --prefix tests."""
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -47,16 +48,41 @@ class SiteTests(unittest.TestCase):
         self.work = Path(temporary.name)
         self.output = self.work / "public"
 
-    def build(self, source):
+    def build(self, source, *, report=False):
         command = [
             "hugo", "--source", str(source), "--destination", str(self.output),
             "--cacheDir", str(self.work / "cache"), "--baseURL", BASE_URL,
-            "--minify", "--panicOnWarning",
+            "--minify",
         ]
-        return subprocess.run(
-            command,
+        env = os.environ.copy()
+        if report:
+            env["HUGO_PARAMS_JSONRESUMEREPORT"] = "true"
+        else:
+            command.append("--panicOnWarning")
+        build = subprocess.run(
+            command, env=env,
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
         )
+        if build.returncode == 0:
+            resumes = sorted(self.output.rglob("resume.json"))
+            if resumes:
+                check = subprocess.run(
+                    ["node", str(ROOT / "tests/validate-resumes.cjs"), *resumes],
+                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                )
+                self.assertEqual(check.returncode, 0, check.stdout)
+        return build
+
+    def check_json_links(self, directory, home_url, enabled):
+        page = Page(directory / "index.html")
+        expected = [urljoin(home_url, "resume.json")] if enabled else []
+        alternates = [urljoin(home_url, link["href"]) for link in page.attributes("link")
+                      if link.get("rel") == "alternate" and link.get("type") == "application/json"]
+        downloads = [urljoin(home_url, link["href"]) for link in page.attributes("a")
+                     if urlsplit(link["href"]).path.endswith("/resume.json") or link["href"] == "resume.json"]
+        self.assertEqual(alternates, expected)
+        self.assertEqual(downloads, expected)
+        self.assertEqual((directory / "resume.json").exists(), enabled)
 
     def test_checked_out_example(self):
         build = self.build(ROOT / "exampleSite")
@@ -80,6 +106,15 @@ class SiteTests(unittest.TestCase):
         ]:
             with self.subTest(language=path):
                 page = Page(self.output / path / "index.html")
+                home = urljoin(BASE_URL, path + "/" if path else "")
+                self.check_json_links(self.output / path, home, True)
+                resume = json.loads((self.output / path / "resume.json").read_text())
+                name = "ピーター・ギボンズ" if path == "ja" else "Peter Gibbons"
+                self.assertEqual(resume["basics"]["name"], name)
+                self.assertEqual(resume["meta"]["canonical"], home + "resume.json")
+                self.assertEqual(resume["meta"]["language"], path or "en")
+                self.assertIn(role, [job["position"] for job in resume["work"]])
+                self.assertIn("application/ld+json", [s.get("type") for s in page.attributes("script")])
                 self.assertIn(heading, page.content)
                 reference = next(a for a in page.attributes("a") if a["href"] == "#role-initech-printers")
                 self.assertIn(role, reference["aria-label"])
@@ -90,6 +125,22 @@ class SiteTests(unittest.TestCase):
                 page = Page(self.output / path / "index.html")
                 self.assertEqual(page.content.count(label), 1)
                 self.assertEqual(sum(t["datetime"] == "1999-01" for t in page.attributes("time")), 1)
+        en = json.loads((self.output / "resume.json").read_text())
+        version = json.loads((ROOT / "tests/package.json").read_text())["devDependencies"]["@jsonresume/schema"]
+        self.assertEqual(en["$schema"], f"https://cdn.jsdelivr.net/npm/@jsonresume/schema@{version}/schema.json")
+        self.assertEqual(en["basics"]["label"], "Software Engineer (TPS Reports Averse)")
+        self.assertEqual(en["basics"]["image"], BASE_URL + "img/pgibbons.jpg")
+        self.assertNotIn("location", en["basics"])
+        self.assertEqual(en["education"], [{
+            "institution": "Southwest Texas State University", "studyType": "B.Sc. in Computer Science",
+            "startDate": "1993", "endDate": "1997",
+        }])
+        self.assertEqual(en["projects"][0], {
+            "name": "TPS Cover Sheet Generator", "url": "https://example.com/tps",
+            "summary": "CLI + web utility to ensure every TPS report has a compliant cover sheet.",
+        })
+        self.assertEqual(en["languages"][0], {"language": "English", "fluency": "Native"})
+        self.assertEqual(en["skills"][0], {"name": "Go"})
 
     def test_multilingual_project_site(self):
         site = self.standalone()
@@ -108,6 +159,7 @@ class SiteTests(unittest.TestCase):
         for lang, path in paths.items():
             with self.subTest(language=lang):
                 html = self.output / path / "index.html"
+                self.check_json_links(html.parent, BASE_URL + path, False)
                 footer = html.read_text(encoding="utf-8").partition("<footer")[2].partition("</footer>")[0]
                 self.assertIn(f">SolidResume {MODULE_VERSION}</a>", footer)
                 page = Page(html)
@@ -147,6 +199,37 @@ class SiteTests(unittest.TestCase):
         )
         return site
 
+    def test_json_resume_is_enabled_per_language(self):
+        site = self.standalone()
+        with (site / "hugo.toml").open("a") as config:
+            config.write(
+                '[params]\njsonResume = true\n'
+                '[languages.en]\nlocale = "en-GB"\nweight = 1\n'
+                '[languages.nb]\nweight = 2\n[languages.nb.params]\njsonResume = false\n'
+                '[languages.de]\nweight = 3\n'
+            )
+        paths = {"en": "", "nb": "nb/", "de": "de/"}
+        exports = {"en-GB": BASE_URL + "resume.json", "de": BASE_URL + "de/resume.json"}
+        for lang in paths:
+            (site / f"data/cv/{lang}.json").write_text(json.dumps({"profile": {"name": f"Name {lang}"}}))
+        build = self.build(site)
+        self.assertEqual(build.returncode, 0, build.stdout)
+        for lang, path in paths.items():
+            with self.subTest(lang=lang):
+                directory = self.output / path
+                self.check_json_links(directory, BASE_URL + path, lang != "nb")
+                self.assertTrue((directory / "resume.md").is_file())
+                if lang != "nb":
+                    resume = json.loads((directory / "resume.json").read_text())
+                    self.assertEqual(resume["basics"]["name"], f"Name {lang}")
+                    locale = "en-GB" if lang == "en" else lang
+                    meta = resume["meta"]
+                    self.assertEqual(meta["language"], locale)
+                    self.assertEqual(meta["canonical"], exports[locale])
+                    self.assertEqual(meta["translations"], [
+                        {"language": key, "url": url} for key, url in exports.items() if key != locale
+                    ])
+
     def test_project_links_and_skill_list(self):
         site = self.standalone()
         cv = {
@@ -184,7 +267,7 @@ class SiteTests(unittest.TestCase):
     def test_markdown_in_default_language_subdirectory(self):
         site = self.standalone()
         config = site / "hugo.toml"
-        config.write_text('defaultContentLanguageInSubdir = true\n' + config.read_text())
+        config.write_text('defaultContentLanguageInSubdir = true\n' + config.read_text() + '[params]\njsonResume = true\n')
         cv = {
             "profile": {"name": "Alex & Lee", "summary": "Tools for R&D\n#2 in its class"},
             "projects": [{"name": "R&D [tools]", "url": "https://example.org/a(b)"}],
@@ -194,6 +277,13 @@ class SiteTests(unittest.TestCase):
         build = self.build(site)
         self.assertEqual(build.returncode, 0, build.stdout)
         page = Page(self.output / "en/index.html")
+        self.check_json_links(self.output / "en", BASE_URL + "en/", True)
+        self.assertFalse((self.output / "resume.json").exists())
+        resume = json.loads((self.output / "en/resume.json").read_text())
+        self.assertEqual(resume["basics"]["name"], "Alex & Lee")
+        self.assertNotIn("endDate", resume["work"][0])
+        self.assertFalse(resume["meta"].get("translations"))
+        self.assertEqual(resume["meta"]["canonical"], BASE_URL + "en/resume.json")
         self.assertIn("/portfolio/en/resume.md", [a["href"] for a in page.attributes("a")])
         markdown = (self.output / "en/resume.md").read_text(encoding="utf-8")
         self.assertIn("# Alex & Lee\n", markdown)
@@ -284,15 +374,131 @@ class SiteTests(unittest.TestCase):
                 self.assertIn("data/cv/en", build.stdout)
                 self.assertIn(ref, build.stdout)
 
+    def test_json_resume_section_kinds(self):
+        site = self.standalone()
+        with (site / "hugo.toml").open("a") as config:
+            config.write('[params]\njsonResume = true\n')
+        article = {
+            "title": "Field notes", "context": "The Weekly", "date": "2022-06-03",
+            "summary": "A report from Oslo.", "role_ref": "editor",
+            "links": [{"label": "Article", "url": "https://example.org/article"},
+                      {"label": "Transcript", "url": "https://example.org/transcript"}],
+        }
+        cv = {
+            "profile": {"name": "Alex"},
+            "experience": [
+                {"role": "Editor", "id": "editor", "bullets": ["Copy editing"]},
+                {"company": "Newsroom", "roles": [{"role": "Publisher", "id": "publisher"}]},
+            ],
+            "sections": [
+                {"title": "In the news", "kind": "publication", "entries": [
+                    article, {"title": "Panel", "kind": "talk", "context": "Open forum", "date": "2024-07"},
+                    {"title": "Website only", "kind": "free", "role_ref": "editor"},
+                    {"title": "A prize", "kind": "award", "context": "Society", "date": "2024"},
+                    {"title": "A credential", "kind": "certificate", "context": "College", "date": "2025-03",
+                     "links": [{"label": "Diploma", "url": "https://example.org/diploma"}]},
+                    {"title": "Launched the paper", "kind": "work-highlight", "role_ref": "publisher",
+                     "summary": "Reached 500 readers."},
+                    {"title": "Published again", "kind": "work-highlight", "role_ref": "publisher"},
+                ]},
+                {"title": "Print extras", "entries": [{"title": "Workshop notes"}]},
+            ],
+        }
+        (site / "data/cv/en.json").write_text(json.dumps(cv))
+        build = self.build(site)
+        self.assertEqual(build.returncode, 0, build.stdout)
+        build = self.build(site, report=True)
+        self.assertEqual(build.returncode, 0, build.stdout)
+        resume = json.loads((self.output / "resume.json").read_text())
+        self.assertEqual(resume["publications"], [
+            {"name": article["title"], "publisher": article["context"], "releaseDate": article["date"],
+             "url": article["links"][0]["url"], "summary": article["summary"]},
+            {"name": "Panel", "type": "talk", "publisher": "Open forum", "releaseDate": "2024-07"},
+        ])
+        self.assertEqual(resume["awards"], [{"title": "A prize", "awarder": "Society", "date": "2024"}])
+        self.assertEqual(resume["certificates"], [{
+            "name": "A credential", "issuer": "College", "date": "2025-03", "url": "https://example.org/diploma",
+        }])
+        self.assertEqual(resume["work"][0]["highlights"], ["Copy editing"])
+        self.assertEqual(resume["work"][1]["highlights"], [
+            "Launched the paper – Reached 500 readers.", "Published again",
+        ])
+        json_text = json.dumps(resume)
+        for key in ("_solidresume", "role_ref", "sections", "layout", "kind"):
+            self.assertNotIn(f'"{key}"', json_text)
+        for section, title in [("In the news", "Website only"), ("Print extras", "Workshop notes")]:
+            self.assertNotIn(title, json_text)
+            self.assertTrue(any("data/cv/en" in line and section in line and title in line
+                                for line in build.stdout.splitlines()), build.stdout)
+            self.assertIn(title, (self.output / "resume.md").read_text())
+            self.assertIn(title, Page(self.output / "index.html").content)
+
+    def test_invalid_section_export_kind(self):
+        site = self.standalone()
+        with (site / "hugo.toml").open("a") as config:
+            config.write('[params]\njsonResume = true\n')
+        for kind, message in [("work-highlight", "role_ref"), ("typo", "typo")]:
+            with self.subTest(kind=kind):
+                cv = {"profile": {"name": "Alex"}, "sections": [
+                    {"title": "Extras", "entries": [{"title": "Item", "kind": kind}]},
+                ]}
+                (site / "data/cv/en.json").write_text(json.dumps(cv))
+                build = self.build(site)
+                self.assertNotEqual(build.returncode, 0)
+                for detail in ["data/cv/en", "Extras", "Item", message]:
+                    self.assertIn(detail, build.stdout)
+
+    def test_json_resume_optional_field_formats(self):
+        site = self.standalone()
+        with (site / "hugo.toml").open("a") as config:
+            config.write('[params]\njsonResume = true\n')
+        cv = {
+            "profile": {"name": "Élodie", "email": "broken", "url": "relative/path", "links": [
+                {"label": "Code", "url": "https://example.org/code"}, {"label": "Placeholder", "url": "#"},
+            ]},
+            "contact": {"email": "elodie@example.org", "website": "https://example.org/"},
+            "experience": [
+                {"role": "One", "start": "2024-02-29", "end": "Nå"},
+                {"role": "Two", "start": "2023-02-29"},
+            ],
+        }
+        (site / "data/cv/en.json").write_text(json.dumps(cv))
+        build = self.build(site, report=True)
+        self.assertEqual(build.returncode, 0, build.stdout)
+        resume = json.loads((self.output / "resume.json").read_text())
+        self.assertEqual(resume["basics"], {
+            "name": "Élodie", "email": "elodie@example.org", "url": "https://example.org/",
+            "profiles": [{"network": "Code", "url": "https://example.org/code"}],
+        })
+        self.assertEqual(resume["work"], [{"position": "One", "startDate": "2024-02-29"}, {"position": "Two"}])
+
+    def test_json_resume_rejects_unrepresentable_end_date(self):
+        site = self.standalone()
+        cv = {"profile": {"name": "Alex"}, "experience": [{"role": "Editor", "end": "spring 2024"}]}
+        (site / "data/cv/en.json").write_text(json.dumps(cv))
+        build = self.build(site)
+        self.assertEqual(build.returncode, 0, build.stdout)
+        self.assertIn("spring 2024", (self.output / "resume.md").read_text())
+        with (site / "hugo.toml").open("a") as config:
+            config.write('[params]\njsonResume = true\n')
+        build = self.build(site, report=True)
+        self.assertNotEqual(build.returncode, 0)
+        for detail in ("data/cv/en", "experience", "end", "spring 2024"):
+            self.assertIn(detail, build.stdout)
+
     def test_custom_entry_with_toml_date_and_role_without_employer(self):
         site = self.standalone()
+        with (site / "hugo.toml").open("a") as config:
+            config.write('[params]\njsonResume = true\n')
         (site / "data/cv/en.toml").write_text(
             '[profile]\nname = "Alex"\n[[experience]]\nid = "rédaction"\nrole = "Editor"\n'
-            '[[sections]]\ntitle = "Workshops"\n[[sections.entries]]\ntitle = "Open editing"\n'
+            '[[sections]]\ntitle = "Workshops"\nkind = "talk"\n[[sections.entries]]\ntitle = "Open editing"\n'
             'date = 2024-06-03\nrole_ref = "rédaction"\n', encoding="utf-8",
         )
         build = self.build(site)
         self.assertEqual(build.returncode, 0, build.stdout)
+        resume = json.loads((self.output / "resume.json").read_text())
+        self.assertEqual(resume["publications"][0]["releaseDate"], "2024-06-03")
         page = Page(self.output / "index.html")
         links = [unquote(a["href"]) for a in page.attributes("a")]
         self.assertIn("#role-rédaction", links)
@@ -304,6 +510,8 @@ class SiteTests(unittest.TestCase):
 
     def test_markdown_on_separate_language_hosts(self):
         site = self.standalone()
+        with (site / "hugo.toml").open("a") as config:
+            config.write('[params]\njsonResume = true\n')
         for lang in ("en", "nb"):
             with (site / "hugo.toml").open("a") as config:
                 config.write(f'[languages.{lang}]\nbaseURL = "https://{lang}.example/"\n')
@@ -312,6 +520,14 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(build.returncode, 0, build.stdout)
         for lang in ("en", "nb"):
             host = self.output / lang
+            home = f"https://{lang}.example/"
+            self.check_json_links(host, home, True)
+            resume = json.loads((host / "resume.json").read_text())
+            other = "nb" if lang == "en" else "en"
+            self.assertEqual(resume["meta"]["canonical"], home + "resume.json")
+            self.assertEqual(resume["meta"]["translations"], [
+                {"language": other, "url": f"https://{other}.example/resume.json"}
+            ])
             self.assertEqual(list(host.rglob("resume.md")), [host / "resume.md"])
             self.assertEqual((host / "resume.md").read_text(), f"# Alex {lang}\n")
             self.assertIn("/resume.md", [a["href"] for a in Page(host / "index.html").attributes("a")])
@@ -334,6 +550,8 @@ class SiteTests(unittest.TestCase):
 
     def test_grouped_and_single_roles(self):
         site = self.standalone()
+        with (site / "hugo.toml").open("a") as config:
+            config.write('[params]\njsonResume = true\n')
         experience = [
             {
                 "company": "Northstar", "start": "2016", "end": "Present",
@@ -353,6 +571,16 @@ class SiteTests(unittest.TestCase):
         (site / "data/cv/en.json").write_text(json.dumps(cv))
         build = self.build(site)
         self.assertEqual(build.returncode, 0, build.stdout)
+        jobs = json.loads((self.output / "resume.json").read_text())["work"]
+        self.assertEqual(jobs, [
+            {"name": "Northstar", "position": "Press lead", "startDate": "2018",
+             "highlights": ["Handled press inquiries.", "Trained spokespeople."]},
+            {"name": "Northstar", "position": "Interim director", "startDate": "2019-02", "endDate": "2019-07",
+             "summary": "Managed the regional team alongside the press office."},
+            {"name": "Northstar", "position": "Press officer", "startDate": "2016", "endDate": "2018"},
+            {"name": "Studio", "position": "Writer", "startDate": "2015"},
+            {"name": "Agency", "position": "Editor"},
+        ])
 
         page = Page(self.output / "index.html", keep_tags=("h3", "h4", "p", "ul", "li"))
         content = page.content

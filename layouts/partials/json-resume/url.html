@@ -1,0 +1,21 @@
+{{- $result := "" -}}
+{{- with .value -}}
+  {{- $url := strings.TrimSpace (string .) -}}
+  {{- if and $url (ne $url "#") -}}
+    {{- /* Serialize international characters as UTF-8 percent escapes for RFC 3986. */ -}}
+    {{- range findRE `[^\x00-\x7F]+` $url -}}
+      {{- $url = replace $url . (urlquery .) -}}
+    {{- end -}}
+    {{- $parsed := (try (urls.Parse $url)).Value -}}
+    {{- $uriChars := `^([A-Za-z0-9:/?#\[\]@!$&'()*+,;=._~-]|%[0-9A-Fa-f]{2})+$` -}}
+    {{- if and $parsed $parsed.IsAbs (findRE $uriChars $url) -}}
+      {{- if or (not (in (slice "http" "https") $parsed.Scheme)) $parsed.Hostname -}}
+        {{- $result = $url -}}
+      {{- end -}}
+    {{- end -}}
+    {{- if not $result -}}
+      {{- warnidf "solidresume-jsonresume-field" "SolidResume JSON Resume: omitted %s (%q). Use an absolute URI." $.field $url -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $result -}}

@@ -1,0 +1,8 @@
+{{- $period := dict -}}
+{{- range slice "start" "end" -}}
+  {{- $key := . -}}
+  {{- with partial "json-resume/date.html" (dict "value" (index $.entry $key) "field" (printf "%s.%s" $.field $key) "end" (eq $key "end")) -}}
+    {{- $period = merge $period (dict (print $key "Date") .) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $period -}}

@@ -1,0 +1,50 @@
+{{- /* Section titles are display text. Only an explicit kind selects a JSON Resume field. */ -}}
+{{- $kinds := dict
+  "talk"        (dict "section" "publications" "title" "name"  "context" "publisher" "date" "releaseDate")
+  "publication" (dict "section" "publications" "title" "name"  "context" "publisher" "date" "releaseDate")
+  "award"       (dict "section" "awards"       "title" "title" "context" "awarder"   "date" "date")
+  "certificate" (dict "section" "certificates" "title" "name"  "context" "issuer"    "date" "date")
+-}}
+{{- $sections := newScratch -}}
+{{- $highlights := newScratch -}}
+{{- range $section := .cv.sections -}}
+  {{- $omitted := slice -}}
+  {{- range $entry := $section.entries -}}
+    {{- $kind := or $entry.kind $section.kind "free" -}}
+    {{- $source := printf "data/cv/%s, section %q, entry %q" $.lang $section.title $entry.title -}}
+    {{- if eq $kind "free" -}}
+      {{- $omitted = $omitted | append $entry.title -}}
+    {{- else if eq $kind "work-highlight" -}}
+      {{- with $entry.role_ref -}}
+        {{- $text := $entry.title -}}
+        {{- with $entry.summary }}{{ $text = printf "%s – %s" $text (strings.TrimSpace .) }}{{ end -}}
+        {{- $highlights.Add . (slice $text) -}}
+      {{- else -}}
+        {{- errorf "SolidResume JSON Resume: work-highlight requires a role_ref in %s." $source -}}
+      {{- end -}}
+    {{- else -}}
+      {{- with index $kinds $kind -}}
+        {{- $mapping := . -}}
+        {{- $item := partial "json-resume/text-fields.html" (dict $mapping.title $entry.title $mapping.context $entry.context "summary" $entry.summary) -}}
+        {{- with $entry.date -}}
+          {{- with partial "json-resume/date.html" (dict "value" . "field" (printf "%s, date" $source)) -}}
+            {{- $item = merge $item (dict $mapping.date .) -}}
+          {{- end -}}
+        {{- end -}}
+        {{- if eq $kind "talk" }}{{ $item = merge $item (dict "type" "talk") }}{{ end -}}
+        {{- if and $entry.links (ne $kind "award") -}}
+          {{- with partial "json-resume/url.html" (dict "value" (index $entry.links 0).url "field" (printf "%s, links[0].url" $source)) -}}
+            {{- $item = merge $item (dict "url" .) -}}
+          {{- end -}}
+        {{- end -}}
+        {{- $sections.Add $mapping.section (slice $item) -}}
+      {{- else -}}
+        {{- errorf "SolidResume JSON Resume: unknown kind %q in %s. Use free, talk, publication, award, certificate or work-highlight." $kind $source -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if and $omitted site.Params.jsonResumeReport -}}
+    {{- warnf "SolidResume JSON Resume: data/cv/%s, section %q: omitted free entries: %s" $.lang $section.title (delimit $omitted ", ") -}}
+  {{- end -}}
+{{- end -}}
+{{- return (dict "sections" $sections.Values "highlights" $highlights.Values) -}}

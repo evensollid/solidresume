@@ -62,6 +62,7 @@ sections:
         date: "2000-04"
         context: "イニテック社内のランチ勉強会"
         summary: "3階のプリンタを借りて、用紙切れと紙詰まりの見分け方を実演。"
+        kind: "talk"
         role_ref: "initech-printers"
       - title: "壊れたプリンタ、持ち寄って直そう"
         date: "2002"
@@ -76,6 +77,7 @@ sections:
     entries:
       - title: "表紙のリマインダーを8回から1回に削減"
         summary: "TPSレポートの表紙について何度も回覧していた社内メモを廃止し、提出時に一度だけ確認する仕組みを導入。"
+        kind: "work-highlight"
         role_ref: "initrode-developer"
       - title: "プリンタ12台が復活"
         summary: "修理教室で最も多かった不具合は給紙ローラーの空回り。どのプリンタも、持ち帰る前に10枚連続で印刷できることを確認した。"

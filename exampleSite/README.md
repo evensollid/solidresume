@@ -4,6 +4,8 @@ This is the site published by the repository’s GitHub Pages workflow. Its Engl
 
 Each CV includes talks and workshops, a field guide and selected results. Follow the chain icon next to a talk or result to find Peter’s role at the time. Print the page or open its Markdown version to see the role and employer written out. The [custom sections example](../README.md#custom-sections-and-role-references) shows how to add your own.
 
+Open the JSON Resume link to download the same language’s `resume.json`. The example exports the lunchtime talk as a publication and the reminder result as a highlight of the Initrode role. The repair workshop and field guide remain in the full CV. See the [export configuration and field mappings](../README.md#json-resume-export).
+
 ## Prerequisites
 
 Install Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is sufficient.
@@ -26,4 +28,4 @@ For GitHub Pages, follow the [fork instructions](../README.md#publish-from-a-git
 hugo --minify --baseURL "https://example.org/my-cv/"
 ```
 
-To use the example as a standalone site, remove the local `replace` directive from its `go.mod`, then run `hugo mod get github.com/evensollid/SolidResume@v0.6.0` and `hugo mod tidy`.
+To use the example as a standalone site, remove the local `replace` directive from its `go.mod`, then run `hugo mod get github.com/evensollid/SolidResume@v0.7.0` and `hugo mod tidy`.

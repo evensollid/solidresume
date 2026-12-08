@@ -58,6 +58,7 @@ sections:
         date: "2000-04"
         context: "Lunsjforedrag hos Initech"
         summary: "Lånte skriveren fra tredje etasje for å vise forskjellen på tom papirskuff og papirstopp."
+        kind: "talk"
         role_ref: "initech-printers"
       - title: "Ta med den ødelagte skriveren din"
         date: "2002"
@@ -72,6 +73,7 @@ sections:
     entries:
       - title: "Fra åtte påminnelser til én"
         summary: "Erstattet rundskrivene om forsiden på TPS-rapporten med én påminnelse ved innlevering."
+        kind: "work-highlight"
         role_ref: "initrode-developer"
       - title: "Tolv skrivere tilbake i bruk"
         summary: "Det vanligste problemet på verkstedet var matevalser som glapp. Hver skriver måtte klare en prøveutskrift på ti sider før eieren tok den med hjem."

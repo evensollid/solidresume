@@ -65,6 +65,7 @@ sections:
         date: "2000-04"
         context: "Initech lunch talk"
         summary: "Borrowed the third-floor printer to show how to tell an empty paper tray from a jam."
+        kind: "talk"
         role_ref: "initech-printers"
       - title: "Bring your broken printer"
         date: "2002"
@@ -79,6 +80,7 @@ sections:
     entries:
       - title: "Eight reminders down to one"
         summary: "Replaced the separate TPS cover sheet memos with a single prompt when a report was submitted."
+        kind: "work-highlight"
         role_ref: "initrode-developer"
       - title: "Twelve printers back in service"
         summary: "The most common fault at the repair workshop was a slipping feed roller. Each printer had to get through a ten-page test before it went home."

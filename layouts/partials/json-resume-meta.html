@@ -1,0 +1,13 @@
+{{- $format := .OutputFormats.Get "JSONResume" -}}
+{{- $meta := dict "language" .Language.Locale "canonical" $format.Permalink -}}
+{{- $translations := slice -}}
+{{- range .Translations -}}
+  {{- $locale := .Language.Locale -}}
+  {{- with .OutputFormats.Get "JSONResume" -}}
+    {{- $translations = $translations | append (dict "language" $locale "url" .Permalink) -}}
+  {{- end -}}
+{{- end -}}
+{{- with $translations -}}
+  {{- $meta = merge $meta (dict "translations" .) -}}
+{{- end -}}
+{{- return $meta -}}

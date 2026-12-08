@@ -1,6 +1,14 @@
 [module.hugoVersion]
 min = "0.158.0"
 
+[params]
+jsonResume = false
+jsonResumeReport = false
+
 [outputFormats.CVMarkdown]
 mediaType = "text/markdown"
+isPlainText = true
+
+[outputFormats.JSONResume]
+mediaType = "application/json"
 isPlainText = true

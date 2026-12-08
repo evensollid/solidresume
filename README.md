@@ -4,6 +4,8 @@
 
 Each CV also publishes a `resume.md` beside its HTML page. The visible Markdown link and the `text/markdown` alternate link in the page head point to this static file. Hugo generates it from the same language-specific CV data, preserving sections, employer and role headings, and the precision of the original dates. When upgrading, update any direct links from `cv.md` to `resume.md`.
 
+To offer a machine-readable download beside the Markdown version, enable the [JSON Resume export](#json-resume-export).
+
 ## Quickstart
 
 ### Publish from a GitHub fork
@@ -14,7 +16,7 @@ Each CV also publishes a `resume.md` beside its HTML page. The visible Markdown 
 
 ### Use the module in your own Hugo site
 
-SolidResume v0.6.0 requires Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is sufficient. If upgrading from v0.2.0, update Hugo first, replace `languageCode` with `locale` and rename each configured language’s `languageName` to `label`.
+SolidResume v0.7.0 requires Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is sufficient. If upgrading from v0.2.0, update Hugo first, replace `languageCode` with `locale` and rename each configured language’s `languageName` to `label`.
 
 1. Create a site and initialize its module. Use your site's repository path if you have one.
 
@@ -36,7 +38,7 @@ SolidResume v0.6.0 requires Hugo 0.158.0 or later and Go 1.25 or later. The stan
 3. Install this release.
 
    ```bash
-   hugo mod get github.com/evensollid/SolidResume@v0.6.0
+   hugo mod get github.com/evensollid/SolidResume@v0.7.0
    hugo mod tidy
    ```
 
@@ -63,7 +65,7 @@ SolidResume v0.6.0 requires Hugo 0.158.0 or later and Go 1.25 or later. The stan
 
 ### Local test site (exampleSite)
 
-The example site builds the module from the current checkout. To preview the sample CVs locally or build a static copy, see the [example site guide](exampleSite/README.md). Run `python3 tests/check_site.py` from the repository root to check both the example and an independent consumer site.
+The example site builds the module from the current checkout. To preview the sample CVs locally or build a static copy, see the [example site guide](exampleSite/README.md). To run the integration tests, install Node.js 20 or later, run `npm ci --prefix tests --ignore-scripts` once, then run `python3 tests/check_site.py` from the repository root. The suite builds the example and an independent consumer site and validates their JSON exports.
 
 ## Configuration Boundary
 
@@ -342,6 +344,7 @@ sections:
   - title: "Talks and workshops"
     entries:
       - title: "Why the printer jams on page two"
+        kind: talk
         date: "2000-04"
         context: "Initech engineering lunch"
         role_ref: "initech-printers"
@@ -361,6 +364,46 @@ sections:
 - Set `layout: list` for compact bullet points. A section with several dated or undated entries uses individual headings by default.
 - To link an entry to a role, put an `id` beside its `role` and copy that ID into the entry’s `role_ref`. This works for both a role under `roles` and a single role beside `company`. Use a unique string within each language file, such as `"initech-printers"`. Begin with a letter or digit. Subsequent characters may also include periods, underscores and hyphens. Hugo reports an error for a duplicate ID or an unresolved reference.
 - On screen, a chain icon beside an entry title jumps to the role and highlights its title in yellow. Clicking, tapping or scrolling elsewhere dismisses the highlight. Print, PDF and `resume.md` spell out the role and employer beneath the entry. An entry without a `role_ref` stands on its own.
+
+## JSON Resume export
+
+Set `jsonResume` in the consuming site's Hugo configuration to publish a UTF-8 `resume.json` beside each enabled CV. The HTML page links to the file and advertises it as an `application/json` alternate. The export uses the existing SolidResume data and runs locally in Hugo. The output follows [JSON Resume 1.11.0](https://jsonresume.org/schema).
+
+```toml
+[params]
+jsonResume = true
+
+# Optional override if the Norwegian CV should only publish HTML and Markdown.
+[languages.nb.params]
+jsonResume = false
+```
+
+Each file describes one language. Its `meta.canonical` points to the JSON file itself, and `meta.translations` links to the other published JSON versions. Only enable the export for CVs whose contact details and work history you want to make available for download.
+
+When turning off the export, deploy a fresh build directory or rebuild your Hugo output directory with `hugo --cleanDestinationDir`. An incremental build removes the link but can leave the previous download on disk.
+
+| SolidResume data | JSON Resume output |
+| --- | --- |
+| Profile and contact | `basics` contains the name, headline, summary, contact details, author image and profile links when available. Profile email and URL take precedence over the contact block. The free-text location label stays in HTML and Markdown. |
+| Experience | Each role becomes a `work` entry with its employer, position, dates, summary and bullet points. Grouped roles retain their order and may overlap. Employer-wide dates and summaries appear in the full CV. |
+| Education and projects | The school maps to `institution` and the full degree label to `studyType`. Projects use `name`, `url` and `summary`. |
+| Skills and spoken languages | Each skill becomes a `skills` entry. Language names and levels map to `language` and `fluency`. |
+
+Dates retain their original year, month or day precision. Omit `end` for an ongoing role. If a populated end date is unrecognizable, the export reports the source field and stops, so a finished role cannot be published as current. Use absolute URLs for external profiles and project links.
+
+### Exporting selected section entries
+
+Set `kind` on a section to classify all its entries, or on one entry to override its section. You can choose a heading in any language. A mixed section such as “Talks and workshops” can mark a presentation as `talk` and leave its workshops untyped.
+
+| Kind | Export |
+| --- | --- |
+| `publication` or `talk` | A `publications` entry. The context becomes the publisher or event, the date becomes `releaseDate`, and the first link supplies the URL. A talk also sets `type` to `talk`. |
+| `award` | An `awards` entry with the title, date, summary and the context as the awarding organization. |
+| `certificate` | A `certificates` entry with the name, date, summary, first link and the context as the issuer. |
+| `work-highlight` | Appends the title and optional summary to the linked role's `highlights`. This kind requires a `role_ref`. |
+| `free` (default) | Publishes the entry in HTML, print and Markdown only. Use it on an entry to opt out of an inherited kind. |
+
+Run `HUGO_PARAMS_JSONRESUMEREPORT=true hugo` for an export report. Hugo lists the section and entry titles left out of each language’s JSON file as build warnings. Regular builds can use `--panicOnWarning` with reporting off. Role links, section layouts, and additional supporting links belong to the full CV. Keep editing the SolidResume source files to preserve those details.
 
 ## Roadmap
 

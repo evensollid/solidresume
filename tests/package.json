@@ -1,0 +1,7 @@
+{
+  "name": "solidresume-tests",
+  "private": true,
+  "devDependencies": {
+    "@jsonresume/schema": "1.11.0"
+  }
+}

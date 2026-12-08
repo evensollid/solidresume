@@ -1,0 +1,48 @@
+{{- $cv := .cv -}}
+{{- $source := printf "data/cv/%s" .page.Language.Name -}}
+{{- $basics := partial "json-resume/text-fields.html" (dict "name" $cv.profile.name "label" $cv.profile.role "summary" $cv.profile.summary) -}}
+{{- /* Take the first usable address, as the header prefers the profile contact details. */ -}}
+{{- $local := "[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+" -}}
+{{- $domainLabel := `[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?` -}}
+{{- $mailPattern := printf `^%s(\.%s)*@(%s\.)+%s$` $local $local $domainLabel $domainLabel -}}
+{{- range slice (dict "field" "profile.email" "value" $cv.profile.email) (dict "field" "contact.email" "value" $cv.contact.email) -}}
+  {{- $field := .field -}}
+  {{- with .value -}}
+    {{- $email := strings.TrimSpace (string .) -}}
+    {{- if findRE $mailPattern $email -}}
+      {{- $basics = merge $basics (dict "email" $email) -}}
+      {{- break -}}
+    {{- else if $email -}}
+      {{- warnidf "solidresume-jsonresume-field" "SolidResume JSON Resume: omitted %s.%s. Enter a valid email address." $source $field -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- range slice (dict "field" "profile.url" "value" $cv.profile.url) (dict "field" "contact.website" "value" $cv.contact.website) -}}
+  {{- with partial "json-resume/url.html" (dict "value" .value "field" (print $source "." .field)) -}}
+    {{- $basics = merge $basics (dict "url" .) -}}
+    {{- break -}}
+  {{- end -}}
+{{- end -}}
+{{- $profiles := slice -}}
+{{- range $i, $link := $cv.profile.links -}}
+  {{- with partial "json-resume/url.html" (dict "value" $link.url "field" (printf "%s.profile.links[%d].url" $source $i)) -}}
+    {{- $profiles = $profiles | append (partial "json-resume/text-fields.html" (dict "url" . "network" $link.label)) -}}
+  {{- end -}}
+{{- end -}}
+{{- with $profiles }}{{ $basics = merge $basics (dict "profiles" .) }}{{ end -}}
+{{- with .page.Site.Params.author.image -}}
+  {{- $image := strings.TrimSpace (string .) -}}
+  {{- with (try (urls.Parse $image)).Value -}}
+    {{- if and $image (ne $image "#") (not .IsAbs) -}}
+      {{- if or .Host (hasPrefix $image (relURL "")) -}}
+        {{- $image = ((urls.Parse $.page.Site.BaseURL).ResolveReference .).String -}}
+      {{- else -}}
+        {{- $image = strings.TrimPrefix "/" $image | absURL -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- with partial "json-resume/url.html" (dict "value" $image "field" "params.author.image") -}}
+    {{- $basics = merge $basics (dict "image" .) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $basics -}}

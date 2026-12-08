@@ -1,0 +1,46 @@
+{{- $lang := .Language.Name -}}
+{{- $source := printf "data/cv/%s" $lang -}}
+{{- $cv := partialCached "util/cv.html" $lang $lang -}}
+{{- $extra := partial "json-resume/sections.html" (dict "cv" $cv "lang" $lang) -}}
+{{- $resume := newScratch -}}
+{{- $resume.Set "$schema" "https://cdn.jsdelivr.net/npm/@jsonresume/schema@1.11.0/schema.json" -}}
+{{- $resume.Set "meta" (partial "json-resume-meta.html" .) -}}
+{{- $resume.Set "basics" (partial "json-resume/basics.html" (dict "cv" $cv "page" .)) -}}
+
+{{- range $i, $employer := $cv.experience -}}
+  {{- range $j, $role := $employer.roles | default (slice $employer) -}}
+    {{- $field := printf "%s.experience[%d]" $source $i -}}
+    {{- if $employer.roles }}{{ $field = printf "%s.roles[%d]" $field $j }}{{ end -}}
+    {{- $work := partial "json-resume/text-fields.html" (dict "name" $employer.company "position" $role.role "summary" $role.summary) -}}
+    {{- $work = merge $work (partial "json-resume/period.html" (dict "entry" $role "field" $field)) -}}
+    {{- $highlights := slice -}}
+    {{- range $role.bullets -}}
+      {{- with strings.TrimSpace (string .) }}{{ $highlights = $highlights | append . }}{{ end -}}
+    {{- end -}}
+    {{- with $role.id -}}
+      {{- range index $extra.highlights . }}{{ $highlights = $highlights | append . }}{{ end -}}
+    {{- end -}}
+    {{- with $highlights }}{{ $work = merge $work (dict "highlights" .) }}{{ end -}}
+    {{- with $work }}{{ $resume.Add "work" (slice .) }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- range $i, $school := $cv.education -}}
+  {{- $item := partial "json-resume/text-fields.html" (dict "institution" $school.school "studyType" $school.degree) -}}
+  {{- $period := partial "json-resume/period.html" (dict "entry" $school "field" (printf "%s.education[%d]" $source $i)) -}}
+  {{- with merge $item $period }}{{ $resume.Add "education" (slice .) }}{{ end -}}
+{{- end -}}
+{{- range $i, $project := $cv.projects -}}
+  {{- $item := partial "json-resume/text-fields.html" (dict "name" $project.name "summary" $project.summary) -}}
+  {{- with partial "json-resume/url.html" (dict "value" $project.url "field" (printf "%s.projects[%d].url" $source $i)) -}}
+    {{- $item = merge $item (dict "url" .) -}}
+  {{- end -}}
+  {{- with $item }}{{ $resume.Add "projects" (slice .) }}{{ end -}}
+{{- end -}}
+{{- range $cv.skills -}}
+  {{- with partial "json-resume/text-fields.html" (dict "name" .) }}{{ $resume.Add "skills" (slice .) }}{{ end -}}
+{{- end -}}
+{{- range $cv.spoken_languages -}}
+  {{- with partial "json-resume/text-fields.html" (dict "language" .name "fluency" .level) }}{{ $resume.Add "languages" (slice .) }}{{ end -}}
+{{- end -}}
+{{- return (merge $resume.Values $extra.sections) -}}

@@ -1,0 +1,1 @@
+{{- partial "json-resume/document.html" . | jsonify -}}

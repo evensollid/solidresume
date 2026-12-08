@@ -1,0 +1,8 @@
+{{- /* Build an object from optional text fields without emitting blank values. */ -}}
+{{- $fields := dict -}}
+{{- range $key, $value := . -}}
+  {{- if eq (printf "%T" $value) "string" -}}
+    {{- with strings.TrimSpace $value }}{{ $fields = merge $fields (dict $key .) }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $fields -}}

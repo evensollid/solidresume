@@ -6,3 +6,12 @@
   "outputs" (slice "CVMarkdown")
   "build" (dict "list" "never" "render" "always")
 ) }}
+{{ if .Site.Params.jsonResume }}
+  {{ .AddPage (dict
+    "path" "solidresume-json"
+    "type" "solidresume-json"
+    "url" "resume.json"
+    "outputs" (slice "JSONResume")
+    "build" (dict "list" "never" "render" "always")
+  ) }}
+{{ end }}
