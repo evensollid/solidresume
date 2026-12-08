@@ -18,14 +18,20 @@ profile:
 # Remove 'experience' entirely or make it an empty list to hide the section.
 experience:
   - company: "Initech"
-    role: "Software Engineer"
     start: "1999-01"
     end: "2001-05"
     summary: >
       Contributed to mission-critical Y2K efforts and TPS report cover-sheet standardization.
-    bullets:
-      - "Optimized weekend workloads by eliminating unnecessary Saturday shifts"
-      - "Chaired the Anti-Printer-Jam Working Group"
+    roles:
+      - role: "Software Engineer"
+        start: "1999-01"
+        end: "2001-05"
+        bullets:
+          - "Optimized weekend workloads by eliminating unnecessary Saturday shifts"
+      - role: "Chair, Anti-Printer-Jam Working Group"
+        start: "2000-01"
+        end: "2000-06"
+        summary: "Tracked recurring paper jams while continuing to work on TPS reports."
   - company: "Initrode"
     role: "Junior Developer"
     start: "1997-06"

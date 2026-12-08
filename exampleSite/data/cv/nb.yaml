@@ -15,14 +15,25 @@ profile:
 
 experience:
   - company: "Initech"
-    role: "Programmerer"
     start: "1999-01"
     end: "2001-05"
     summary: >
       Bidro til kritiske Y2K-tiltak og standardisering av forsideark for TPS-rapporter.
-    bullets:
-      - "Optimaliserte helgearbeid ved å fjerne unødvendige lørdagsøkter"
-      - "Ledet arbeidsgruppe mot papirstopp i printere"
+    roles:
+      - role: "Programmerer"
+        start: "1999-01"
+        end: "2001-05"
+        bullets:
+          - "Optimaliserte helgearbeid ved å fjerne unødvendige lørdagsøkter"
+      - role: "Leder for arbeidsgruppen mot papirstopp"
+        start: "2000-01"
+        end: "2000-06"
+        summary: "Kartla gjentatte papirstopp ved siden av arbeidet med TPS-rapporter."
+  - company: "Initrode"
+    role: "Juniorutvikler"
+    start: "1997-06"
+    end: "1998-12"
+    summary: "Bisto med systemintegrasjoner og holdt kaffemaskinene i gang."
 
 education:
   - school: "Southwest Texas State University"

@@ -12,7 +12,7 @@
 
 ### Use the module in your own Hugo site
 
-SolidResume v0.3.1 requires Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is sufficient. If upgrading from v0.2.0, update Hugo first, replace `languageCode` with `locale` and rename each configured language’s `languageName` to `label`.
+SolidResume v0.4.0 requires Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is sufficient. If upgrading from v0.2.0, update Hugo first, replace `languageCode` with `locale` and rename each configured language’s `languageName` to `label`.
 
 1. Create a site and initialize its module. Use your site's repository path if you have one.
 
@@ -34,7 +34,7 @@ SolidResume v0.3.1 requires Hugo 0.158.0 or later and Go 1.25 or later. The stan
 3. Install this release.
 
    ```bash
-   hugo mod get github.com/evensollid/SolidResume@v0.3.1
+   hugo mod get github.com/evensollid/SolidResume@v0.4.0
    hugo mod tidy
    ```
 
@@ -232,7 +232,11 @@ The image renders in the header. A square image works best.
 
 ## CV Data Format
 
-Store CV data per language, e.g. `data/cv/en.yaml`, `data/cv/nb.yaml`. YAML example with supported sections and fields:
+Store CV data per language, e.g. `data/cv/en.yaml`, `data/cv/nb.yaml`.
+
+An `experience` list can mix single-role entries and employers with several roles. For a single role, put `role` beside `company`. Omitting `roles` or setting `roles: []` keeps this layout.
+
+To group roles, give the employer a `roles` list. The employer's optional `start`, `end` and `summary` describe the full employment period. Each role has its own title, dates, summary and bullets. Roles appear in the order you list them, and their dates can overlap.
 
 ```yaml
 profile:
@@ -258,6 +262,28 @@ experience:                    # optional list; omit to hide section
     bullets:
       - "Achievement or responsibility one"
       - "Achievement two"
+  - company: "Tesla"
+    start: "2016-01"
+    end: "2022-06"
+    summary: "Led communications in Norway as the number of Tesla vehicles on Norwegian roads grew more than sixfold."
+    roles:
+      - role: "Senior Manager, Content and Programs, Norway and Iceland"
+        start: "2019-02"
+        end: "2022-06"
+        summary: "Helped launch Tesla in Iceland."
+      - role: "Senior Communications Manager, Norway"
+        start: "2018-03"
+        end: "2019-02"
+        bullets:
+          - "Served as spokesperson on corporate and product matters."
+      - role: "Communications Manager, Norway"
+        start: "2016-01"
+        end: "2018-03"
+        summary: "Took on public affairs responsibilities in 2017."
+      - role: "Acting Communications Lead, Nordics"
+        start: "2016-01"
+        end: "2016-07"
+        summary: "Coordinated three PR agencies in Denmark, Sweden and Finland alongside the Norwegian role."
 
 education:                     # optional list
   - school: "University X"

@@ -12,17 +12,25 @@ from urllib.parse import urljoin, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE_URL = "https://cv.example/portfolio/"
-MODULE_VERSION = "v0.3.1"
+MODULE_VERSION = "v0.4.0"
 
 
 class Page(HTMLParser):
-    def __init__(self, path):
+    def __init__(self, path, keep_tags=()):
         super().__init__()
         self.elements = []
+        self.content = []
+        self.keep_tags = keep_tags
         self.feed(path.read_text(encoding="utf-8"))
 
     def handle_starttag(self, tag, attrs):
         self.elements.append((tag, dict(attrs)))
+        if tag in self.keep_tags:
+            self.content.append(f"<{tag}>")
+
+    def handle_data(self, data):
+        if data.strip():
+            self.content.append(data.strip())
 
     def attributes(self, tag):
         return [attrs for name, attrs in self.elements if name == tag]
@@ -116,6 +124,45 @@ class SiteTests(unittest.TestCase):
         self.assertIn(profile["links"][0]["url"], [a["href"] for a in page.attributes("a")])
         og = {m["property"]: m["content"] for m in page.attributes("meta") if "property" in m}
         self.assertIn(profile["name"], og["og:title"])
+
+    def test_grouped_and_single_roles(self):
+        site = self.standalone()
+        experience = [
+            {
+                "company": "Northstar", "start": "2016", "end": "Present",
+                "summary": "Led the press office.",
+                "roles": [
+                    {"role": "Press lead", "start": "2018", "end": "Present",
+                     "bullets": ["Handled press inquiries.", "Trained spokespeople."]},
+                    {"role": "Interim director", "start": "2019-02", "end": "2019-07",
+                     "summary": "Managed the regional team alongside the press office."},
+                    {"role": "Press officer", "start": "2016", "end": "2018"},
+                ],
+            },
+            {"company": "Studio", "role": "Writer", "start": "2015"},
+            {"company": "Agency", "role": "Editor", "roles": []},
+        ]
+        cv = {"profile": {"name": "Alex Rivera"}, "experience": experience}
+        (site / "data/cv/en.json").write_text(json.dumps(cv))
+        build = self.build(site)
+        self.assertEqual(build.returncode, 0, build.stdout)
+
+        page = Page(self.output / "index.html", keep_tags=("h3", "h4", "p", "ul", "li"))
+        content = page.content
+        self.assertEqual(content.count("Northstar"), 1)
+        start = content.index("<h3>")
+        end = content.index("Editor — Agency") + 1
+        self.assertEqual(content[start:end], [
+            "<h3>", "Northstar", "2016", "—", "Present", "<p>", "Led the press office.",
+            "<h4>", "Press lead", "2018", "—", "Present",
+            "<ul>", "<li>", "Handled press inquiries.", "<li>", "Trained spokespeople.",
+            "<h4>", "Interim director", "2019-02", "—", "2019-07",
+            "<p>", "Managed the regional team alongside the press office.",
+            "<h4>", "Press officer", "2016", "—", "2018",
+            "<h3>", "Writer — Studio", "2015", "<h3>", "Editor — Agency",
+        ])
+        self.assertEqual([attrs["datetime"] for attrs in page.attributes("time")],
+                         ["2016", "2018", "2019-02", "2019-07", "2016", "2018", "2015"])
 
     def test_incomplete_translation(self):
         site = self.standalone()

@@ -16,19 +16,25 @@
   {{ end }}
 
   {{ with $cv.experience }}
-  {{ if gt (len .) 0 }}
   <section class="section" id="experience">
     <h2>{{ i18n "experience" }}</h2>
     {{ range . }}
-      <h3>{{ .role }}{{ if and .role .company }} — {{ end }}{{ .company }}</h3>
-      <div class="meta">
-        {{ with .start }}{{ partial "util/time.html" . }}{{ end }}{{ if and .start .end }} — {{ end }}{{ with .end }}{{ partial "util/time.html" . }}{{ end }}
-      </div>
-      {{ with .summary }}<p>{{ . }}</p>{{ end }}
-      {{ with .bullets }}{{ if gt (len .) 0 }}<ul class="list">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}{{ end }}
+      {{ if .roles }}
+        <h3>{{ .company }}</h3>
+      {{ else }}
+        <h3>{{ .role }}{{ if and .role .company }} — {{ end }}{{ .company }}</h3>
+      {{ end }}
+      {{ partial "experience-details.html" . }}
+      {{ with .roles }}
+        <div class="experience-roles">
+          {{ range . }}
+            <h4>{{ .role }}</h4>
+            {{ partial "experience-details.html" . }}
+          {{ end }}
+        </div>
+      {{ end }}
     {{ end }}
   </section>
-  {{ end }}
   {{ end }}
 
   {{ with $cv.education }}
