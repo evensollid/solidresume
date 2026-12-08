@@ -1,11 +1,9 @@
-baseURL = "https://evensollid.github.io/solidresume/"
-languageCode = "en"
+baseURL = "https://example.org/"
 title = "SolidResume Example"
 defaultContentLanguage = "en"
 defaultContentLanguageInSubdir = false
 enableRobotsTXT = true
 disableKinds = ["taxonomy", "term", "section"]
-canonifyURLs = true
 
 [pagination]
 pagerSize = 1
@@ -21,31 +19,27 @@ printVersion = true
 default = "auto"
 
 [params.author]
-image = "/img/pgibbons.jpg"
+image = "img/pgibbons.jpg"
 
-[markup.goldmark.renderer]
-unsafe = true
+[privacy.youTube]
+disable = true
 
-[privacy]
-  [privacy.youtube]
-  disabled = true
-  [privacy.twitter]
-  disabled = true
+[privacy.x]
+disable = true
 
 [languages]
   [languages.en]
-    languageName = "English"
+    label = "English"
     weight = 1
 
   [languages.nb]
-    languageName = "Norsk"
+    label = "Norsk"
     weight = 2
-  
+
   [languages.ja]
-    languageName = "日本語"
+    label = "日本語"
     weight = 3
 
 [module]
-  # Explicitly import the parent theme/module
   [[module.imports]]
     path = "github.com/evensollid/SolidResume"

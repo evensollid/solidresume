@@ -1,5 +1,12 @@
 @media print {
-  :root { --bg: #ffffff; --fg: #000000; --border: #000000; }
+  :root, html[data-theme] {
+    color-scheme: light;
+    --bg: #ffffff;
+    --fg: #000000;
+    --muted: #444444;
+    --accent: #000000;
+    --border: #000000;
+  }
   html { font-size: 75%; }
   body { background: var(--bg); color: var(--fg); }
   a { color: inherit; text-decoration: none; }

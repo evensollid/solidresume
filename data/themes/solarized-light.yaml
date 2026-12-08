@@ -3,6 +3,6 @@ label: "Solarized Light"
 tokens:
   bg: "#fdf6e3"
   fg: "#586e75"
-  muted: "#93a1a1"
-  accent: "#268bd2"
+  muted: "#627474"
+  accent: "#1474ad"
   border: "#eee8d5"

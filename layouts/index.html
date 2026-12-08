@@ -1,18 +1,16 @@
 {{ define "main" }}
-  {{ $cv := index .Site.Data.cv .Site.Language.Lang }}
+  {{ $cv := partialCached "util/cv.html" .Site.Language.Name .Site.Language.Name }}
 
-  {{ with $cv.profile.summary }}
+  {{ if or $cv.profile.summary $cv.profile.links }}
   <section class="section" id="about">
     <h2>{{ i18n "about" }}</h2>
-    <p>{{ . }}</p>
+    {{ with $cv.profile.summary }}<p>{{ . }}</p>{{ end }}
     {{ with $cv.profile.links }}
-      {{ if gt (len .) 0 }}
       <p>
         {{ range $i, $l := . }}
           <a href="{{ $l.url }}" rel="me">{{ $l.label }}</a>{{ if lt (add $i 1) (len $cv.profile.links) }} · {{ end }}
         {{ end }}
       </p>
-      {{ end }}
     {{ end }}
   </section>
   {{ end }}

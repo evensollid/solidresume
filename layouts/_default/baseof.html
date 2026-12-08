@@ -1,18 +1,13 @@
+{{- $lang := .Site.Language -}}
+{{- $cv := partialCached "util/cv.html" $lang.Name $lang.Name -}}
+{{- $translations := .Site.Home.AllTranslations -}}
+{{- $theme := .Site.Params.themes.default | default "auto" -}}
 <!doctype html>
-<html lang="{{ .Site.Language.Lang }}" {{/* data-theme set on <html> via params */}}
-  {{- $conf := .Site.Params.themes -}}
-  {{- $def  := cond (and $conf (isset $conf "default")) $conf.default "auto" -}}
-  {{- if ne $def "auto" -}}
-    {{- if (index site.Data.themes $def) -}}
-      data-theme="{{ $def }}"
-    {{- end -}}
-  {{- end -}}
->
+<html lang="{{ $lang.Locale }}"{{ with $lang.Direction }} dir="{{ . }}"{{ end }}{{ if index hugo.Data.themes $theme }} data-theme="{{ $theme }}"{{ end }}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="format-detection" content="telephone=no">
-  <meta name="description" content="{{ .Site.Params.siteDescription }}">
   {{ partial "head/seo.html" . }}
   <link rel="icon" href="{{ "favicon.svg" | relURL }}" type="image/svg+xml">
 
@@ -27,32 +22,29 @@
 
   {{ partial "head/ld-json.html" . }}
 
-  {{- range .Sites -}}
-    <link rel="alternate" hreflang="{{ .Language.Lang }}" href="{{ .Home.RelPermalink }}" />
+  {{- range $translations -}}
+    <link rel="alternate" hreflang="{{ .Language.Locale }}" href="{{ .Permalink }}" />
   {{- end -}}
 </head>
 <body>
   <main class="container">
     <header>
-      {{ $cv := index .Site.Data.cv .Site.Language.Lang }}
-      {{ $name := or $cv.profile.name .Site.Title }}
-
-      {{ if gt (len .Sites) 1 }}
-      <nav class="lang-switcher" aria-label="Language selector">
-        {{ $all := .Sites }}
-        {{ range $i, $s := $all }}
-          {{ if eq $s.Language.Lang $.Site.Language.Lang }}
-            <span class="current-lang" aria-current="true">{{ $s.Language.LanguageName }}</span>
+      {{ if gt (len $translations) 1 }}
+      <nav class="lang-switcher" aria-label="{{ i18n "languages" }}">
+        {{ range $i, $page := $translations }}
+          {{ $label := or $page.Language.Label $page.Language.Name }}
+          {{ if eq $page.Language.Name $lang.Name }}
+            <span class="current-lang" aria-current="page">{{ $label }}</span>
           {{ else }}
-            <a href="{{ $s.Home.RelPermalink }}">{{ $s.Language.LanguageName }}</a>
+            <a href="{{ $page.Permalink }}" lang="{{ $page.Language.Locale }}" hreflang="{{ $page.Language.Locale }}">{{ $label }}</a>
           {{ end }}
-          {{ if lt (add $i 1) (len $all) }} · {{ end }}
+          {{ if lt (add $i 1) (len $translations) }} · {{ end }}
         {{ end }}
       </nav>
       {{ end }}
 
       <div>
-        <h1>{{ $name }}</h1>
+        <h1>{{ $cv.profile.name }}</h1>
         <div class="meta">
           {{ with $cv.profile.role }}{{ . }}{{ end }}{{ if and $cv.profile.role $cv.profile.location }} · {{ end }}
           {{ with $cv.profile.location }}{{ . }}{{ end }}
@@ -60,7 +52,11 @@
       </div>
 
       {{ with .Site.Params.author.image }}
-        <img src="{{ . }}" alt="{{ $name }}" class="author-img" />
+        {{ $image := . }}
+        {{ if not (or (urls.Parse $image).Host (hasPrefix $image (relURL ""))) }}
+          {{ $image = strings.TrimPrefix "/" $image | relURL }}
+        {{ end }}
+        <img src="{{ $image }}" alt="{{ $cv.profile.name }}" class="author-img" />
       {{ end }}
     </header>
 

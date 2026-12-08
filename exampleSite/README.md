@@ -1,29 +1,27 @@
-# Example Site (Test Environment)
+# SolidResume example site
 
-This folder is a minimal Hugo site wired to the SolidResume module for local development and testing. It is not included when you import the module into your own site.
+This is the site published by the repository’s GitHub Pages workflow. Its English, Norwegian and Japanese CVs live in `data/cv/`. The example imports the module from the parent checkout through a local `replace` in `go.mod`.
 
 ## Prerequisites
-- Hugo Extended v0.110+ installed and on PATH
 
-## Run locally (clone required)
+Install Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is sufficient.
+
+## Preview
+
 ```bash
 git clone https://github.com/evensollid/SolidResume.git
 cd SolidResume/exampleSite
-hugo server -D --cacheDir "$PWD/.hugo_cache"
+hugo server
 ```
 
-## Build static files
+Visit the local address printed by Hugo. Each language enabled in `config/_default/hugo.toml` needs a matching CV file with a nonblank `profile.name`.
+
+## Publish
+
+For GitHub Pages, follow the [fork instructions](../README.md#publish-from-a-github-fork). To build for another static host, run this from `exampleSite/` with your own production address, then upload the contents of `public/`.
+
 ```bash
-cd exampleSite
-hugo -D --cacheDir "$PWD/.hugo_cache"
+hugo --minify --baseURL "https://example.org/my-cv/"
 ```
 
-Notes:
-- `go.mod` uses `replace github.com/evensollid/SolidResume => ../`, so the example expects to live inside a clone of the repo.
-- To use this example outside the repo, remove the `replace` line and run:
-  ```bash
-  hugo mod get github.com/evensollid/SolidResume@latest
-  hugo mod tidy
-  ```
-- No network access is required when running inside the clone; the build uses the local module.
-- Build artifacts are ignored via `.gitignore` in this folder.
+To use the example as a standalone site, remove the local `replace` directive from its `go.mod`, then run `hugo mod get github.com/evensollid/SolidResume@v0.3.0` and `hugo mod tidy`.

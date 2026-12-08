@@ -1,4 +1,4 @@
-{{ $cv := index .Site.Data.cv .Site.Language.Lang }}
+{{ $cv := partialCached "util/cv.html" .Site.Language.Name .Site.Language.Name }}
 {{ $person := dict "@context" "https://schema.org" "@type" "Person" }}
 {{ with $cv.profile.name }}
   {{ $person = merge $person (dict "name" .) }}
@@ -7,7 +7,7 @@
   {{ $person = merge $person (dict "jobTitle" .) }}
 {{ end }}
 {{ with $cv.profile.location }}
-  {{ $person = merge $person (dict "homeLocation" .) }}
+  {{ $person = merge $person (dict "homeLocation" (dict "@type" "Place" "name" .)) }}
 {{ end }}
 {{ with $cv.profile.email }}
   {{ $person = merge $person (dict "email" .) }}

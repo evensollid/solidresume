@@ -1,0 +1,10 @@
+{{- $cv := index (hugo.Data.cv | default dict) . -}}
+{{- $name := "" -}}
+{{- if and (reflect.IsMap $cv) (reflect.IsMap $cv.profile) (eq (printf "%T" $cv.profile.name) "string") -}}
+  {{- $name = strings.TrimSpace $cv.profile.name -}}
+{{- end -}}
+{{- if not $name -}}
+  {{- errorf "SolidResume: provide a non-empty profile.name in data/cv/%s.yaml (or .json or .toml) for language %q." . . -}}
+  {{- $cv = dict -}}
+{{- end -}}
+{{- return $cv -}}

@@ -1,13 +1,16 @@
-{{/* Finn språknavn: bruk LanguageName hvis satt, ellers .Site.Language.Lang */}}
-{{ $langName := or .Site.Language.LanguageName .Site.Language.Lang }}
-
-{{/* Bygg tittel som "TITLE - CV - SPRÅKNAVN" */}}
-{{ $fullTitle := printf "%s - CV - %s" .Site.Title $langName }}
+{{ $lang := .Site.Language }}
+{{ $cv := partialCached "util/cv.html" $lang.Name $lang.Name }}
+{{ $fullTitle := printf "%s - CV - %s" $cv.profile.name (or $lang.Label $lang.Name) }}
 
 <title>{{ $fullTitle }}</title>
+{{ with or .Site.Params.siteDescription $cv.profile.summary }}
+  <meta name="description" content="{{ . }}">
+  <meta property="og:description" content="{{ . }}">
+{{ end }}
 <meta property="og:title" content="{{ $fullTitle }}">
-<meta property="og:site_name" content="{{ .Site.Title }}">
+{{ with .Site.Title }}<meta property="og:site_name" content="{{ . }}">{{ end }}
 <meta property="og:type" content="website">
-<meta property="og:locale" content="{{ .Site.Language.Lang }}">
+<meta property="og:url" content="{{ .Permalink }}">
+{{ if findRE `^[a-z]{2,3}-[A-Z]{2}$` $lang.Locale }}<meta property="og:locale" content="{{ replace $lang.Locale "-" "_" }}">{{ end }}
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#0b5fff">

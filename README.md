@@ -1,64 +1,71 @@
 # SolidResume
 
-**SolidResume** is a work-in-progress Hugo Module for building a **single-page CV** website.  
-The goal is to provide a clean, responsive, and printable design that follows modern web standards and produces structured, machine-readable data where appropriate.
+**SolidResume** turns a data file into a responsive, printable, single-page CV. Each language gets its own URL. The published site uses static HTML and CSS.
 
 ## Quickstart
 
-### Using SolidResume as a Hugo Module
+### Publish from a GitHub fork
 
-You can import SolidResume into your existing Hugo site as a module. This allows you to keep your CV content separate and benefit from updates to the SolidResume module.
+1. Fork this repository. In your fork, open **Settings → Pages** and select **GitHub Actions** as the source. Enable workflows in the **Actions** tab if GitHub prompts you.
+2. Replace the sample profile and work history in `exampleSite/data/cv/en.yaml`. Edit the other language files you want to publish, and remove unused language entries from `exampleSite/config/_default/hugo.toml`. Set the default content language to one you kept. Update the site title, description and author image in the same config.
+3. Commit your changes to `main`. Open the Pages workflow in **Actions** and follow the deployment URL when it finishes. The workflow uses the Pages address of your fork, including a configured custom domain.
 
-1. Initialize your Hugo site (if you haven't already):
-```bash
-hugo new site MyCV
-cd MyCV
-hugo mod init github.com/<your-username>/MyCV
-```
+### Use the module in your own Hugo site
 
-2. Add SolidResume as a module dependency in your site's `config/_default/hugo.toml`:
-```toml
-[module]
-  [[module.imports]]
-    path = "github.com/evensollid/SolidResume"
-```
+SolidResume v0.3.0 requires Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is sufficient. If upgrading from v0.2.0, update Hugo first, replace `languageCode` with `locale` and rename each configured language’s `languageName` to `label`.
 
-3. Download the module and tidy dependencies:
-```bash
-hugo mod get github.com/evensollid/SolidResume@latest
-hugo mod tidy
-```
+1. Create a site and initialize its module. Use your site's repository path if you have one.
 
-4. Place your CV data (YAML/JSON) inside your site's `data/` directory. SolidResume reads CV content from the consuming project's data files, not from within the module itself.
+   ```bash
+   hugo new site MyCV --format toml
+   cd MyCV
+   hugo mod init example.org/my-cv
+   ```
 
-5. Start the development server:
-```bash
-hugo server -D
-```
+2. Add the following to the generated `hugo.toml`. For a site using split configuration, put these settings in `config/_default/hugo.toml`.
+   ```toml
+   disableKinds = ["taxonomy", "term"]
 
-Open http://localhost:1313 in your browser to see your CV.
+   [module]
+     [[module.imports]]
+       path = "github.com/evensollid/SolidResume"
+   ```
+
+3. Install this release.
+
+   ```bash
+   hugo mod get github.com/evensollid/SolidResume@v0.3.0
+   hugo mod tidy
+   ```
+
+4. Create the directory `data/cv/` and save this example as `data/cv/en.yaml`. Replace the sample values with your own. Only `profile.name` is required.
+
+   ```yaml
+   profile:
+     name: "Alex Rivera"
+     role: "Software developer"
+     links:
+       - label: "Portfolio"
+         url: "https://alex.example/"
+   ```
+
+5. Preview your CV.
+
+   ```bash
+   hugo server
+   ```
+
+   Open http://localhost:1313 in your browser.
+
+6. Set `baseURL` in `hugo.toml` to your production URL, including any project subdirectory (for example `https://username.github.io/my-cv/`). Run `hugo --minify` and publish the contents of `public/` to that address with your static host. For automated builds of a standalone site on GitHub Pages, follow [Hugo’s deployment guide](https://gohugo.io/host-and-deploy/deploy-to-github-pages/).
 
 ### Local test site (exampleSite)
 
-This repo includes an `exampleSite/` folder with dummy CV data for local testing only. The root module contains no example content; all placeholder data lives under `exampleSite/data/`. If you want to test and develop against the example site, see the [exampleSite/README.md](exampleSite/README.md) for more information.
+The example site builds the module from the current checkout. To preview the sample CVs locally or build a static copy, see the [example site guide](exampleSite/README.md). Run `python3 tests/check_site.py` from the repository root to check both the example and an independent consumer site.
 
 ## Configuration Boundary
 
-This module intentionally does not define site-level settings. Consumers must set these in their own site config (`config/_default/hugo.toml`), while the module only exports layouts, assets, i18n, archetypes, and theme data.
-
-- Set in your site:
-  - `baseURL`, `languageCode`, `title`
-  - `defaultContentLanguage`, `defaultContentLanguageInSubdir`
-  - `[languages]` (and per-language params)
-  - `[outputs]`, `[pagination]`
-  - `[params]` (including theme defaults and author image)
-  - `[markup.goldmark.renderer].unsafe`
-  - `[privacy]`
-
-- Provided by the module:
-  - `layouts/`, `assets/`, `i18n/`, `archetypes/`, `data/themes/`
-
-Use `exampleSite/config/_default/hugo.toml` as a reference for a working setup, and copy only what you need into your own site.
+Your site owns its address, content, languages and preferences. The module supplies layouts, styles, translations, themes, a favicon and an archetype. The [example configuration](exampleSite/config/_default/hugo.toml) shows how to set the language labels, author image, theme and print control.
 
 ## Theming
 
@@ -173,23 +180,23 @@ defaultContentLanguageInSubdir = true
 
 [languages]
   [languages.en]
-    languageName = "English"
+    label = "English"
     weight = 1
 
   [languages.nb]
-    languageName = "Norsk"
+    label = "Norsk"
     weight = 2
 
   # Add more languages as needed
   [languages.de]
-    languageName = "Deutsch"
+    label = "Deutsch"
     weight = 3
 ```
 
 ### Add a new language’s content
 
 1) Create a data file `data/cv/<lang>.yaml`, e.g. `data/cv/de.yaml`.
-2) Include at least `profile.name` so the title renders. See “CV Data Format” below.
+2) Include a nonblank `profile.name` in each configured language. The build reports which language needs data if the file or name is missing.
 3) UI translations: if your language isn’t bundled, add `i18n/<lang>.toml` in your site with keys used by the theme (e.g., `about`, `experience`, `education`, `projects`, `skills`, `languages`, `contact`, `download_pdf`).
 
 The language switcher shows all configured languages; the current language is not a link.
@@ -218,7 +225,7 @@ Place your avatar in `static/` and set:
 
 ```toml
 [params.author]
-image = "/img/author.jpg"  # absolute path or full URL
+image = "img/author.jpg"  # path below static/ or a full URL
 ```
 
 The image renders in the header. A square image works best.
@@ -280,7 +287,7 @@ contact:                       # optional; renders a simple list
 ```
 
 Notes:
-- Any top‑level section can be omitted; templates only render sections that are present and non‑empty.
+- The profile and its name are required. Omit other sections to leave them off the page.
 - Dates:
   - Use ISO formats `YYYY`, `YYYY-MM`, or `YYYY-MM-DD` for `start`/`end` to get machine‑readable `<time datetime="…">` markup.
   - For ongoing roles, set `end: "Present"` (or your localized equivalent). Non‑ISO values render as plain text (not inside `datetime`) to keep HTML5 valid.
@@ -294,8 +301,8 @@ Notes:
 - [x] Data-driven CV content (YAML/JSON) in consuming project
 - [x] Multilingual setup
 - [x] Theming support via Hugo Modules
-- [ ] Print stylesheet for PDF export
-- [ ] SEO + structured data integration
+- [x] Print stylesheet for PDF export
+- [x] SEO + structured data integration
 
 ## Contributing
 

@@ -4,7 +4,7 @@ Fallbacks to default-light tokens. Auto mode = no data-theme attribute:
   - :root uses default-light
   - @media (prefers-color-scheme: dark) swaps to default-dark
 */ -}}
-{{- $themes := site.Data.themes -}}
+{{- $themes := hugo.Data.themes -}}
 {{- $light := index $themes "default-light" -}}
 {{- $dark  := index $themes "default-dark"  -}}
 
