@@ -12,6 +12,7 @@ from urllib.parse import urljoin, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE_URL = "https://cv.example/portfolio/"
+MODULE_VERSION = "v0.3.1"
 
 
 class Page(HTMLParser):
@@ -66,7 +67,10 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(build.returncode, 0, build.stdout)
         for lang, path in paths.items():
             with self.subTest(language=lang):
-                page = Page(self.output / path / "index.html")
+                html = self.output / path / "index.html"
+                footer = html.read_text(encoding="utf-8").partition("<footer")[2].partition("</footer>")[0]
+                self.assertIn(f">SolidResume {MODULE_VERSION}</a>", footer)
+                page = Page(html)
                 links = page.attributes("link")
                 alternates = {a["hreflang"]: a["href"] for a in links if a["rel"] == "alternate"}
                 self.assertEqual(alternates, {key: BASE_URL + p for key, p in paths.items()})
@@ -88,7 +92,7 @@ class SiteTests(unittest.TestCase):
         (site / "data/cv").mkdir(parents=True)
         (site / "go.mod").write_text(
             "module example.org/my-cv\n\ngo 1.25.0\n\n"
-            "require github.com/evensollid/SolidResume v0.3.0\n"
+            f"require github.com/evensollid/SolidResume {MODULE_VERSION}\n"
             f"replace github.com/evensollid/SolidResume => {json.dumps(str(ROOT))}\n"
         )
         (site / "hugo.toml").write_text(

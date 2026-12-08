@@ -12,7 +12,7 @@
 
 ### Use the module in your own Hugo site
 
-SolidResume v0.3.0 requires Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is sufficient. If upgrading from v0.2.0, update Hugo first, replace `languageCode` with `locale` and rename each configured language’s `languageName` to `label`.
+SolidResume v0.3.1 requires Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is sufficient. If upgrading from v0.2.0, update Hugo first, replace `languageCode` with `locale` and rename each configured language’s `languageName` to `label`.
 
 1. Create a site and initialize its module. Use your site's repository path if you have one.
 
@@ -34,7 +34,7 @@ SolidResume v0.3.0 requires Hugo 0.158.0 or later and Go 1.25 or later. The stan
 3. Install this release.
 
    ```bash
-   hugo mod get github.com/evensollid/SolidResume@v0.3.0
+   hugo mod get github.com/evensollid/SolidResume@v0.3.1
    hugo mod tidy
    ```
 
