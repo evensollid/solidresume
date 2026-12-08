@@ -62,7 +62,7 @@ class SiteTests(unittest.TestCase):
         build = self.build(ROOT / "exampleSite")
         self.assertEqual(build.returncode, 0, build.stdout)
         self.assertTrue((self.output / "index.html").is_file())
-        markdown = (self.output / "nb/cv.md").read_text(encoding="utf-8")
+        markdown = (self.output / "nb/resume.md").read_text(encoding="utf-8")
         for text in (
             "# Peter Gibbons", "## Om meg", "## Erfaring", "### Initech",
             "#### Leder for arbeidsgruppen mot papirstopp", "2000-01 – 2000-06",
@@ -72,7 +72,7 @@ class SiteTests(unittest.TestCase):
         ):
             self.assertIn(text, markdown)
         self.assertEqual(markdown.count("peter.gibbons@example.com"), 1)
-        self.assertIn("## 職務経歴", (self.output / "ja/cv.md").read_text(encoding="utf-8"))
+        self.assertIn("## 職務経歴", (self.output / "ja/resume.md").read_text(encoding="utf-8"))
         for path, heading, role in [
             ("", "Talks and workshops", "Chair, Anti-Printer-Jam Working Group"),
             ("nb", "Foredrag og verksteder", "Leder for arbeidsgruppen mot papirstopp"),
@@ -83,7 +83,7 @@ class SiteTests(unittest.TestCase):
                 self.assertIn(heading, page.content)
                 reference = next(a for a in page.attributes("a") if a["href"] == "#role-initech-printers")
                 self.assertIn(role, reference["aria-label"])
-                markdown = (self.output / path / "cv.md").read_text(encoding="utf-8")
+                markdown = (self.output / path / "resume.md").read_text(encoding="utf-8")
                 self.assertIn(role, markdown.split("## " + heading)[1])
         for path, label in [("nb", "jan. 1999"), ("ja", "1999年1月")]:
             with self.subTest(language=path):
@@ -116,11 +116,11 @@ class SiteTests(unittest.TestCase):
                 alternates = {a["hreflang"]: a["href"] for a in links if a["rel"] == "alternate" and "hreflang" in a}
                 self.assertEqual(alternates, {key: BASE_URL + p for key, p in paths.items()})
                 nav = {urljoin(BASE_URL + path, a["href"]) for a in page.attributes("a")}
-                markdown_url = BASE_URL + path + "cv.md"
+                markdown_url = BASE_URL + path + "resume.md"
                 self.assertIn(markdown_url, nav)
                 self.assertEqual([urljoin(BASE_URL + path, a["href"]) for a in links
                                   if a["rel"] == "alternate" and a.get("type") == "text/markdown"], [markdown_url])
-                self.assertEqual((self.output / path / "cv.md").read_text(), f"# Alex {lang}\n")
+                self.assertEqual((self.output / path / "resume.md").read_text(), f"# Alex {lang}\n")
                 for key, dest in paths.items():
                     if key != lang:
                         self.assertIn(BASE_URL + dest, nav)
@@ -194,8 +194,8 @@ class SiteTests(unittest.TestCase):
         build = self.build(site)
         self.assertEqual(build.returncode, 0, build.stdout)
         page = Page(self.output / "en/index.html")
-        self.assertIn("/portfolio/en/cv.md", [a["href"] for a in page.attributes("a")])
-        markdown = (self.output / "en/cv.md").read_text(encoding="utf-8")
+        self.assertIn("/portfolio/en/resume.md", [a["href"] for a in page.attributes("a")])
+        markdown = (self.output / "en/resume.md").read_text(encoding="utf-8")
         self.assertIn("# Alex & Lee\n", markdown)
         self.assertIn(r"### [R&D \[tools\]](<https://example.org/a(b)>)", markdown)
         self.assertIn("### Developer\n\n2020 – Present", markdown)
@@ -229,7 +229,7 @@ class SiteTests(unittest.TestCase):
         build = self.build(site)
         self.assertEqual(build.returncode, 0, build.stdout)
         page = Page(self.output / "index.html", keep_tags=("ul", "li"))
-        markdown = (self.output / "cv.md").read_text()
+        markdown = (self.output / "resume.md").read_text()
         scripts = [s["src"] for s in page.attributes("script") if "role-references" in s.get("src", "")]
         self.assertEqual(len(scripts), 1)
         self.assertTrue((self.output / urlsplit(scripts[0]).path.removeprefix("/portfolio/")).is_file())
@@ -298,7 +298,7 @@ class SiteTests(unittest.TestCase):
         self.assertIn("#role-rédaction", links)
         self.assertIn("role-rédaction", [a.get("id") for a in page.attributes("h3")])
         self.assertEqual([a["datetime"] for a in page.attributes("time")], ["2024-06-03"])
-        entry = (self.output / "cv.md").read_text().split("### Open editing")[1]
+        entry = (self.output / "resume.md").read_text().split("### Open editing")[1]
         self.assertRegex(entry, r"(?m)^2024-06-03$")
         self.assertIn("Editor", entry)
 
@@ -312,9 +312,9 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(build.returncode, 0, build.stdout)
         for lang in ("en", "nb"):
             host = self.output / lang
-            self.assertEqual(list(host.rglob("cv.md")), [host / "cv.md"])
-            self.assertEqual((host / "cv.md").read_text(), f"# Alex {lang}\n")
-            self.assertIn("/cv.md", [a["href"] for a in Page(host / "index.html").attributes("a")])
+            self.assertEqual(list(host.rglob("resume.md")), [host / "resume.md"])
+            self.assertEqual((host / "resume.md").read_text(), f"# Alex {lang}\n")
+            self.assertIn("/resume.md", [a["href"] for a in Page(host / "index.html").attributes("a")])
 
     def test_profile_without_summary(self):
         site = self.standalone()

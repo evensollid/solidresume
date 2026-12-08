@@ -2,7 +2,7 @@
 
 **SolidResume** turns a data file into a responsive, printable, single-page CV. Each language gets its own URL. Alongside work history and education, you can add your own sections for talks, launches, results or other work. The site publishes static HTML and CSS, with a small script on CVs that link entries to roles.
 
-Each CV also publishes a `cv.md` beside its HTML page. The visible Markdown link and the `text/markdown` alternate link in the page head point to this static file. Hugo generates it from the same language-specific CV data, preserving sections, employer and role headings, and the precision of the original dates.
+Each CV also publishes a `resume.md` beside its HTML page. The visible Markdown link and the `text/markdown` alternate link in the page head point to this static file. Hugo generates it from the same language-specific CV data, preserving sections, employer and role headings, and the precision of the original dates. When upgrading, update any direct links from `cv.md` to `resume.md`.
 
 ## Quickstart
 
@@ -360,7 +360,7 @@ sections:
 - A title is enough for an entry. Add `date` for a dated row, `context` for the venue or publication, `summary` for a description, and `links` for recordings or supporting material. Dates use the same year, month or day precision as role dates. An undated entry uses the full text column.
 - Set `layout: list` for compact bullet points. A section with several dated or undated entries uses individual headings by default.
 - To link an entry to a role, put an `id` beside its `role` and copy that ID into the entry’s `role_ref`. This works for both a role under `roles` and a single role beside `company`. Use a unique string within each language file, such as `"initech-printers"`. Begin with a letter or digit. Subsequent characters may also include periods, underscores and hyphens. Hugo reports an error for a duplicate ID or an unresolved reference.
-- On screen, a chain icon beside an entry title jumps to the role and highlights its title in yellow. Clicking, tapping or scrolling elsewhere dismisses the highlight. Print, PDF and `cv.md` spell out the role and employer beneath the entry. An entry without a `role_ref` stands on its own.
+- On screen, a chain icon beside an entry title jumps to the role and highlights its title in yellow. Clicking, tapping or scrolling elsewhere dismisses the highlight. Print, PDF and `resume.md` spell out the role and employer beneath the entry. An entry without a `role_ref` stands on its own.
 
 ## Roadmap
 
