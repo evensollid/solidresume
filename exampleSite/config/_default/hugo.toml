@@ -12,7 +12,6 @@ pagerSize = 1
 home = ["HTML", "RSS"]
 
 [params]
-siteDescription = "SolidResume — single-page CV example"
 printVersion = true
 jsonResume = true
 

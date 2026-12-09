@@ -1,47 +1,6 @@
 {{- $cv := .cv -}}
-{{- $source := printf "data/cv/%s" .page.Language.Name -}}
 {{- $basics := partial "json-resume/text-fields.html" (dict "name" $cv.profile.name "label" $cv.profile.role "summary" $cv.profile.summary) -}}
-{{- $emails := slice (dict "field" (print $source ".profile.email") "value" $cv.profile.email) (dict "field" (print $source ".contact.email") "value" $cv.contact.email) -}}
-{{- $websites := slice (dict "field" (print $source ".profile.url") "value" $cv.profile.url) (dict "field" (print $source ".contact.website") "value" $cv.contact.website) -}}
-{{- $links := $cv.profile.links -}}
-{{- $linksField := print $source ".profile.links" -}}
-{{- if $cv._solidresume.hasSharedContact -}}
-  {{- $contact := $cv._solidresume.contactMetadata -}}
-  {{- $emails = slice (dict "field" "data/contact.items (email)" "value" $contact.email) -}}
-  {{- $websites = slice (dict "field" "data/contact.items (website)" "value" $contact.url) -}}
-  {{- $links = $contact.links -}}
-  {{- $linksField = "data/contact.items (profiles)" -}}
-  {{- with $contact.phone }}{{ $basics = merge $basics (dict "phone" .) }}{{ end -}}
-{{- end -}}
-{{- /* Take the first usable address, as the header prefers the profile contact details. */ -}}
-{{- $local := "[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+" -}}
-{{- $domainLabel := `[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?` -}}
-{{- $mailPattern := printf `^%s(\.%s)*@(%s\.)+%s$` $local $local $domainLabel $domainLabel -}}
-{{- range $emails -}}
-  {{- $field := .field -}}
-  {{- with .value -}}
-    {{- $email := strings.TrimSpace (string .) -}}
-    {{- if findRE $mailPattern $email -}}
-      {{- $basics = merge $basics (dict "email" $email) -}}
-      {{- break -}}
-    {{- else if $email -}}
-      {{- warnidf "solidresume-jsonresume-field" "SolidResume JSON Resume: omitted %s. Enter a valid email address." $field -}}
-    {{- end -}}
-  {{- end -}}
-{{- end -}}
-{{- range $websites -}}
-  {{- with partial "json-resume/url.html" . -}}
-    {{- $basics = merge $basics (dict "url" .) -}}
-    {{- break -}}
-  {{- end -}}
-{{- end -}}
-{{- $profiles := slice -}}
-{{- range $i, $link := $links -}}
-  {{- with partial "json-resume/url.html" (dict "value" $link.url "field" (printf "%s[%d].url" $linksField $i)) -}}
-    {{- $profiles = $profiles | append (partial "json-resume/text-fields.html" (dict "url" . "network" $link.label)) -}}
-  {{- end -}}
-{{- end -}}
-{{- with $profiles }}{{ $basics = merge $basics (dict "profiles" .) }}{{ end -}}
+{{- $basics = merge $basics $cv._solidresume.contact -}}
 {{- with .page.Site.Params.author.image -}}
   {{- $image := strings.TrimSpace (string .) -}}
   {{- with (try (urls.Parse $image)).Value -}}

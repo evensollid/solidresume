@@ -1,3 +1,9 @@
+[work_period_until]
+other = "Tot"
+
+[work_period_present]
+other = "heden"
+
 [role_reference_link]
 other = "Ga naar de functie {{ .Role }}{{ with .Company }} bij {{ . }}{{ end }}"
 

@@ -1,3 +1,9 @@
+[work_period_until]
+other = "Bis"
+
+[work_period_present]
+other = "heute"
+
 [role_reference_link]
 other = "Zur Position {{ .Role }}{{ with .Company }} bei {{ . }}{{ end }}"
 

@@ -11,12 +11,12 @@ To offer a machine-readable download beside the Markdown version, enable the [JS
 ### Publish from a GitHub fork
 
 1. Fork this repository. In your fork, open **Settings → Pages** and select **GitHub Actions** as the source. Enable workflows in the **Actions** tab if GitHub prompts you.
-2. Replace the sample profile and work history in `exampleSite/data/cv/en.yaml`. Edit the other language files you want to publish and set your shared contact links in `exampleSite/data/contact.yaml`. Remove unused language entries from `exampleSite/config/_default/hugo.toml` and set the default content language to one you kept. Update the site title, description and author image in the same config.
+2. Replace the sample profile and work history in `exampleSite/data/cv/en.yaml`. Edit the other language files you want to publish and set your shared contact links in `exampleSite/data/contact.yaml`. Remove unused language entries from `exampleSite/config/_default/hugo.toml` and set the default content language to one you kept. Update the site title and author image in the same config.
 3. Commit your changes to `main`. Open the Pages workflow in **Actions** and follow the deployment URL when it finishes. The workflow uses the Pages address of your fork, including a configured custom domain.
 
 ### Use the module in your own Hugo site
 
-SolidResume v0.7.0 requires Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is sufficient. If upgrading from v0.2.0, update Hugo first, replace `languageCode` with `locale` and rename each configured language’s `languageName` to `label`.
+SolidResume v0.7.1 requires Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is sufficient. If upgrading from v0.2.0, update Hugo first, replace `languageCode` with `locale` and rename each configured language’s `languageName` to `label`.
 
 1. Create a site and initialize its module. Use your site's repository path if you have one.
 
@@ -38,7 +38,7 @@ SolidResume v0.7.0 requires Hugo 0.158.0 or later and Go 1.25 or later. The stan
 3. Install this release.
 
    ```bash
-   hugo mod get github.com/evensollid/SolidResume@v0.7.0
+   hugo mod get github.com/evensollid/SolidResume@v0.7.1
    hugo mod tidy
    ```
 
@@ -175,6 +175,8 @@ SolidResume supports multilingual sites. Each language needs:
 - A corresponding CV data file at `data/cv/<lang>.yaml` (or `.json`/`.toml`).
 - Optional: an i18n translation file at `i18n/<lang>.toml` for UI strings.
 
+Each HTML page declares its own canonical URL and links to its translations. Its search and Open Graph descriptions use the local `profile.summary`. To supply a shorter description for a language, set `siteDescription` under that language’s parameters (for example, `[languages.nb.params]`). The JSON-LD describes each translation as a `ProfilePage` and uses the same person identifier across languages.
+
 ### Enable multiple languages
 
 ```toml
@@ -264,6 +266,8 @@ items:
 
 When the site has a shared `items` list, it supplies all contact entries. Move any contacts you want to publish from `profile.email`, `profile.url`, `profile.links`, `contact.email` and `contact.website` into this list. Set `items: []` to hide contacts across all languages. If the file or the `items` key is absent, each CV uses its original per-language contact fields, including the `label` and `url` pairs in `profile.links`.
 
+With per-language contacts, JSON-LD and JSON Resume use the first valid email and website, checking `profile` before `contact`. HTML and Markdown also include distinct secondary addresses.
+
 ## CV Data Format
 
 Store CV data per language, e.g. `data/cv/en.yaml`, `data/cv/nb.yaml`.
@@ -342,7 +346,7 @@ Notes:
 - Dates:
   - Use ISO formats `YYYY`, `YYYY-MM`, or `YYYY-MM-DD` for `start`/`end`. The page displays dates in the current language and preserves their original precision in `<time datetime="…">`.
   - For ongoing roles, set `end: "Present"` (or your localized equivalent). Non‑ISO values render as plain text (not inside `datetime`) to keep HTML5 valid.
-  - Alternatively, omit `end` entirely for current roles.
+  - For a current role with a start date, you can omit `end`. HTML and Markdown label the role as ongoing in the CV’s language. If you know only when a role ended, supply just `end` to display it as an end date.
 - Data is read from the consuming site, not from within the module.
 
 ### Custom sections and role references

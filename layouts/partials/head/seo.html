@@ -1,9 +1,11 @@
 {{ $lang := .Site.Language }}
 {{ $cv := partialCached "util/cv.html" $lang.Name $lang.Name }}
 {{ $fullTitle := printf "%s - CV - %s" $cv.profile.name (or $lang.Label $lang.Name) }}
+{{ $description := strings.TrimSpace (.Site.Params.siteDescription | default "") }}
 
 <title>{{ $fullTitle }}</title>
-{{ with or .Site.Params.siteDescription $cv.profile.summary }}
+<link rel="canonical" href="{{ .Permalink }}">
+{{ with or $description (strings.TrimSpace ($cv.profile.summary | default "")) }}
   <meta name="description" content="{{ . }}">
   <meta property="og:description" content="{{ . }}">
 {{ end }}

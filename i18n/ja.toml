@@ -1,3 +1,9 @@
+[work_period_until]
+other = "終了："
+
+[work_period_present]
+other = "現在"
+
 [role_reference_link]
 other = "{{ with .Company }}{{ . }}の{{ end }}「{{ .Role }}」の職務経歴へ"
 

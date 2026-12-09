@@ -1,3 +1,9 @@
+[work_period_until]
+other = "Päättymisaika:"
+
+[work_period_present]
+other = "nykyhetki"
+
 [role_reference_link]
 other = "Siirry tehtävään {{ .Role }}{{ with .Company }} ({{ . }}){{ end }}"
 

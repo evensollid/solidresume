@@ -1,3 +1,9 @@
+[work_period_until]
+other = "截至"
+
+[work_period_present]
+other = "至今"
+
 [role_reference_link]
 other = "跳转至{{ with .Company }}{{ . }}的{{ end }}{{ .Role }}岗位"
 

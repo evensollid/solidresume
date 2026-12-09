@@ -20,7 +20,11 @@
   {{- with .end }}{{ template "cv-text" . }}{{ end -}}
 {{- end -}}
 {{- define "cv-details" -}}
-  {{- if or .start .end }}{{ "\n\n" }}{{ template "cv-period" . }}{{ end -}}
+  {{- if or .start .end }}{{ "\n\n" -}}
+    {{- if not .start }}{{ i18n "work_period_until" }} {{ end -}}
+    {{- template "cv-period" . -}}
+    {{- if not .end }} – {{ i18n "work_period_present" }}{{ end -}}
+  {{- end -}}
   {{- with .summary }}{{ "\n\n" }}{{ template "cv-text" . }}{{ end -}}
   {{- with .bullets }}{{ "\n" }}{{ range . }}{{ "\n- " }}{{ template "cv-text" . }}{{ end }}{{ end -}}
 {{- end -}}
@@ -55,7 +59,7 @@
 {{ range . }}
 - {{ template "cv-link" . }}
 {{- end }}{{ end }}
-{{- $links := and (not ._solidresume.hasSharedContact) .profile.links -}}
+{{- $links := ._solidresume.legacyContact.links -}}
 {{- if or .profile.summary $links }}
 
 ## {{ i18n "about" }}
@@ -135,10 +139,12 @@
 {{ range . }}
 - {{ template "cv-text" .name }}{{ with .level }} — {{ template "cv-text" . }}{{ end }}
 {{- end }}{{ end }}
-{{- $contact := uniq (slice .profile.email .contact.email .profile.url .contact.website) -}}
-{{- if and (not ._solidresume.hasSharedContact) (or .profile.email .contact.email .profile.url .contact.website) }}
+{{- $contact := ._solidresume.legacyContact -}}
+{{- if or $contact.email $contact.details }}
 
 ## {{ i18n "contact" }}
-{{ range $contact }}{{ with . }}
-- {{ . }}
-{{- end }}{{ end }}{{ end }}
+{{ with $contact.email }}
+- {{ template "cv-link" (dict "url" (print "mailto:" .) "label" .) }}
+{{- end }}{{ range $contact.details }}
+- {{ template "cv-link" . }}
+{{- end }}{{ end }}

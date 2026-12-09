@@ -1,3 +1,9 @@
+[work_period_until]
+other = "Til"
+
+[work_period_present]
+other = "nu"
+
 [role_reference_link]
 other = "Gå til stillingen som {{ .Role }}{{ with .Company }} hos {{ . }}{{ end }}"
 

@@ -13,7 +13,7 @@
         {{- $result = $url -}}
       {{- end -}}
     {{- end -}}
-    {{- if not $result -}}
+    {{- if and (not $result) (not $.quiet) -}}
       {{- warnidf "solidresume-jsonresume-field" "SolidResume JSON Resume: omitted %s (%q). Use an absolute URI." $.field $url -}}
     {{- end -}}
   {{- end -}}

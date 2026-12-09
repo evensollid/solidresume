@@ -1,3 +1,9 @@
+[work_period_until]
+other = "Jusqu’à"
+
+[work_period_present]
+other = "aujourd’hui"
+
 [role_reference_link]
 other = "Voir le poste de {{ .Role }}{{ with .Company }} chez {{ . }}{{ end }}"
 

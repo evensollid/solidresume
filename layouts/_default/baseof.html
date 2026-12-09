@@ -66,7 +66,7 @@
         {{ if $cv._solidresume.hasSharedContact }}
           {{ with $cv._solidresume.contactItems }}{{ partial "contact-items.html" . }}{{ end }}
         {{ else }}
-          {{ with or $cv.profile.email $cv.contact.email }}<a href="mailto:{{ . }}">{{ . }}</a>{{ end }}
+          {{ with $cv._solidresume.legacyContact.email }}<a href="mailto:{{ . }}"{{ if not $cv._solidresume.legacyContact.details }} id="contact"{{ end }}>{{ . }}</a>{{ end }}
         {{ end }}
       </div>
 

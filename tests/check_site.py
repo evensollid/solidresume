@@ -40,6 +40,13 @@ class Page(HTMLParser):
     def attributes(self, tag):
         return [attrs for name, attrs in self.elements if name == tag]
 
+    def structured_data(self):
+        return next(json.loads(text) for text in self.content if '"@context"' in text)
+
+    def descriptions(self):
+        return [m["content"] for m in self.attributes("meta")
+                if m.get("name") == "description" or m.get("property") == "og:description"]
+
 
 class SiteTests(unittest.TestCase):
     def setUp(self):
@@ -84,6 +91,20 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(downloads, expected)
         self.assertEqual((directory / "resume.json").exists(), enabled)
 
+    def check_profile_page(self, page, home, language, name, person_home):
+        canonicals = [link["href"] for link in page.attributes("link") if link.get("rel") == "canonical"]
+        self.assertEqual(canonicals, [home])
+        profile_page = page.structured_data()
+        self.assertEqual(profile_page["@context"], "https://schema.org")
+        self.assertEqual(profile_page["@type"], "ProfilePage")
+        self.assertEqual(profile_page["@id"], home)
+        self.assertEqual(profile_page["url"], home)
+        self.assertEqual(profile_page["inLanguage"], language)
+        person = profile_page["mainEntity"]
+        self.assertEqual(person["@type"], "Person")
+        self.assertEqual(person["@id"], person_home + "#person")
+        self.assertEqual(person["name"], name)
+
     def test_checked_out_example(self):
         build = self.build(ROOT / "exampleSite")
         self.assertEqual(build.returncode, 0, build.stdout)
@@ -111,6 +132,8 @@ class SiteTests(unittest.TestCase):
                 resume = json.loads((self.output / path / "resume.json").read_text())
                 name = "ピーター・ギボンズ" if path == "ja" else "Peter Gibbons"
                 self.assertEqual(resume["basics"]["name"], name)
+                self.check_profile_page(page, home, path or "en", name, BASE_URL)
+                self.assertEqual(page.descriptions(), [resume["basics"]["summary"]] * 2)
                 self.assertEqual(resume["meta"]["canonical"], home + "resume.json")
                 self.assertEqual(resume["meta"]["language"], path or "en")
                 self.assertIn(role, [job["position"] for job in resume["work"]])
@@ -203,21 +226,26 @@ class SiteTests(unittest.TestCase):
         site = self.standalone()
         with (site / "hugo.toml").open("a") as config:
             config.write(
-                '[params]\njsonResume = true\n'
+                '[params]\njsonResume = true\nsiteDescription = "Site description"\n'
                 '[languages.en]\nlocale = "en-GB"\nweight = 1\n'
-                '[languages.nb]\nweight = 2\n[languages.nb.params]\njsonResume = false\n'
-                '[languages.de]\nweight = 3\n'
+                '[languages.nb]\nweight = 2\n[languages.nb.params]\njsonResume = false\nsiteDescription = "Om meg"\n'
+                '[languages.de]\nweight = 3\n[languages.de.params]\nsiteDescription = "  "\n'
             )
         paths = {"en": "", "nb": "nb/", "de": "de/"}
         exports = {"en-GB": BASE_URL + "resume.json", "de": BASE_URL + "de/resume.json"}
         for lang in paths:
-            (site / f"data/cv/{lang}.json").write_text(json.dumps({"profile": {"name": f"Name {lang}"}}))
+            profile = {"name": f"Name {lang}", "summary": f"Summary {lang}"}
+            (site / f"data/cv/{lang}.json").write_text(json.dumps({"profile": profile}))
+        descriptions = {"en": "Site description", "nb": "Om meg", "de": "Summary de"}
         build = self.build(site)
         self.assertEqual(build.returncode, 0, build.stdout)
         for lang, path in paths.items():
             with self.subTest(lang=lang):
                 directory = self.output / path
                 self.check_json_links(directory, BASE_URL + path, lang != "nb")
+                page = Page(directory / "index.html")
+                self.assertEqual(page.descriptions(), [descriptions[lang]] * 2)
+                self.assertEqual(page.structured_data()["inLanguage"], "en-GB" if lang == "en" else lang)
                 self.assertTrue((directory / "resume.md").is_file())
                 if lang != "nb":
                     resume = json.loads((directory / "resume.json").read_text())
@@ -277,6 +305,7 @@ class SiteTests(unittest.TestCase):
         build = self.build(site)
         self.assertEqual(build.returncode, 0, build.stdout)
         page = Page(self.output / "en/index.html")
+        self.check_profile_page(page, BASE_URL + "en/", "en", "Alex & Lee", BASE_URL + "en/")
         self.check_json_links(self.output / "en", BASE_URL + "en/", True)
         self.assertFalse((self.output / "resume.json").exists())
         resume = json.loads((self.output / "en/resume.json").read_text())
@@ -470,6 +499,11 @@ class SiteTests(unittest.TestCase):
             "name": "Élodie", "email": "elodie@example.org", "url": "https://example.org/",
             "profiles": [{"network": "Code", "url": "https://example.org/code"}],
         })
+        page = Page(self.output / "index.html")
+        person = page.structured_data()["mainEntity"]
+        self.assertEqual(person["email"], resume["basics"]["email"])
+        self.assertEqual(person["url"], resume["basics"]["url"])
+        self.assertEqual(person["sameAs"], ["https://example.org/code"])
         self.assertEqual(resume["work"], [{"position": "One", "startDate": "2024-02-29"}, {"position": "Two"}])
 
     def test_json_resume_rejects_unrepresentable_end_date(self):
@@ -522,6 +556,7 @@ class SiteTests(unittest.TestCase):
             host = self.output / lang
             home = f"https://{lang}.example/"
             self.check_json_links(host, home, True)
+            self.check_profile_page(Page(host / "index.html"), home, lang, f"Alex {lang}", "https://en.example/")
             resume = json.loads((host / "resume.json").read_text())
             other = "nb" if lang == "en" else "en"
             self.assertEqual(resume["meta"]["canonical"], home + "resume.json")
@@ -594,30 +629,84 @@ class SiteTests(unittest.TestCase):
             "<h4>", "Interim director", "Feb 2019", "–", "Jul 2019",
             "<p>", "Managed the regional team alongside the press office.",
             "<h4>", "Press officer", "2016", "–", "2018",
-            "<h3>", "Studio", "<h4>", "Writer", "2015",
+            "<h3>", "Studio", "<h4>", "Writer", "2015", "– Present",
             "<h3>", "Agency", "<h4>", "Editor",
         ])
         self.assertEqual([attrs["datetime"] for attrs in page.attributes("time")],
                          ["2016", "2018", "2019-02", "2019-07", "2016", "2018", "2015"])
 
-    def test_email_in_header(self):
+    def test_partial_work_periods_in_html_and_markdown(self):
         site = self.standalone()
-        contact = "contact@example.com"
-        profile = "profile@example.com"
-        for email in (None, profile):
-            with self.subTest(profile_email=email):
-                cv = {"profile": {"name": "Alex Rivera"}, "contact": {"email": contact}}
-                if email:
-                    cv["profile"]["email"] = email
-                    (site / "data/contact.yaml").write_text("{}")
+        with (site / "hugo.toml").open("a") as config:
+            config.write('[languages.en]\nweight = 1\n[languages.nb]\nweight = 2\n')
+        cv = {
+            "profile": {"name": "Alex"},
+            "experience": [
+                {"role": "Editor", "start": "2022"},
+                {"role": "Writer", "end": "2022"},
+                {"role": "Producer", "start": "2016", "end": "2018"},
+                {"role": "Host", "start": "2020", "end": "Current"},
+            ],
+            "education": [{"degree": "BA", "end": "2015"}],
+        }
+        for lang in ("en", "nb"):
+            (site / f"data/cv/{lang}.json").write_text(json.dumps(cv))
+        build = self.build(site)
+        self.assertEqual(build.returncode, 0, build.stdout)
+        for directory, present, until in [(self.output, "Present", "Until"), (self.output / "nb", "nå", "Til")]:
+            with self.subTest(language=directory):
+                markdown = (directory / "resume.md").read_text()
+                page = Page(directory / "index.html")
+                page_text = " ".join(page.content)
+                for role, period in [("Editor", f"2022 – {present}"), ("Writer", f"{until} 2022"),
+                                     ("Producer", "2016 – 2018"), ("Host", "2020 – Current"), ("BA", "2015")]:
+                    self.assertIn(f"{role}\n\n{period}\n", markdown)
+                    self.assertIn(f"{role} {period}", page_text)
+                self.assertEqual([time["datetime"] for time in page.attributes("time")],
+                                 ["2022", "2022", "2016", "2018", "2020", "2015"])
+
+    def test_per_language_contacts_in_all_formats(self):
+        site = self.standalone()
+        with (site / "hugo.toml").open("a") as config:
+            config.write('[params]\njsonResume = true\n')
+        profile_email, contact_email = "profile@example.com", "contact@example.com"
+        profile_url, contact_url = "https://profile.example/", "https://contact.example/"
+        account = "https://social.example/alex"
+        for profile, contact in [
+            ({}, {"email": contact_email, "website": contact_url}),
+            ({"email": profile_email, "url": profile_url}, {}),
+            ({"email": profile_email, "url": profile_url}, {"email": profile_email, "website": profile_url}),
+            ({"email": profile_email, "url": profile_url}, {"email": contact_email, "website": contact_url}),
+        ]:
+            with self.subTest(profile=profile, contact=contact):
+                links = [{"label": "Account", "url": account}, {"label": "Same account", "url": account}]
+                if profile and contact:
+                    links.append({"label": "Portfolio", "url": profile_url})
+                cv = {"profile": {"name": "Alex", "links": links, **profile}, "contact": contact}
                 (site / "data/cv/en.json").write_text(json.dumps(cv))
                 build = self.build(site)
                 self.assertEqual(build.returncode, 0, build.stdout)
-                html = (self.output / "index.html").read_text()
-                header = html.partition("<header>")[2].partition("</header>")[0]
-                self.assertIn(f"mailto:{email or contact}", header)
-                self.assertIn(f">{email or contact}</a>", header)
-                self.assertEqual(header.count("mailto:"), 1)
+                email = profile.get("email") or contact["email"]
+                url = profile.get("url") or contact["website"]
+                html = self.output / "index.html"
+                header = html.read_text().partition("<header>")[2].partition("</header>")[0]
+                self.assertIn(f">{email}</a>", header)
+                page = Page(html)
+                hrefs = [a["href"] for a in page.attributes("a")]
+                markdown = (self.output / "resume.md").read_text()
+                expected = {account, url, f"mailto:{email}"}
+                if contact:
+                    expected.update((contact["website"], f"mailto:{contact['email']}"))
+                for target in expected:
+                    self.assertEqual(hrefs.count(target), 1, target)
+                    self.assertEqual(markdown.count(f"](<{target}>)"), 1, target)
+                basics = json.loads((self.output / "resume.json").read_text())["basics"]
+                person = page.structured_data()["mainEntity"]
+                self.assertEqual((basics["email"], basics["url"]), (email, url))
+                self.assertEqual((person["email"], person["url"]), (email, url))
+                profiles = list(dict.fromkeys(link["url"] for link in links))
+                self.assertEqual(person["sameAs"], profiles)
+                self.assertEqual([p["url"] for p in basics["profiles"]], profiles)
 
     def test_shared_contacts_in_all_languages_and_exports(self):
         site = self.standalone()
@@ -676,7 +765,7 @@ class SiteTests(unittest.TestCase):
                 basics = resume["basics"]
                 self.assertEqual((basics["email"], basics["phone"], basics["url"]), (email, phone, website))
                 self.assertEqual([profile["url"] for profile in basics["profiles"]], [personal])
-                person = next(json.loads(text) for text in page.content if '"@context"' in text)
+                person = page.structured_data()["mainEntity"]
                 self.assertEqual(person["sameAs"], [personal])
                 for content in (html.read_text(), markdown, json.dumps(resume)):
                     self.assertNotIn("legacy.example", content)
