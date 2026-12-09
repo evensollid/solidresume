@@ -25,6 +25,8 @@ html, body {
 }
 a { color: var(--accent); text-underline-offset: .15em; }
 footer a { color: inherit; }
+.site-footer { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; }
+.footer-credit { margin-inline-start: auto; text-align: end; }
 .container {
   max-width: 840px; margin: 2rem auto; padding: 0 1rem;
   overflow-wrap: anywhere;

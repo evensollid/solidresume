@@ -1,10 +1,6 @@
 {{- $lang := .Site.Language -}}
 {{- $cv := partialCached "util/cv.html" $lang.Name $lang.Name -}}
-{{- $markdown := (.Site.GetPage "/solidresume-markdown").OutputFormats.Get "CVMarkdown" -}}
-{{- $resume := false -}}
-{{- with .Site.GetPage "/solidresume-json" -}}
-  {{- $resume = .OutputFormats.Get "JSONResume" -}}
-{{- end -}}
+{{- $formats := partial "util/export-formats.html" . -}}
 {{- $translations := .Site.Home.AllTranslations -}}
 {{- $theme := .Site.Params.themes.default | default "auto" -}}
 <!doctype html>
@@ -31,8 +27,8 @@
   {{ end }}
 
   {{ partial "head/ld-json.html" . }}
-  {{ with $markdown }}<link rel="alternate" type="text/markdown" href="{{ .RelPermalink }}" />{{ end }}
-  {{ with $resume }}<link rel="alternate" type="application/json" href="{{ .RelPermalink }}" />{{ end }}
+  {{ with $formats.markdown }}<link rel="alternate" type="text/markdown" href="{{ .RelPermalink }}" />{{ end }}
+  {{ with $formats.resume }}<link rel="alternate" type="application/json" href="{{ .RelPermalink }}" />{{ end }}
 
   {{- range $translations -}}
     <link rel="alternate" hreflang="{{ .Language.Locale }}" href="{{ .Permalink }}" />
@@ -83,8 +79,6 @@
 
     {{ block "main" . }}{{ end }}
 
-    {{ with $markdown }}<p class="no-print"><a href="{{ .RelPermalink }}" type="text/markdown">{{ i18n "markdown_version" }}</a></p>{{ end }}
-    {{ with $resume }}<p class="no-print"><a href="{{ .RelPermalink }}" type="application/json">JSON Resume</a></p>{{ end }}
     {{ partial "footer.html" . }}
   </main>
 </body>

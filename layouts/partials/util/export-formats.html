@@ -1,0 +1,6 @@
+{{- $markdown := (.Site.GetPage "/solidresume-markdown").OutputFormats.Get "CVMarkdown" -}}
+{{- $resume := false -}}
+{{- with .Site.GetPage "/solidresume-json" -}}
+  {{- $resume = .OutputFormats.Get "JSONResume" -}}
+{{- end -}}
+{{- return (dict "markdown" $markdown "resume" $resume) -}}

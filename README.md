@@ -2,7 +2,7 @@
 
 **SolidResume** turns a data file into a responsive, printable, single-page CV. Each language gets its own URL. Alongside work history and education, you can add your own sections for talks, launches, results or other work. The site publishes static HTML and CSS, with a small script on CVs that link entries to roles.
 
-Each CV also publishes a `resume.md` beside its HTML page. The visible Markdown link and the `text/markdown` alternate link in the page head point to this static file. Hugo generates it from the same language-specific CV data, preserving sections, employer and role headings, and the precision of the original dates. When upgrading, update any direct links from `cv.md` to `resume.md`.
+Each CV also publishes a `resume.md` beside its HTML page. The Markdown link in the footer and the `text/markdown` alternate link in the page head point to this static file. Hugo generates it from the same language-specific CV data, preserving sections, employer and role headings, and the precision of the original dates. When upgrading, update any direct links from `cv.md` to `resume.md`.
 
 To offer a machine-readable download beside the Markdown version, enable the [JSON Resume export](#json-resume-export).
 
@@ -16,7 +16,7 @@ To offer a machine-readable download beside the Markdown version, enable the [JS
 
 ### Use the module in your own Hugo site
 
-SolidResume v0.7.1 requires Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is sufficient. If upgrading from v0.2.0, update Hugo first, replace `languageCode` with `locale` and rename each configured language’s `languageName` to `label`.
+SolidResume v0.7.2 requires Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is sufficient. If upgrading from v0.2.0, update Hugo first, replace `languageCode` with `locale` and rename each configured language’s `languageName` to `label`.
 
 1. Create a site and initialize its module. Use your site's repository path if you have one.
 
@@ -38,7 +38,7 @@ SolidResume v0.7.1 requires Hugo 0.158.0 or later and Go 1.25 or later. The stan
 3. Install this release.
 
    ```bash
-   hugo mod get github.com/evensollid/SolidResume@v0.7.1
+   hugo mod get github.com/evensollid/SolidResume@v0.7.2
    hugo mod tidy
    ```
 

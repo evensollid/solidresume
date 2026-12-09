@@ -25,13 +25,23 @@ class Page(HTMLParser):
         super().__init__()
         self.elements = []
         self.content = []
+        self.in_footer = False
+        self.footer_links = []
         self.keep_tags = keep_tags
         self.feed(path.read_text(encoding="utf-8"))
 
     def handle_starttag(self, tag, attrs):
         self.elements.append((tag, dict(attrs)))
+        if tag == "footer":
+            self.in_footer = True
+        elif tag == "a" and self.in_footer:
+            self.footer_links.append(dict(attrs))
         if tag in self.keep_tags:
             self.content.append(f"<{tag}>")
+
+    def handle_endtag(self, tag):
+        if tag == "footer":
+            self.in_footer = False
 
     def handle_data(self, data):
         if data.strip():
@@ -80,16 +90,20 @@ class SiteTests(unittest.TestCase):
                 self.assertEqual(check.returncode, 0, check.stdout)
         return build
 
-    def check_json_links(self, directory, home_url, enabled):
+    def check_export_links(self, directory, home_url, json_enabled):
         page = Page(directory / "index.html")
-        expected = [urljoin(home_url, "resume.json")] if enabled else []
-        alternates = [urljoin(home_url, link["href"]) for link in page.attributes("link")
-                      if link.get("rel") == "alternate" and link.get("type") == "application/json"]
-        downloads = [urljoin(home_url, link["href"]) for link in page.attributes("a")
-                     if urlsplit(link["href"]).path.endswith("/resume.json") or link["href"] == "resume.json"]
-        self.assertEqual(alternates, expected)
-        self.assertEqual(downloads, expected)
-        self.assertEqual((directory / "resume.json").exists(), enabled)
+        for filename, mime, enabled in [("resume.md", "text/markdown", True),
+                                        ("resume.json", "application/json", json_enabled)]:
+            with self.subTest(export=filename):
+                expected = [urljoin(home_url, filename)] if enabled else []
+                alternates = [urljoin(home_url, link["href"]) for link in page.attributes("link")
+                              if link.get("rel") == "alternate" and link.get("type") == mime]
+                self.assertEqual(alternates, expected)
+                for links in (page.footer_links, page.attributes("a")):
+                    downloads = [urljoin(home_url, link["href"]) for link in links
+                                 if urlsplit(link["href"]).path.rsplit("/", 1)[-1] == filename]
+                    self.assertEqual(downloads, expected)
+                self.assertEqual((directory / filename).is_file(), enabled)
 
     def check_profile_page(self, page, home, language, name, person_home):
         canonicals = [link["href"] for link in page.attributes("link") if link.get("rel") == "canonical"]
@@ -128,7 +142,7 @@ class SiteTests(unittest.TestCase):
             with self.subTest(language=path):
                 page = Page(self.output / path / "index.html")
                 home = urljoin(BASE_URL, path + "/" if path else "")
-                self.check_json_links(self.output / path, home, True)
+                self.check_export_links(self.output / path, home, True)
                 resume = json.loads((self.output / path / "resume.json").read_text())
                 name = "ピーター・ギボンズ" if path == "ja" else "Peter Gibbons"
                 self.assertEqual(resume["basics"]["name"], name)
@@ -182,7 +196,7 @@ class SiteTests(unittest.TestCase):
         for lang, path in paths.items():
             with self.subTest(language=lang):
                 html = self.output / path / "index.html"
-                self.check_json_links(html.parent, BASE_URL + path, False)
+                self.check_export_links(html.parent, BASE_URL + path, False)
                 footer = html.read_text(encoding="utf-8").partition("<footer")[2].partition("</footer>")[0]
                 self.assertIn(f">SolidResume {MODULE_VERSION}</a>", footer)
                 page = Page(html)
@@ -191,10 +205,6 @@ class SiteTests(unittest.TestCase):
                 alternates = {a["hreflang"]: a["href"] for a in links if a["rel"] == "alternate" and "hreflang" in a}
                 self.assertEqual(alternates, {key: BASE_URL + p for key, p in paths.items()})
                 nav = {urljoin(BASE_URL + path, a["href"]) for a in page.attributes("a")}
-                markdown_url = BASE_URL + path + "resume.md"
-                self.assertIn(markdown_url, nav)
-                self.assertEqual([urljoin(BASE_URL + path, a["href"]) for a in links
-                                  if a["rel"] == "alternate" and a.get("type") == "text/markdown"], [markdown_url])
                 self.assertEqual((self.output / path / "resume.md").read_text(), f"# Alex {lang}\n")
                 for key, dest in paths.items():
                     if key != lang:
@@ -242,7 +252,7 @@ class SiteTests(unittest.TestCase):
         for lang, path in paths.items():
             with self.subTest(lang=lang):
                 directory = self.output / path
-                self.check_json_links(directory, BASE_URL + path, lang != "nb")
+                self.check_export_links(directory, BASE_URL + path, lang != "nb")
                 page = Page(directory / "index.html")
                 self.assertEqual(page.descriptions(), [descriptions[lang]] * 2)
                 self.assertEqual(page.structured_data()["inLanguage"], "en-GB" if lang == "en" else lang)
@@ -306,7 +316,7 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(build.returncode, 0, build.stdout)
         page = Page(self.output / "en/index.html")
         self.check_profile_page(page, BASE_URL + "en/", "en", "Alex & Lee", BASE_URL + "en/")
-        self.check_json_links(self.output / "en", BASE_URL + "en/", True)
+        self.check_export_links(self.output / "en", BASE_URL + "en/", True)
         self.assertFalse((self.output / "resume.json").exists())
         resume = json.loads((self.output / "en/resume.json").read_text())
         self.assertEqual(resume["basics"]["name"], "Alex & Lee")
@@ -555,7 +565,7 @@ class SiteTests(unittest.TestCase):
         for lang in ("en", "nb"):
             host = self.output / lang
             home = f"https://{lang}.example/"
-            self.check_json_links(host, home, True)
+            self.check_export_links(host, home, True)
             self.check_profile_page(Page(host / "index.html"), home, lang, f"Alex {lang}", "https://en.example/")
             resume = json.loads((host / "resume.json").read_text())
             other = "nb" if lang == "en" else "en"
