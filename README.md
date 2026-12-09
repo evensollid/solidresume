@@ -16,7 +16,7 @@ To offer a machine-readable download beside the Markdown version, enable the [JS
 
 ### Use the module in your own Hugo site
 
-SolidResume v0.7.4 requires Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is sufficient. If upgrading from v0.2.0, update Hugo first, replace `languageCode` with `locale` and rename each configured language’s `languageName` to `label`.
+SolidResume v0.8.0 requires Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is sufficient. If upgrading from v0.2.0, update Hugo first, replace `languageCode` with `locale` and rename each configured language’s `languageName` to `label`.
 
 1. Create a site and initialize its module. Use your site's repository path if you have one.
 
@@ -38,7 +38,7 @@ SolidResume v0.7.4 requires Hugo 0.158.0 or later and Go 1.25 or later. The stan
 3. Install this release.
 
    ```bash
-   hugo mod get github.com/evensollid/SolidResume@v0.7.4
+   hugo mod get github.com/evensollid/SolidResume@v0.8.0
    hugo mod tidy
    ```
 
@@ -78,6 +78,7 @@ SolidResume supports multiple color palettes out of the box:
 - **Solarized Light**
 - **Solarized Dark**
 - **Nord**
+- **Radix** (system typography with light and dark palettes)
 
 Themes are data-driven (`/data/themes/*.yaml`) and can be extended with your own palettes. The theming system is integrated via Hugo Modules and can be customized in your site's configuration.
 
@@ -89,6 +90,12 @@ In your `config/_default/hugo.toml`, set the default theme:
 [params.themes]
 default = "auto"
 ```
+
+To use Radix, set `default = "radix"` in the same section. Its grayscale palette and blue links follow the reader's light or dark preference. The name, section headings, employers and role titles use one system font with a shared size scale.
+
+Custom themes can also supply a `dark_tokens` mapping alongside `tokens`. The browser uses it on screens with a dark color preference. See the [Radix palette](data/themes/radix.yaml) for an example.
+
+SolidResume includes selected color values from [Radix Colors 3.0.0](https://www.npmjs.com/package/@radix-ui/colors/v/3.0.0) and sizes and line heights from [Radix Themes 3.2.1](https://cdn.jsdelivr.net/npm/@radix-ui/themes@3.2.1/src/styles/tokens/typography.css). Both are distributed under MIT. See the bundled [Radix Colors license](static/licenses/radix-colors.txt) and [Radix Themes license](static/licenses/radix-themes.txt).
 
 ## Install & Update (Hugo Modules)
 

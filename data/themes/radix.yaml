@@ -1,0 +1,14 @@
+# Radix Colors v3.0.0: Gray 1/12/11/6 and Blue 11.
+label: "Radix"
+tokens:
+  bg: "#fcfcfc"
+  fg: "#202020"
+  muted: "#646464"
+  accent: "#0d74ce"
+  border: "#d9d9d9"
+dark_tokens:
+  bg: "#111111"
+  fg: "#eeeeee"
+  muted: "#b4b4b4"
+  accent: "#70b8ff"
+  border: "#3a3a3a"

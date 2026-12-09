@@ -204,6 +204,7 @@ class SiteTests(unittest.TestCase):
                 footer = html.read_text(encoding="utf-8").partition("<footer")[2].partition("</footer>")[0]
                 self.assertIn(f">SolidResume {MODULE_VERSION}</a>", footer)
                 page = Page(html)
+                self.assertNotIn("data-theme", page.attributes("html")[0])
                 self.assertFalse(any("role-references" in s.get("src", "") for s in page.attributes("script")))
                 links = page.attributes("link")
                 alternates = {a["hreflang"]: a["href"] for a in links if a["rel"] == "alternate" and "hreflang" in a}
@@ -289,6 +290,43 @@ class SiteTests(unittest.TestCase):
                 else:
                     paths = anchor.findall(".//{*}svg//{*}path")
                     self.assertTrue(any(path.get("d") for path in paths), f"Missing SVG path for {label}")
+
+    def test_radix_theme_from_module_archive(self):
+        site = self.standalone(local_replace=False)
+        proxy = self.package_module(site)
+        with (site / "hugo.toml").open("a") as config:
+            config.write(f'[module]\nproxy = "{proxy}"\n[params.themes]\ndefault = "radix"\n')
+        (site / "data/cv/en.yaml").write_text("profile:\n  name: Alex\n")
+        build = self.build(site)
+        self.assertEqual(build.returncode, 0, build.stdout)
+
+        page = Page(self.output / "index.html")
+        self.assertEqual(page.attributes("html")[0]["data-theme"], "radix")
+        sheet = next(link["href"] for link in page.attributes("link")
+                     if link.get("rel") == "stylesheet" and "themes.gen." in link["href"])
+        relative = urlsplit(urljoin(BASE_URL, sheet)).path.removeprefix(urlsplit(BASE_URL).path)
+        css = (self.output / relative).read_text()
+        # Named themes switch palettes on screen and leave printed colors to print.css.
+        dark_groups = re.compile(
+            r"@media\s*screen\s+and\s*\(prefers-color-scheme:\s*dark\)\s*\{"
+            r"((?:[^{}]+\{[^{}]*\}\s*)+)\}"
+        )
+        light = dark_groups.sub("", css)
+        dark = "\n".join(dark_groups.findall(css))
+        selector = r'\[data-theme=["\']?radix["\']?\]\s*\{([^}]*)\}'
+        for rules, accent in ((light, "#0d74ce"), (dark, "#70b8ff")):
+            with self.subTest(accent=accent):
+                rule = re.search(selector, rules)
+                self.assertIsNotNone(rule, "Expected a Radix theme rule")
+                self.assertRegex(rule[1], rf"--accent:\s*{accent}(?:;|$)")
+        fixed_theme = r'\[data-theme=["\']?nord["\']?\]'
+        self.assertRegex(light, fixed_theme)
+        self.assertNotRegex(dark, fixed_theme)
+
+        for name in ("radix-colors.txt", "radix-themes.txt"):
+            with self.subTest(license=name):
+                source = ROOT / "static/licenses" / name
+                self.assertEqual((self.output / "licenses" / name).read_bytes(), source.read_bytes())
 
     def test_export_formats_are_enabled_independently_per_language(self):
         site = self.standalone()

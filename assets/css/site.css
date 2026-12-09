@@ -132,3 +132,19 @@ header > div:has(.contact-items) { flex: 1; min-width: 0; }
 @media (max-width: 600px){
   .container { margin: 1rem auto; }
 }
+
+/* Radix uses the body’s system font on screen and on paper. */
+html[data-theme="radix"] :is(h1, h2) { font-family: inherit; }
+@media screen {
+  html[data-theme="radix"] body { font-size: 1rem; line-height: 1.5; }
+  html[data-theme="radix"] h1 { font-size: 2.1875rem; line-height: 1.143; letter-spacing: -.01em; }
+  html[data-theme="radix"] h2 { font-size: 1.5rem; line-height: 1.25; letter-spacing: -.00625em; }
+  html[data-theme="radix"] h3 { font-size: 1.25rem; line-height: 1.4; letter-spacing: -.005em; }
+  html[data-theme="radix"] :is(.role-title, .entry-title) {
+    font-size: 1rem;
+    line-height: 1.5;
+    letter-spacing: normal;
+    font-weight: 600;
+  }
+  html[data-theme="radix"] .meta { font-size: .875rem; line-height: 1.43; }
+}
