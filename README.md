@@ -16,7 +16,7 @@ To offer a machine-readable download beside the Markdown version, enable the [JS
 
 ### Use the module in your own Hugo site
 
-SolidResume v0.7.3 requires Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is sufficient. If upgrading from v0.2.0, update Hugo first, replace `languageCode` with `locale` and rename each configured language’s `languageName` to `label`.
+SolidResume v0.7.4 requires Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is sufficient. If upgrading from v0.2.0, update Hugo first, replace `languageCode` with `locale` and rename each configured language’s `languageName` to `label`.
 
 1. Create a site and initialize its module. Use your site's repository path if you have one.
 
@@ -38,7 +38,7 @@ SolidResume v0.7.3 requires Hugo 0.158.0 or later and Go 1.25 or later. The stan
 3. Install this release.
 
    ```bash
-   hugo mod get github.com/evensollid/SolidResume@v0.7.3
+   hugo mod get github.com/evensollid/SolidResume@v0.7.4
    hugo mod tidy
    ```
 
@@ -64,7 +64,7 @@ SolidResume v0.7.3 requires Hugo 0.158.0 or later and Go 1.25 or later. The stan
 
 ### Local test site (exampleSite)
 
-The example site builds the module from the current checkout. To preview the sample CVs locally or build a static copy, see the [example site guide](exampleSite/README.md). To run the integration tests, install Node.js 20 or later, run `npm ci --prefix tests --ignore-scripts` once, then run `python3 tests/check_site.py` from the repository root. The suite builds the example and an independent consumer site and validates their JSON exports.
+The example site builds the module from the current checkout. To preview the sample CVs locally or build a static copy, see the [example site guide](exampleSite/README.md). To run the integration tests, install Node.js 20 or later, run `npm ci --prefix tests --ignore-scripts` once, then run `python3 tests/check_site.py` from the repository root. The suite builds the example and an independent consumer site and validates their JSON exports. It also checks that contact icons render when a site installs the theme from a Go module archive.
 
 ## Configuration Boundary
 

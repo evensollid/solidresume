@@ -11,12 +11,14 @@ from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
+from xml.etree import ElementTree
 
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE_URL = "https://cv.example/portfolio/"
+MODULE = "github.com/evensollid/SolidResume"
 MODULE_VERSION = re.search(
-    r"\bgithub\.com/evensollid/SolidResume (v\S+)", (ROOT / "exampleSite/go.mod").read_text()
+    rf"\b{re.escape(MODULE)} (v\S+)", (ROOT / "exampleSite/go.mod").read_text()
 )[1]
 
 
@@ -71,7 +73,7 @@ class SiteTests(unittest.TestCase):
             "--cacheDir", str(self.work / "cache"), "--baseURL", BASE_URL,
             "--minify",
         ]
-        env = os.environ.copy()
+        env = dict(os.environ, GOMODCACHE=str(self.work / "hugo-modcache"), GOWORK="off")
         if report:
             env["HUGO_PARAMS_JSONRESUMEREPORT"] = "true"
         else:
@@ -221,19 +223,72 @@ class SiteTests(unittest.TestCase):
                     relative = urlsplit(full_url).path.removeprefix(urlsplit(BASE_URL).path)
                     self.assertTrue((self.output / relative).is_file(), full_url)
 
-    def standalone(self):
+    def standalone(self, *, local_replace=True):
         site = self.work / "site"
         (site / "data/cv").mkdir(parents=True)
-        (site / "go.mod").write_text(
-            "module example.org/my-cv\n\ngo 1.25.0\n\n"
-            f"require github.com/evensollid/SolidResume {MODULE_VERSION}\n"
-            f"replace github.com/evensollid/SolidResume => {json.dumps(str(ROOT))}\n"
-        )
+        go_mod = f"module example.org/my-cv\n\ngo 1.25.0\n\nrequire {MODULE} {MODULE_VERSION}\n"
+        if local_replace:
+            go_mod += f"replace {MODULE} => {json.dumps(str(ROOT))}\n"
+        (site / "go.mod").write_text(go_mod)
         (site / "hugo.toml").write_text(
             'title = "My New Hugo Project"\ndisableKinds = ["taxonomy", "term"]\n'
-            '[[module.imports]]\npath = "github.com/evensollid/SolidResume"\n'
+            f'[[module.imports]]\npath = "{MODULE}"\n'
         )
         return site
+
+    def package_module(self, site):
+        # Tag the working tree (including edits) without modifying the checkout.
+        repo = self.work / "theme.git"
+        subprocess.run(["git", "init", "--bare", "--quiet", repo], check=True)
+        git = ["git", "-c", f"core.hooksPath={os.devnull}", f"--git-dir={repo}", f"--work-tree={ROOT}"]
+        subprocess.run([*git, "add", "--all"], cwd=ROOT, check=True)
+        subprocess.run([*git, "-c", "user.name=Test", "-c", "user.email=test@example.org",
+                        "commit", "--quiet", "--no-gpg-sign", "-m", "Theme under test"], check=True)
+        subprocess.run([*git, "update-ref", f"refs/tags/{MODULE_VERSION}", "HEAD"], check=True)
+
+        # Let Go create the module zip with its normal exclusions, entirely offline.
+        cache = self.work / "gomodcache"
+        env = dict(os.environ, GOMODCACHE=str(cache), GOPROXY="direct", GOSUMDB="off",
+                   GOWORK="off", GOFLAGS="-modcacherw", GIT_ALLOW_PROTOCOL="file",
+                   GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0=f"url.{repo.as_uri()}.insteadOf",
+                   GIT_CONFIG_VALUE_0=f"https://{MODULE}")
+        download = subprocess.run(["go", "mod", "download", f"{MODULE}@{MODULE_VERSION}"],
+                                  cwd=site, env=env, capture_output=True, text=True)
+        self.assertEqual(download.returncode, 0, download.stderr)
+        return (cache / "cache/download").as_uri()
+
+    def test_contact_icons_from_module_archive(self):
+        site = self.standalone(local_replace=False)
+        proxy = self.package_module(site)
+        with (site / "hugo.toml").open("a") as config:
+            config.write(f'[module]\nproxy = "{proxy}"\n[minify]\ndisableHTML = true\n')
+        (site / "data/cv/en.yaml").write_text("profile:\n  name: Alex\n")
+        items = [
+            ("Website", "https://alex.example/", "world"),
+            ("LinkedIn", "https://www.linkedin.com/in/alex", "brand-linkedin"),
+            ("Other profile", "https://social.example/alex", "nonexistent-icon"),
+        ]
+        (site / "data/contact.yaml").write_text("items:\n" + "".join(
+            f"  - label: {label}\n    url: {url}\n    icon: {icon}\n" for label, url, icon in items
+        ))
+        build = self.build(site)
+        self.assertEqual(build.returncode, 0, build.stdout)
+
+        html = (self.output / "index.html").read_text()
+        contact_list = re.search(r'<ul\b[^>]*\bid="contact".*?</ul>', html, re.S)
+        self.assertIsNotNone(contact_list, "Expected the contact list on the home page")
+        contacts = ElementTree.fromstring(contact_list[0])
+        links = {a.get("href"): a for a in contacts.iter("a")}
+        for label, url, icon in items:
+            with self.subTest(icon=icon):
+                self.assertIn(url, links)
+                anchor = links[url]
+                self.assertEqual("".join(anchor.itertext()).strip(), label)
+                if icon == "nonexistent-icon":
+                    self.assertIsNone(anchor.find(".//{*}svg"))
+                else:
+                    paths = anchor.findall(".//{*}svg//{*}path")
+                    self.assertTrue(any(path.get("d") for path in paths), f"Missing SVG path for {label}")
 
     def test_export_formats_are_enabled_independently_per_language(self):
         site = self.standalone()
