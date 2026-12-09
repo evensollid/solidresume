@@ -90,9 +90,9 @@ class SiteTests(unittest.TestCase):
                 self.assertEqual(check.returncode, 0, check.stdout)
         return build
 
-    def check_export_links(self, directory, home_url, json_enabled):
+    def check_export_links(self, directory, home_url, json_enabled, *, markdown_enabled=True):
         page = Page(directory / "index.html")
-        for filename, mime, enabled in [("resume.md", "text/markdown", True),
+        for filename, mime, enabled in [("resume.md", "text/markdown", markdown_enabled),
                                         ("resume.json", "application/json", json_enabled)]:
             with self.subTest(export=filename):
                 expected = [urljoin(home_url, filename)] if enabled else []
@@ -184,6 +184,7 @@ class SiteTests(unittest.TestCase):
         with (site / "hugo.toml").open("a") as config:
             config.write(
                 '[languages.en]\nweight = 1\n[languages.nb]\nweight = 2\n'
+                '[languages.nb.params]\nmarkdownResume = false\njsonResume = true\n'
                 '[params.author]\nimage = "/img/avatar.svg"\n'
             )
         paths = {"en": "", "nb": "nb/"}
@@ -196,7 +197,8 @@ class SiteTests(unittest.TestCase):
         for lang, path in paths.items():
             with self.subTest(language=lang):
                 html = self.output / path / "index.html"
-                self.check_export_links(html.parent, BASE_URL + path, False)
+                self.check_export_links(html.parent, BASE_URL + path,
+                                        json_enabled=lang == "nb", markdown_enabled=lang == "en")
                 footer = html.read_text(encoding="utf-8").partition("<footer")[2].partition("</footer>")[0]
                 self.assertIn(f">SolidResume {MODULE_VERSION}</a>", footer)
                 page = Page(html)
@@ -205,7 +207,8 @@ class SiteTests(unittest.TestCase):
                 alternates = {a["hreflang"]: a["href"] for a in links if a["rel"] == "alternate" and "hreflang" in a}
                 self.assertEqual(alternates, {key: BASE_URL + p for key, p in paths.items()})
                 nav = {urljoin(BASE_URL + path, a["href"]) for a in page.attributes("a")}
-                self.assertEqual((self.output / path / "resume.md").read_text(), f"# Alex {lang}\n")
+                if lang == "en":
+                    self.assertEqual((html.parent / "resume.md").read_text(), "# Alex en\n")
                 for key, dest in paths.items():
                     if key != lang:
                         self.assertIn(BASE_URL + dest, nav)
@@ -232,32 +235,35 @@ class SiteTests(unittest.TestCase):
         )
         return site
 
-    def test_json_resume_is_enabled_per_language(self):
+    def test_export_formats_are_enabled_independently_per_language(self):
         site = self.standalone()
         with (site / "hugo.toml").open("a") as config:
             config.write(
-                '[params]\njsonResume = true\nsiteDescription = "Site description"\n'
+                '[params]\njsonResume = true\nmarkdownResume = false\nsiteDescription = "Site description"\n'
                 '[languages.en]\nlocale = "en-GB"\nweight = 1\n'
                 '[languages.nb]\nweight = 2\n[languages.nb.params]\njsonResume = false\nsiteDescription = "Om meg"\n'
-                '[languages.de]\nweight = 3\n[languages.de.params]\nsiteDescription = "  "\n'
+                'markdownResume = true\n'
+                '[languages.de]\nweight = 3\n[languages.de.params]\nmarkdownResume = true\nsiteDescription = "  "\n'
+                '[languages.sv]\nweight = 4\n[languages.sv.params]\njsonResume = false\n'
             )
-        paths = {"en": "", "nb": "nb/", "de": "de/"}
+        paths = {"en": "", "nb": "nb/", "de": "de/", "sv": "sv/"}
         exports = {"en-GB": BASE_URL + "resume.json", "de": BASE_URL + "de/resume.json"}
         for lang in paths:
             profile = {"name": f"Name {lang}", "summary": f"Summary {lang}"}
             (site / f"data/cv/{lang}.json").write_text(json.dumps({"profile": profile}))
-        descriptions = {"en": "Site description", "nb": "Om meg", "de": "Summary de"}
+        descriptions = {"en": "Site description", "nb": "Om meg", "de": "Summary de", "sv": "Site description"}
         build = self.build(site)
         self.assertEqual(build.returncode, 0, build.stdout)
         for lang, path in paths.items():
             with self.subTest(lang=lang):
                 directory = self.output / path
-                self.check_export_links(directory, BASE_URL + path, lang != "nb")
+                json_enabled = lang in ("en", "de")
+                self.check_export_links(directory, BASE_URL + path,
+                                        json_enabled, markdown_enabled=lang in ("nb", "de"))
                 page = Page(directory / "index.html")
                 self.assertEqual(page.descriptions(), [descriptions[lang]] * 2)
                 self.assertEqual(page.structured_data()["inLanguage"], "en-GB" if lang == "en" else lang)
-                self.assertTrue((directory / "resume.md").is_file())
-                if lang != "nb":
+                if json_enabled:
                     resume = json.loads((directory / "resume.json").read_text())
                     self.assertEqual(resume["basics"]["name"], f"Name {lang}")
                     locale = "en-GB" if lang == "en" else lang
@@ -305,7 +311,8 @@ class SiteTests(unittest.TestCase):
     def test_markdown_in_default_language_subdirectory(self):
         site = self.standalone()
         config = site / "hugo.toml"
-        config.write_text('defaultContentLanguageInSubdir = true\n' + config.read_text() + '[params]\njsonResume = true\n')
+        config.write_text('defaultContentLanguageInSubdir = true\n' + config.read_text()
+                          + '[params]\nmarkdownResume = true\njsonResume = true\n')
         cv = {
             "profile": {"name": "Alex & Lee", "summary": "Tools for R&D\n#2 in its class"},
             "projects": [{"name": "R&D [tools]", "url": "https://example.org/a(b)"}],

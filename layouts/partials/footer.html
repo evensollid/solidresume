@@ -1,8 +1,10 @@
 {{- $formats := partial "util/export-formats.html" . -}}
 <footer class="section meta site-footer">
+  {{ if or $formats.markdown $formats.resume -}}
   <div class="no-print">
     {{ with $formats.markdown }}<a href="{{ .RelPermalink }}" type="text/markdown">{{ i18n "markdown_version" }}</a>{{ end }}{{ if and $formats.markdown $formats.resume }} · {{ end }}
     {{ with $formats.resume }}<a href="{{ .RelPermalink }}" type="application/json">JSON Resume</a>{{ end }}
   </div>
+  {{ end -}}
   <div class="footer-credit">© {{ now.Format "2006" }} · {{ i18n "generated_with" }} <a href="https://gohugo.io" target="_blank" rel="noopener noreferrer">Hugo</a> · <a href="https://github.com/evensollid/SolidResume" target="_blank" rel="noopener noreferrer">SolidResume {{ hugo.Data.solidresume.version }}</a></div>
 </footer>

@@ -2,6 +2,7 @@
 min = "0.158.0"
 
 [params]
+markdownResume = true
 jsonResume = false
 jsonResumeReport = false
 

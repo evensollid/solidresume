@@ -1,4 +1,7 @@
-{{- $markdown := (.Site.GetPage "/solidresume-markdown").OutputFormats.Get "CVMarkdown" -}}
+{{- $markdown := false -}}
+{{- with .Site.GetPage "/solidresume-markdown" -}}
+  {{- $markdown = .OutputFormats.Get "CVMarkdown" -}}
+{{- end -}}
 {{- $resume := false -}}
 {{- with .Site.GetPage "/solidresume-json" -}}
   {{- $resume = .OutputFormats.Get "JSONResume" -}}

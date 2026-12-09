@@ -2,7 +2,7 @@
 
 **SolidResume** turns a data file into a responsive, printable, single-page CV. Each language gets its own URL. Alongside work history and education, you can add your own sections for talks, launches, results or other work. The site publishes static HTML and CSS, with a small script on CVs that link entries to roles.
 
-Each CV also publishes a `resume.md` beside its HTML page. The Markdown link in the footer and the `text/markdown` alternate link in the page head point to this static file. Hugo generates it from the same language-specific CV data, preserving sections, employer and role headings, and the precision of the original dates. When upgrading, update any direct links from `cv.md` to `resume.md`.
+By default, each CV publishes a `resume.md` beside its HTML page. Set `markdownResume = false` in `[params]` to turn off the file, its footer link and its `text/markdown` alternate link. Each language can override this setting in its own parameters. Hugo generates the Markdown from the language-specific CV data, preserving sections, employer and role headings, and the precision of the original dates. When upgrading, update any direct links from `cv.md` to `resume.md`.
 
 To offer a machine-readable download beside the Markdown version, enable the [JSON Resume export](#json-resume-export).
 
@@ -16,7 +16,7 @@ To offer a machine-readable download beside the Markdown version, enable the [JS
 
 ### Use the module in your own Hugo site
 
-SolidResume v0.7.2 requires Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is sufficient. If upgrading from v0.2.0, update Hugo first, replace `languageCode` with `locale` and rename each configured language’s `languageName` to `label`.
+SolidResume v0.7.3 requires Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is sufficient. If upgrading from v0.2.0, update Hugo first, replace `languageCode` with `locale` and rename each configured language’s `languageName` to `label`.
 
 1. Create a site and initialize its module. Use your site's repository path if you have one.
 
@@ -38,7 +38,7 @@ SolidResume v0.7.2 requires Hugo 0.158.0 or later and Go 1.25 or later. The stan
 3. Install this release.
 
    ```bash
-   hugo mod get github.com/evensollid/SolidResume@v0.7.2
+   hugo mod get github.com/evensollid/SolidResume@v0.7.3
    hugo mod tidy
    ```
 
@@ -393,16 +393,17 @@ Set `jsonResume` in the consuming site's Hugo configuration to publish a UTF-8 `
 
 ```toml
 [params]
+markdownResume = true
 jsonResume = true
 
-# Optional override if the Norwegian CV should only publish HTML and Markdown.
+# Offer only the JSON download for the Norwegian CV.
 [languages.nb.params]
-jsonResume = false
+markdownResume = false
 ```
 
 Each file describes one language. Its `meta.canonical` points to the JSON file itself, and `meta.translations` links to the other published JSON versions. Only enable the export for CVs whose contact details and work history you want to make available for download.
 
-When turning off the export, deploy a fresh build directory or rebuild your Hugo output directory with `hugo --cleanDestinationDir`. An incremental build removes the link but can leave the previous download on disk.
+When turning off either download, deploy a fresh build directory or rebuild your Hugo output directory with `hugo --cleanDestinationDir` to remove any previously generated `resume.md` or `resume.json`.
 
 | SolidResume data | JSON Resume output |
 | --- | --- |

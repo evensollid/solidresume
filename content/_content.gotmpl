@@ -1,11 +1,13 @@
 {{ .EnableAllLanguages }}
-{{ .AddPage (dict
-  "path" "solidresume-markdown"
-  "type" "solidresume-markdown"
-  "url" "resume.md"
-  "outputs" (slice "CVMarkdown")
-  "build" (dict "list" "never" "render" "always")
-) }}
+{{ if .Site.Params.markdownResume }}
+  {{ .AddPage (dict
+    "path" "solidresume-markdown"
+    "type" "solidresume-markdown"
+    "url" "resume.md"
+    "outputs" (slice "CVMarkdown")
+    "build" (dict "list" "never" "render" "always")
+  ) }}
+{{ end }}
 {{ if .Site.Params.jsonResume }}
   {{ .AddPage (dict
     "path" "solidresume-json"
