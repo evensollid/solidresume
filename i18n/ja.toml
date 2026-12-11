@@ -11,7 +11,7 @@ other = "{{ with .Company }}{{ . }}の{{ end }}「{{ .Role }}」の職務経歴�
 other = "{{ with .Company }}{{ . }}の{{ end }}{{ .Role }}として"
 
 [markdown_version]
-other = "Markdown 形式の履歴書"
+other = "Markdown"
 
 [about]
 other = "概要"

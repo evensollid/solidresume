@@ -11,7 +11,7 @@ other = "Siirry tehtävään {{ .Role }}{{ with .Company }} ({{ . }}){{ end }}"
 other = "Tehtävässä {{ .Role }}{{ with .Company }} ({{ . }}){{ end }}"
 
 [markdown_version]
-other = "CV Markdown-muodossa"
+other = "Markdown"
 
 [about]
 other = "Tietoja"

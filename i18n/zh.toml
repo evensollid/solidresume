@@ -11,7 +11,7 @@ other = "跳转至{{ with .Company }}{{ . }}的{{ end }}{{ .Role }}岗位"
 other = "担任{{ with .Company }}{{ . }}的{{ end }}{{ .Role }}期间"
 
 [markdown_version]
-other = "Markdown 格式简历"
+other = "Markdown"
 
 [about]
 other = "关于"

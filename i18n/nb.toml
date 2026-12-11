@@ -11,7 +11,7 @@ other = "Gå til stillingen «{{ .Role }}»{{ with .Company }} hos {{ . }}{{ end
 other = "I rollen «{{ .Role }}»{{ with .Company }} hos {{ . }}{{ end }}"
 
 [markdown_version]
-other = "CV i Markdown"
+other = "Markdown"
 
 [about]
 other = "Om meg"

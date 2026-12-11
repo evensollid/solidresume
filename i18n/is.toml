@@ -11,7 +11,7 @@ other = "Skoða starf {{ .Role }}{{ with .Company }} ({{ . }}){{ end }}"
 other = "Starf · {{ .Role }}{{ with .Company }} ({{ . }}){{ end }}"
 
 [markdown_version]
-other = "Ferilskrá á Markdown-sniði"
+other = "Markdown"
 
 [about]
 other = "Um"
