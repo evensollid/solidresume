@@ -15,17 +15,20 @@ experience:
     end: "2001-05"
     summary: >
       Contributed to mission-critical Y2K efforts and TPS report cover-sheet standardization.
+    tags: ["Process Simplification"]
     roles:
       - role: "Software Engineer"
         start: "1999-01"
         end: "2001-05"
         bullets:
           - "Optimized weekend workloads by eliminating unnecessary Saturday shifts"
+        tags: ["Go", "Hugo"]
       - role: "Chair, Anti-Printer-Jam Working Group"
         id: "initech-printers"
         start: "2000-01"
         end: "2000-06"
         summary: "Tracked recurring paper jams while continuing to work on TPS reports."
+        tags: ["Printer Decommissioning"]
   - company: "Initrode"
     role: "Junior Developer"
     id: "initrode-developer"
@@ -77,12 +80,6 @@ sections:
         role_ref: "initrode-developer"
       - title: "Twelve printers back in service"
         summary: "The most common fault at the repair workshop was a slipping feed roller. Each printer had to get through a ten-page test before it went home."
-
-skills:
-  - "Go"
-  - "Hugo"
-  - "Process Simplification"
-  - "Printer Decommissioning"
 
 spoken_languages:
   - name: "English"

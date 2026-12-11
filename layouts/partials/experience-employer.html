@@ -11,6 +11,7 @@
     {{ end }}
     {{ if $showPeriod }}{{ partial "experience-period.html" . }}{{ end }}
     {{ partial "experience-details.html" . }}
+    {{ partial "experience-tags.html" . }}
   {{ end }}
   {{ range .roles | default (slice .) }}
     <div class="role">
@@ -23,6 +24,7 @@
       {{ if or .summary .bullets }}
         <div class="description">{{ partial "experience-details.html" . }}</div>
       {{ end }}
+      {{ partial "experience-tags.html" . }}
     </div>
   {{ end }}
 </div>

@@ -1,0 +1,6 @@
+{{ with partial "util/experience-tags.html" .tags }}
+  <ul class="experience-tags" role="list">
+    {{/* Keep tag boundaries when extracting text from minified HTML. */}}
+    {{ range $i, $tag := . }}<li>{{ if $i }}&thinsp;{{ end }}{{ $tag }}</li>{{ end }}
+  </ul>
+{{ end }}

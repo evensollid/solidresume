@@ -130,8 +130,8 @@ class SiteTests(unittest.TestCase):
             "# Peter Gibbons", "## Om meg", "## Erfaring", "### Initech",
             "#### Leder for arbeidsgruppen mot papirstopp", "2000-01 – 2000-06",
             "### Initrode", "#### Juniorutvikler", "## Utdanning", "1993 – 1997",
-            "## Prosjekter", "https://example.com/tps", "## Ferdigheter",
-            "- Prosessforenkling", "## Språk", "- Engelsk — Morsmål", "## Kontakt",
+            "## Prosjekter", "https://example.com/tps", "Prosessforenkling",
+            "Go · Hugo", "Printer-sanering", "## Språk", "- Engelsk — Morsmål", "## Kontakt",
         ):
             self.assertIn(text, markdown)
         self.assertEqual(sum("peter.gibbons@example.com" in line for line in markdown.splitlines()), 1)
@@ -159,6 +159,9 @@ class SiteTests(unittest.TestCase):
                 self.assertIn(role, reference["aria-label"])
                 markdown = (self.output / path / "resume.md").read_text(encoding="utf-8")
                 self.assertIn(role, markdown.split("## " + heading)[1])
+                self.assertNotIn("skills", resume)
+                self.assertFalse(any(section.get("id") == "skills" for section in page.attributes("section")))
+        self.assertNotIn("## Ferdigheter", (self.output / "nb/resume.md").read_text())
         for path, label in [("nb", "jan. 1999"), ("ja", "1999年1月")]:
             with self.subTest(language=path):
                 page = Page(self.output / path / "index.html")
@@ -179,7 +182,9 @@ class SiteTests(unittest.TestCase):
             "summary": "CLI + web utility to ensure every TPS report has a compliant cover sheet.",
         })
         self.assertEqual(en["languages"][0], {"language": "English", "fluency": "Native"})
-        self.assertEqual(en["skills"][0], {"name": "Go"})
+        self.assertEqual(en["work"][0]["keywords"], ["Process Simplification", "Go", "Hugo"])
+        self.assertEqual(en["work"][1]["keywords"], ["Process Simplification", "Printer Decommissioning"])
+        self.assertNotIn("keywords", en["work"][2])
 
     def test_multilingual_project_site(self):
         site = self.standalone()
@@ -744,6 +749,126 @@ class SiteTests(unittest.TestCase):
         ])
         self.assertEqual([attrs["datetime"] for attrs in page.attributes("time")],
                          ["2016", "2018", "2019-02", "2019-07", "2016", "2018", "2015"])
+
+    def test_experience_tags_keep_employer_and_role_context(self):
+        site = self.standalone()
+        with (site / "hugo.toml").open("a") as config:
+            config.write('[params]\njsonResume = true\n')
+        cv = {
+            "profile": {"name": "Alex Rivera"},
+            "experience": [
+                {
+                    "company": "Northstar", "summary": "Led the press office.",
+                    "tags": [" Communications ", "Strategy", "", "Communications"],
+                    "roles": [
+                        {"role": "Press lead", "bullets": ["Trained spokespeople."],
+                         "tags": ["Media [relations]", "R&D <policy>", "Strategy", "Strategy"]},
+                        {"role": "Editor", "tags": ["Copy _editing_", " ", "Copy _editing_"]},
+                        {"role": "Planner", "tags": []},
+                    ],
+                },
+                {"company": "Studio", "role": "Writer", "tags": ["Features", "Interviews"]},
+                {"company": "Agency", "role": "Producer", "roles": [], "tags": ["Podcasts"]},
+                {"role": "Freelancer", "tags": ["Research"]},
+            ],
+            "skills": ["Go"],
+        }
+        (site / "data/cv/en.json").write_text(json.dumps(cv))
+        build = self.build(site)
+        self.assertEqual(build.returncode, 0, build.stdout)
+
+        page = Page(self.output / "index.html", keep_tags=("h3", "h4", "p", "ul", "li"))
+        start, end = page.content.index("<h3>"), page.content.index("Research") + 1
+        self.assertEqual(page.content[start:end], [
+            "<h3>", "Northstar", "<p>", "Led the press office.",
+            "<ul>", "<li>", "Communications", "<li>", "Strategy",
+            "<h4>", "Press lead", "<ul>", "<li>", "Trained spokespeople.",
+            "<ul>", "<li>", "Media [relations]", "<li>", "R&D <policy>", "<li>", "Strategy",
+            "<h4>", "Editor", "<ul>", "<li>", "Copy _editing_", "<h4>", "Planner",
+            "<h3>", "Studio", "<h4>", "Writer", "<ul>", "<li>", "Features", "<li>", "Interviews",
+            "<h3>", "Agency", "<h4>", "Producer", "<ul>", "<li>", "Podcasts",
+            "<h3>", "Freelancer", "<ul>", "<li>", "Research",
+        ])
+        tag_lists = [attrs for attrs in page.attributes("ul")
+                     if "experience-tags" in attrs.get("class", "").split()]
+        self.assertEqual(len(tag_lists), 6)
+        self.assertTrue(all(attrs.get("role") == "list" for attrs in tag_lists))
+
+        class TagScopes(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.divs, self.scopes = [], []
+
+            def handle_starttag(self, tag, attrs):
+                classes = dict(attrs).get("class", "").split()
+                if tag == "div":
+                    self.divs.append(classes)
+                if tag == "ul" and "experience-tags" in classes:
+                    self.scopes.append(any("role" in classes for classes in self.divs))
+
+            def handle_endtag(self, tag):
+                if tag == "div":
+                    self.divs.pop()
+
+        html = (self.output / "index.html").read_text()
+        scopes = TagScopes()
+        scopes.feed(html)
+        self.assertEqual(scopes.scopes, [False, True, True, True, True, True])
+        lists = re.findall(r'<ul\b[^>]*\bexperience-tags\b[^>]*>(.*?)</ul>', html, re.S)
+        plain_lists = [" ".join(unescape(re.sub(r'<[^>]+>', '', item)).split()) for item in lists]
+        self.assertEqual(plain_lists, [
+            "Communications Strategy", "Media [relations] R&D <policy> Strategy", "Copy _editing_",
+            "Features Interviews", "Podcasts", "Research",
+        ])
+
+        markdown = (self.output / "resume.md").read_text()
+        for snippet in (
+            "### Northstar\n\nLed the press office.\n\nCommunications · Strategy\n\n#### Press lead",
+            "- Trained spokespeople.\n\nMedia \\[relations\\] · R&D \\<policy\\> · Strategy\n\n#### Editor",
+            "#### Editor\n\nCopy \\_editing\\_\n\n#### Planner",
+            "#### Writer\n\nFeatures · Interviews",
+            "#### Producer\n\nPodcasts",
+            "### Freelancer\n\nResearch",
+            "## Skills\n\n- Go",
+        ):
+            self.assertIn(snippet, markdown)
+        self.assertEqual(markdown.count("Communications"), 1)
+        self.assertEqual(markdown.count("Podcasts"), 1)
+        resume = json.loads((self.output / "resume.json").read_text())
+        self.assertEqual([job.get("keywords") for job in resume["work"]], [
+            ["Communications", "Strategy", "Media [relations]", "R&D <policy>"],
+            ["Communications", "Strategy", "Copy _editing_"],
+            ["Communications", "Strategy"], ["Features", "Interviews"], ["Podcasts"], ["Research"],
+        ])
+        self.assertEqual(resume["work"][0]["highlights"], ["Trained spokespeople."])
+        self.assertEqual(resume["skills"], [{"name": "Go"}])
+
+    def test_empty_experience_tags_are_omitted(self):
+        site = self.standalone()
+        with (site / "hugo.toml").open("a") as config:
+            config.write('[params]\njsonResume = true\n')
+        cv = {
+            "profile": {"name": "Alex Rivera"},
+            "experience": [
+                {"company": "Northstar", "tags": [" ", "\t"], "roles": [
+                    {"role": "Editor", "tags": []}, {"role": "Writer", "tags": ["", "\n"]},
+                ]},
+                {"company": "Studio", "role": "Producer"},
+                {"company": "Agency", "role": "Reporter", "roles": [], "tags": []},
+            ],
+        }
+        (site / "data/cv/en.json").write_text(json.dumps(cv))
+        build = self.build(site)
+        self.assertEqual(build.returncode, 0, build.stdout)
+        page = Page(self.output / "index.html")
+        self.assertFalse(any("experience-tags" in attrs.get("class", "").split()
+                             for attrs in page.attributes("ul")))
+        self.assertEqual((self.output / "resume.md").read_text(),
+                         "# Alex Rivera\n\n## Experience\n\n### Northstar\n\n#### Editor\n\n#### Writer"
+                         "\n\n### Studio\n\n#### Producer\n\n### Agency\n\n#### Reporter\n")
+        resume = json.loads((self.output / "resume.json").read_text())
+        self.assertFalse(any("keywords" in job for job in resume["work"]))
+        self.assertNotIn("skills", resume)
 
     def test_partial_work_periods_in_html_and_markdown(self):
         site = self.standalone()

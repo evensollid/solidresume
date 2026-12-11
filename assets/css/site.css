@@ -59,6 +59,25 @@ h2, h3 { line-height:1.25; margin: 1.25rem 0 .5rem; }
 .description { grid-area: description; max-width: 62ch; }
 .description p, .description .list { margin: .2rem 0 0; }
 .description .list { padding-inline-start: 1em; }
+.experience-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem .4rem;
+  margin: .6rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: .85rem;
+  color: var(--muted);
+}
+.experience-tags li {
+  max-width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: .3rem;
+  padding: .1rem .45rem;
+}
+.role { grid-template-areas: "period title" ". description" ". tags"; }
+.role > .experience-tags { grid-area: tags; }
 .section-entry { margin-block-start: 1rem; }
 .section-entry .entry-title { margin-block: 0; }
 .entry-date { grid-area: period; font-variant-numeric: tabular-nums; }

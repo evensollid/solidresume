@@ -8,11 +8,17 @@
 {{- $resume.Set "basics" (partial "json-resume/basics.html" (dict "cv" $cv "page" .)) -}}
 
 {{- range $i, $employer := $cv.experience -}}
+  {{- $employerTags := partial "util/experience-tags.html" $employer.tags -}}
   {{- range $j, $role := $employer.roles | default (slice $employer) -}}
     {{- $field := printf "%s.experience[%d]" $source $i -}}
     {{- if $employer.roles }}{{ $field = printf "%s.roles[%d]" $field $j }}{{ end -}}
     {{- $work := partial "json-resume/text-fields.html" (dict "name" $employer.company "position" $role.role "summary" $role.summary) -}}
     {{- $work = merge $work (partial "json-resume/period.html" (dict "entry" $role "field" $field)) -}}
+    {{- $tags := $employerTags -}}
+    {{- if $employer.roles -}}
+      {{- $tags = $tags | append (partial "util/experience-tags.html" $role.tags) -}}
+    {{- end -}}
+    {{- with $tags | uniq }}{{ $work = merge $work (dict "keywords" .) }}{{ end -}}
     {{- $highlights := slice -}}
     {{- range $role.bullets -}}
       {{- with strings.TrimSpace (string .) }}{{ $highlights = $highlights | append . }}{{ end -}}

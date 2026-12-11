@@ -28,6 +28,8 @@
   .role-title[id] { outline: none; }
   .entry-title, .entry-date { break-after: avoid; }
   .section-entry { margin-block-start: .6rem; break-inside: avoid; }
+  .experience-tags { margin-block-start: .35rem; break-inside: avoid; }
+  .experience-tags li { border-color: #b8b8b8; }
 
   /* A role can span pages, but its heading and period belong with its opening lines. */
   .employer, .role { display: block; }

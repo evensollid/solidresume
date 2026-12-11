@@ -16,7 +16,7 @@ To offer a machine-readable download beside the Markdown version, enable the [JS
 
 ### Use the module in your own Hugo site
 
-SolidResume v0.8.0 requires Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is sufficient. If upgrading from v0.2.0, update Hugo first, replace `languageCode` with `locale` and rename each configured language’s `languageName` to `label`.
+SolidResume v0.8.1 requires Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is sufficient. If upgrading from v0.2.0, update Hugo first, replace `languageCode` with `locale` and rename each configured language’s `languageName` to `label`.
 
 1. Create a site and initialize its module. Use your site's repository path if you have one.
 
@@ -38,7 +38,7 @@ SolidResume v0.8.0 requires Hugo 0.158.0 or later and Go 1.25 or later. The stan
 3. Install this release.
 
    ```bash
-   hugo mod get github.com/evensollid/SolidResume@v0.8.0
+   hugo mod get github.com/evensollid/SolidResume@v0.8.1
    hugo mod tidy
    ```
 
@@ -283,6 +283,10 @@ An `experience` list can mix single-role entries and employers with several role
 
 To group roles, give the employer a `roles` list. The employer's optional `start`, `end` and `summary` describe the full employment period. Each role has its own title, dates, summary and bullets. Roles appear in the order you list them, and their dates can overlap.
 
+Add an optional `tags` list to an employer or an individual role to describe its main tasks, areas of responsibility or tools. Tags appear as small labels beneath the description, including when no summary or bullets are supplied. Employer tags appear once above the grouped roles; role tags stay with their role. For a single-role entry, put `tags` beside `role`.
+
+Use a few short labels, such as `"Media relations"`, `"Public affairs"` or `"Content strategy"`. Omit `tags` or use `tags: []` to leave them out. Blank tags and repeated labels within the same list are ignored. Tags are included in print and Markdown exports. The standalone top-level `skills` list remains supported; to move those skills into context, place them in the relevant `tags` lists and remove the top-level list.
+
 On wide screens, each role's dates sit in a left column. On narrow screens, they appear below its title. If the employer's dates exactly match one of its roles, the page shows that period once, beside the role.
 
 ```yaml
@@ -302,20 +306,24 @@ experience:                    # optional list; omit to hide section
     bullets:
       - "Achievement or responsibility one"
       - "Achievement two"
+    tags: ["Go", "Hugo", "Accessibility"]
   - company: "Tesla"
     start: "2016-01"
     end: "2022-06"
     summary: "Led communications in Norway as the number of Tesla vehicles on Norwegian roads grew more than sixfold."
+    tags: ["Communications", "Public affairs"]
     roles:
       - role: "Senior Manager, Content and Programs, Norway and Iceland"
         start: "2019-02"
         end: "2022-06"
         summary: "Helped launch Tesla in Iceland."
+        tags: ["Content strategy", "Market launches"]
       - role: "Senior Communications Manager, Norway"
         start: "2018-03"
         end: "2019-02"
         bullets:
           - "Served as spokesperson on corporate and product matters."
+        tags: ["Media relations", "Spokesperson"]
       - role: "Communications Manager, Norway"
         start: "2016-01"
         end: "2018-03"
@@ -336,11 +344,6 @@ projects:                      # optional list
     url: "https://project.example"
     summary: "What it is and your role."
 
-skills:                        # optional flat list
-  - "Go"
-  - "Hugo"
-  - "Accessibility"
-
 spoken_languages:              # optional list
   - name: "English"
     level: "Native"
@@ -358,7 +361,7 @@ Notes:
 
 ### Custom sections and role references
 
-Add `sections` to the CV data file for each language you publish. Give each section a title and list its entries in the order you want readers to see them. These sections appear after projects and before skills. The built-in `projects` field still works on its own.
+Add `sections` to the CV data file for each language you publish. Give each section a title and list its entries in the order you want readers to see them. These sections appear after projects and before the optional skills and languages sections. The built-in `projects` field still works on its own.
 
 ```yaml
 experience:
@@ -416,6 +419,7 @@ When turning off either download, deploy a fresh build directory or rebuild your
 | --- | --- |
 | Profile and contact | `basics` contains the name, headline, summary, author image and contacts. With shared contact items, `mailto:` supplies email, `tel:` supplies phone, `kind: website` supplies the URL and `kind: profile` adds a profile. With per-language contacts, profile email and URL take precedence over the contact block. Free-text locations appear in HTML and Markdown. |
 | Experience | Each role becomes a `work` entry with its employer, position, dates, summary and bullet points. Grouped roles retain their order and may overlap. Employer-wide dates and summaries appear in the full CV. |
+| Experience tags | Each work entry's `keywords` contains the employer's tags followed by the role's tags, with duplicates removed. Tags stay associated with work and are not added to the standalone `skills` list. |
 | Education and projects | The school maps to `institution` and the full degree label to `studyType`. Projects use `name`, `url` and `summary`. |
 | Skills and spoken languages | Each skill becomes a `skills` entry. Language names and levels map to `language` and `fluency`. |
 

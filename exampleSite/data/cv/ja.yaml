@@ -12,17 +12,20 @@ experience:
     end: "2001-05"
     summary: >
       重要なY2K対応やTPSレポート表紙の標準化に貢献。
+    tags: ["プロセス簡素化"]
     roles:
       - role: "ソフトウェアエンジニア"
         start: "1999-01"
         end: "2001-05"
         bullets:
           - "不要な土曜出勤を廃止し、週末の業務負荷を最適化。"
+        tags: ["Go", "Hugo"]
       - role: "プリンタ紙詰まり対策ワーキンググループ座長"
         id: "initech-printers"
         start: "2000-01"
         end: "2000-06"
         summary: "TPSレポートの業務と並行して、繰り返し発生する紙詰まりの状況を調査。"
+        tags: ["プリンタ撤去"]
   - company: "イニトロード (Initrode)"
     role: "ジュニアデベロッパー"
     id: "initrode-developer"
@@ -74,12 +77,6 @@ sections:
         role_ref: "initrode-developer"
       - title: "プリンタ12台が復活"
         summary: "修理教室で最も多かった不具合は給紙ローラーの空回り。どのプリンタも、持ち帰る前に10枚連続で印刷できることを確認した。"
-
-skills:
-  - "Go"
-  - "Hugo"
-  - "プロセス簡素化"
-  - "プリンタ撤去"
 
 spoken_languages:
   - name: "英語"

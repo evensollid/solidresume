@@ -27,6 +27,10 @@
   {{- end -}}
   {{- with .summary }}{{ "\n\n" }}{{ template "cv-text" . }}{{ end -}}
   {{- with .bullets }}{{ "\n" }}{{ range . }}{{ "\n- " }}{{ template "cv-text" . }}{{ end }}{{ end -}}
+  {{- with partial "util/experience-tags.html" .tags -}}
+    {{- "\n\n" -}}
+    {{- range $i, $tag := . }}{{ if $i }} · {{ end }}{{ template "cv-inline-text" $tag }}{{ end -}}
+  {{- end -}}
 {{- end -}}
 {{- define "cv-entry-metadata" -}}
   {{- $entry := .entry -}}
