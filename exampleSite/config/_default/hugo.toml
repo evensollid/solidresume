@@ -17,7 +17,7 @@ markdownResume = true
 jsonResume = true
 
 [params.themes]
-default = "auto"
+default = "radix"
 
 [params.author]
 image = "img/pgibbons.jpg"
