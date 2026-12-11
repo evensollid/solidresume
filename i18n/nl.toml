@@ -4,6 +4,24 @@ other = "Tot"
 [work_period_present]
 other = "heden"
 
+[employment_history_overview]
+other = "Overzicht"
+
+[employment_history_details]
+other = "Details"
+
+[employment_history_company]
+other = "Werkgever"
+
+[employment_history_role]
+other = "Functie"
+
+[employment_history_start]
+other = "Start"
+
+[employment_history_end]
+other = "Einde"
+
 [role_reference_link]
 other = "Ga naar de functie {{ .Role }}{{ with .Company }} bij {{ . }}{{ end }}"
 

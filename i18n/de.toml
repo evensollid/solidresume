@@ -4,6 +4,24 @@ other = "Bis"
 [work_period_present]
 other = "heute"
 
+[employment_history_overview]
+other = "Übersicht"
+
+[employment_history_details]
+other = "Details"
+
+[employment_history_company]
+other = "Arbeitgeber"
+
+[employment_history_role]
+other = "Position"
+
+[employment_history_start]
+other = "Beginn"
+
+[employment_history_end]
+other = "Ende"
+
 [role_reference_link]
 other = "Zur Position {{ .Role }}{{ with .Company }} bei {{ . }}{{ end }}"
 

@@ -5,6 +5,7 @@ min = "0.158.0"
 markdownResume = true
 jsonResume = false
 jsonResumeReport = false
+employmentHistory = false
 
 [outputFormats.CVMarkdown]
 mediaType = "text/markdown"

@@ -4,6 +4,24 @@ other = "截至"
 [work_period_present]
 other = "至今"
 
+[employment_history_overview]
+other = "概览"
+
+[employment_history_details]
+other = "详情"
+
+[employment_history_company]
+other = "雇主"
+
+[employment_history_role]
+other = "职位"
+
+[employment_history_start]
+other = "开始"
+
+[employment_history_end]
+other = "结束"
+
 [role_reference_link]
 other = "跳转至{{ with .Company }}{{ . }}的{{ end }}{{ .Role }}岗位"
 

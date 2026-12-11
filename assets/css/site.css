@@ -34,16 +34,45 @@ footer a { color: inherit; }
 header { display:flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
 h1 { line-height:1.25; margin: 1.25rem 0 .5rem; }
 h1, h2 { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+.section-title { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 1.5em; }
+.cv-entry-heading, :is(h3, h4).entry-title { font-size: 1.17em; line-height: 1.25; margin: 1.25rem 0 .5rem; }
 /* Image aligned to far right (as its own flex item) */
 .author-img { width:120px; height:120px; border-radius:50%; object-fit:cover; border:3px solid #fff; box-shadow: 0 2px 12px rgba(0,0,0,.18); }
 h2, h3 { line-height:1.25; margin: 1.25rem 0 .5rem; }
-#experience h2 { margin-bottom: 1.5rem; }
+#experience > .section-title { margin-bottom: 1.5rem; }
+.cv-details { border-block-start: 1px solid var(--border); padding-block-start: 1rem; }
+.cv-details > h2 { margin-block-end: 0; }
+#employment-history h2 { margin-bottom: 1.25rem; }
+.employment-history-head, .employment-history-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr) 6.5rem 6.5rem;
+  gap: 1rem;
+  align-items: baseline;
+}
+.employment-history-head { padding-block-end: .5rem; }
+.employment-history-list { margin: 0; padding: 0; list-style: none; }
+.employment-history-row { padding-block: .75rem; border-block-start: 1px solid var(--border); }
+.employment-history-row:last-child { padding-block-end: 0; }
+.employment-history-company { font-weight: 600; }
+.employment-history-period { display: contents; font-variant-numeric: tabular-nums; }
+.employment-history-separator { display: none; }
+.employment-history-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
 .employer + .employer {
   margin-block-start: 1.625rem;
   padding-block-start: 1.2rem;
   border-block-start: 1px solid var(--border);
 }
-.employer > h3 { margin: 0; font-size: 1.22rem; }
+.employer > .employer-title { margin: 0; font-size: 1.22rem; line-height: 1.25; }
 .employer > p { margin: .25rem 0 0; max-width: 65ch; }
 .role, .section-entry-dated {
   display: grid;
@@ -106,6 +135,12 @@ h2, h3 { line-height:1.25; margin: 1.25rem 0 .5rem; }
 @media screen and (max-width: 40rem) {
   .role, .section-entry-dated { display: block; }
   .role .period, .entry-date { margin-block-start: .125rem; }
+  .employment-history-head { display: none; }
+  .employment-history-row { display: flex; flex-direction: column; gap: .125rem; align-items: stretch; }
+  .employment-history-row:first-child { border-block-start: 0; padding-block-start: 0; }
+  .employment-history-period { display: flex; flex-wrap: wrap; gap: .35rem; margin-block-start: .125rem; }
+  .employment-history-period > span { min-width: 0; }
+  .employment-history-separator { display: inline; }
 }
 .section { padding: 1rem 0; border-top: 1px solid var(--border); }
 .section:first-of-type { border-top: 0; }
@@ -153,12 +188,12 @@ header > div:has(.contact-items) { flex: 1; min-width: 0; }
 }
 
 /* Radix uses the body’s system font on screen and on paper. */
-html[data-theme="radix"] :is(h1, h2) { font-family: inherit; }
+html[data-theme="radix"] :is(h1, h2, .section-title) { font-family: inherit; }
 @media screen {
   html[data-theme="radix"] body { font-size: 1rem; line-height: 1.5; }
   html[data-theme="radix"] h1 { font-size: 2.1875rem; line-height: 1.143; letter-spacing: -.01em; }
-  html[data-theme="radix"] h2 { font-size: 1.5rem; line-height: 1.25; letter-spacing: -.00625em; }
-  html[data-theme="radix"] h3 { font-size: 1.25rem; line-height: 1.4; letter-spacing: -.005em; }
+  html[data-theme="radix"] :is(h3, .cv-entry-heading, .employer-title) { font-size: 1.25rem; line-height: 1.4; letter-spacing: -.005em; }
+  html[data-theme="radix"] :is(h2, .section-title) { font-size: 1.5rem; line-height: 1.25; letter-spacing: -.00625em; }
   html[data-theme="radix"] :is(.role-title, .entry-title) {
     font-size: 1rem;
     line-height: 1.5;

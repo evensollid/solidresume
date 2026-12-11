@@ -4,6 +4,24 @@ other = "Until"
 [work_period_present]
 other = "Present"
 
+[employment_history_overview]
+other = "Overview"
+
+[employment_history_details]
+other = "Details"
+
+[employment_history_company]
+other = "Employer"
+
+[employment_history_role]
+other = "Role"
+
+[employment_history_start]
+other = "Start"
+
+[employment_history_end]
+other = "End"
+
 [role_reference_link]
 other = "Go to the role of {{ .Role }}{{ with .Company }} at {{ . }}{{ end }}"
 

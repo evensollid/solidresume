@@ -4,6 +4,24 @@ other = "Hasta"
 [work_period_present]
 other = "la actualidad"
 
+[employment_history_overview]
+other = "Resumen"
+
+[employment_history_details]
+other = "Detalles"
+
+[employment_history_company]
+other = "Empleador"
+
+[employment_history_role]
+other = "Puesto"
+
+[employment_history_start]
+other = "Inicio"
+
+[employment_history_end]
+other = "Fin"
+
 [role_reference_link]
 other = "Ir al puesto de {{ .Role }}{{ with .Company }} en {{ . }}{{ end }}"
 

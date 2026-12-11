@@ -16,7 +16,7 @@ To offer a machine-readable download beside the Markdown version, enable the [JS
 
 ### Use the module in your own Hugo site
 
-SolidResume v0.8.1 requires Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is sufficient. If upgrading from v0.2.0, update Hugo first, replace `languageCode` with `locale` and rename each configured language’s `languageName` to `label`.
+SolidResume v0.8.2 requires Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is sufficient. If upgrading from v0.2.0, update Hugo first, replace `languageCode` with `locale` and rename each configured language’s `languageName` to `label`.
 
 1. Create a site and initialize its module. Use your site's repository path if you have one.
 
@@ -38,7 +38,7 @@ SolidResume v0.8.1 requires Hugo 0.158.0 or later and Go 1.25 or later. The stan
 3. Install this release.
 
    ```bash
-   hugo mod get github.com/evensollid/SolidResume@v0.8.1
+   hugo mod get github.com/evensollid/SolidResume@v0.8.2
    hugo mod tidy
    ```
 
@@ -288,6 +288,25 @@ Add an optional `tags` list to an employer or an individual role to describe its
 Use a few short labels, such as `"Media relations"`, `"Public affairs"` or `"Content strategy"`. Omit `tags` or use `tags: []` to leave them out. Blank tags and repeated labels within the same list are ignored. Tags are included in print and Markdown exports. The standalone top-level `skills` list remains supported; to move those skills into context, place them in the relevant `tags` lists and remove the top-level list.
 
 On wide screens, each role's dates sit in a left column. On narrow screens, they appear below its title. If the employer's dates exactly match one of its roles, the page shows that period once, beside the role.
+
+### Employment overview
+
+To add a compact work history above the full CV, enable:
+
+```toml
+[params]
+employmentHistory = true
+```
+
+The HTML and printed CV then show **Overview** followed by **Details** (Norwegian: **Oversikt** and **Detaljer**), both visible on the same page. The overview lists employer, role, start and end, with one row per role in the order written in `experience`. It uses the existing data and omits descriptions, bullets and tags. On narrow screens, each row stacks into employer, role and period.
+
+**Details** contains the full CV, including About, Experience, Education and any other configured sections. These sections retain their existing names under the Details heading.
+
+Grouped roles use their own dates, without inheriting the employer's overall period. A start without an end means “Present”; other missing dates appear as “—”. Date precision is preserved. An empty or absent `experience` list hides the overview; the remaining CV content still appears.
+
+This setting defaults to `false`, which keeps the original CV layout. Override it per language under `[languages.<lang>.params]` if needed. Markdown and JSON Resume exports are unchanged.
+
+### Example data
 
 ```yaml
 profile:

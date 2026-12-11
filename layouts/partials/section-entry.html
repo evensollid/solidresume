@@ -1,7 +1,8 @@
 {{- $entry := .entry -}}
+{{- $headingLevel := .headingLevel | default 3 -}}
 {{- $role := dict -}}
 {{- with $entry.role_ref }}{{ $role = index $.roles (string .) }}{{ end -}}
-{{ if .list }}<strong class="entry-title">{{ else }}<h3 class="entry-title">{{ end -}}
+{{ if .list }}<strong class="entry-title">{{ else }}{{ printf "<h%d class=\"entry-title\">" $headingLevel | safeHTML }}{{ end -}}
   {{- $entry.title -}}
   {{- with $role }}&nbsp;<a class="role-reference" href="#role-{{ $entry.role_ref }}"
     aria-label="{{ i18n "role_reference_link" . }}">
@@ -10,7 +11,7 @@
       <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7m2.2 5.8a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>
     </svg>
   </a>{{ end -}}
-{{- if .list }}</strong>{{ else }}</h3>{{ end -}}
+{{- if .list }}</strong>{{ else }}{{ printf "</h%d>" $headingLevel | safeHTML }}{{ end -}}
 {{ if and .list $entry.summary }} <span class="section-entry-summary">– {{ $entry.summary }}</span>{{ end }}
 {{ with $entry.date }}<div class="meta entry-date">{{ partial "util/time.html" . }}</div>{{ end }}
 {{ if or $entry.context (and (not .list) $entry.summary) $entry.links $role }}

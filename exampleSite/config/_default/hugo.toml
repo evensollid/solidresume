@@ -15,6 +15,7 @@ home = ["HTML", "RSS"]
 printVersion = true
 markdownResume = true
 jsonResume = true
+employmentHistory = true
 
 [params.themes]
 default = "radix"

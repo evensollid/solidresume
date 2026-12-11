@@ -23,29 +23,44 @@ MODULE_VERSION = re.search(
 
 
 class Page(HTMLParser):
-    def __init__(self, path, keep_tags=()):
+    def __init__(self, path, keep_tags=(), *, section_id=None):
         super().__init__()
         self.elements = []
         self.content = []
         self.in_footer = False
         self.footer_links = []
         self.keep_tags = keep_tags
+        self.section_id = section_id
+        self.section_depth = 0
         self.feed(path.read_text(encoding="utf-8"))
 
     def handle_starttag(self, tag, attrs):
-        self.elements.append((tag, dict(attrs)))
+        attrs = dict(attrs)
+        if self.section_id:
+            if tag == "section" and (self.section_depth or attrs.get("id") == self.section_id):
+                self.section_depth += 1
+            if not self.section_depth:
+                return
+        self.elements.append((tag, attrs))
         if tag == "footer":
             self.in_footer = True
         elif tag == "a" and self.in_footer:
-            self.footer_links.append(dict(attrs))
+            self.footer_links.append(attrs)
         if tag in self.keep_tags:
             self.content.append(f"<{tag}>")
 
     def handle_endtag(self, tag):
+        if self.section_id:
+            if not self.section_depth:
+                return
+            if tag == "section":
+                self.section_depth -= 1
         if tag == "footer":
             self.in_footer = False
 
     def handle_data(self, data):
+        if self.section_id and not self.section_depth:
+            return
         if data.strip():
             self.content.append(data.strip())
 
@@ -153,6 +168,16 @@ class SiteTests(unittest.TestCase):
                 self.assertEqual(resume["meta"]["canonical"], home + "resume.json")
                 self.assertEqual(resume["meta"]["language"], path or "en")
                 self.assertIn(role, [job["position"] for job in resume["work"]])
+                section_ids = [attrs.get("id") for attrs in page.attributes("section")]
+                self.assertEqual(section_ids[:2], ["employment-history", "cv-details"])
+                history = Page(self.output / path / "index.html", section_id="employment-history")
+                self.assertEqual(len(history.attributes("li")), 3)
+                if path in ("", "nb"):
+                    self.assertEqual(history.content[0], "Oversikt" if path == "nb" else "Overview")
+                    details = Page(self.output / path / "index.html", section_id="cv-details")
+                    self.assertEqual(details.content[0], "Detaljer" if path == "nb" else "Details")
+                    experience = Page(self.output / path / "index.html", section_id="experience")
+                    self.assertEqual(experience.content[0], "Erfaring" if path == "nb" else "Experience")
                 self.assertIn("application/ld+json", [s.get("type") for s in page.attributes("script")])
                 self.assertIn(heading, page.content)
                 reference = next(a for a in page.attributes("a") if a["href"] == "#role-initech-printers")
@@ -163,10 +188,11 @@ class SiteTests(unittest.TestCase):
                 self.assertFalse(any(section.get("id") == "skills" for section in page.attributes("section")))
         self.assertNotIn("## Ferdigheter", (self.output / "nb/resume.md").read_text())
         for path, label in [("nb", "jan. 1999"), ("ja", "1999年1月")]:
-            with self.subTest(language=path):
-                page = Page(self.output / path / "index.html")
-                self.assertEqual(page.content.count(label), 1)
-                self.assertEqual(sum(t["datetime"] == "1999-01" for t in page.attributes("time")), 1)
+            for section in ("employment-history", "experience"):
+                with self.subTest(language=path, section=section):
+                    page = Page(self.output / path / "index.html", section_id=section)
+                    self.assertEqual(page.content.count(label), 1)
+                    self.assertEqual(sum(t["datetime"] == "1999-01" for t in page.attributes("time")), 1)
         en = json.loads((self.output / "resume.json").read_text())
         version = json.loads((ROOT / "tests/package.json").read_text())["devDependencies"]["@jsonresume/schema"]
         self.assertEqual(en["$schema"], f"https://cdn.jsdelivr.net/npm/@jsonresume/schema@{version}/schema.json")
@@ -749,6 +775,140 @@ class SiteTests(unittest.TestCase):
         ])
         self.assertEqual([attrs["datetime"] for attrs in page.attributes("time")],
                          ["2016", "2018", "2019-02", "2019-07", "2016", "2018", "2015"])
+
+    def test_employment_history_uses_role_data_without_changing_exports(self):
+        site = self.standalone()
+        config_path = site / "hugo.toml"
+        base_config = config_path.read_text()
+        cv = {
+            "profile": {"name": "Alex Rivera", "summary": "Profile introduction."},
+            "experience": [
+                {
+                    "company": "Northstar", "start": "1990", "end": "1999",
+                    "summary": "Employer description.", "tags": ["Employer tag"],
+                    "roles": [
+                        {"role": "Press lead", "id": "press-lead", "start": "2018",
+                         "summary": "Role description.", "bullets": ["Role achievement."],
+                         "tags": ["Role tag"]},
+                        {"role": "Interim director", "start": "2019-02", "end": "2019-07"},
+                        {"role": "Undated adviser"},
+                    ],
+                },
+                {"company": "Studio", "role": "Writer", "start": "2021-02-03", "end": "2023-05"},
+                {"company": "Agency", "role": "Editor", "roles": [], "end": "2015"},
+                {"role": "Freelancer", "start": "2022", "end": "Current"},
+            ],
+            "education": [{"school": "College", "degree": "BA", "start": "2010", "end": "2013"}],
+            "projects": [{"name": "Style guide", "summary": "Project description."}],
+            "sections": [{"title": "Talks", "entries": [{"title": "Open editing", "summary": "A practical session."}]}],
+            "skills": ["Editing"],
+            "spoken_languages": [{"name": "English", "level": "Native"}],
+        }
+        for lang in ("en", "nb"):
+            (site / f"data/cv/{lang}.json").write_text(json.dumps(cv))
+        exports = {}
+        for enabled in (False, True):
+            # Omit the setting on the first build to verify that this remains opt-in.
+            config_path.write_text(base_config + '[params]\njsonResume = true\nprintVersion = true\n'
+                                   + ('employmentHistory = true\n' if enabled else '')
+                                   + '[languages.en]\nweight = 1\n[languages.nb]\nweight = 2\n')
+            build = self.build(site)
+            self.assertEqual(build.returncode, 0, build.stdout)
+            for lang, directory, overview, details, experience, present in [
+                ("en", self.output, "Overview", "Details", "Experience", "Present"),
+                ("nb", self.output / "nb", "Oversikt", "Detaljer", "Erfaring", "nå"),
+            ]:
+                with self.subTest(language=lang, enabled=enabled):
+                    html = directory / "index.html"
+                    page = Page(html)
+                    history = Page(html, keep_tags=("li",), section_id="employment-history")
+                    experience_page = Page(html, section_id="experience")
+                    self.assertEqual(experience_page.content[0], experience)
+                    for extension in ("md", "json"):
+                        current = (directory / f"resume.{extension}").read_bytes()
+                        if enabled:
+                            self.assertEqual(current, exports[lang, extension])
+                        else:
+                            exports[lang, extension] = current
+                    if not enabled:
+                        self.assertEqual(history.elements, [])
+                        self.assertEqual(Page(html, section_id="cv-details").elements, [])
+                        continue
+
+                    section_ids = [attrs.get("id") for attrs in page.attributes("section")]
+                    self.assertEqual(section_ids[:4], ["employment-history", "cv-details", "about", "experience"])
+                    self.assertEqual(history.content[0], overview)
+                    detail_page = Page(html, section_id="cv-details")
+                    self.assertEqual(detail_page.content[0], details)
+                    detail_sections = [attrs.get("id") for attrs in detail_page.attributes("section")]
+                    for section in ("about", "experience", "education", "projects", "skills", "languages"):
+                        self.assertIn(section, detail_sections)
+                    for text in ("Profile introduction.", "Employer description.", "Role description.",
+                                 "Role achievement.", "Project description.", "Open editing", "Editing"):
+                        self.assertIn(text, detail_page.content)
+                    self.assertNotIn("Alex Rivera", detail_page.content)
+                    self.assertIn("javascript:window.print()", [a["href"] for a in detail_page.attributes("a")])
+                    self.assertEqual(len(detail_page.attributes("h2")), 1)
+                    headings = Page(html, keep_tags=("h3", "h4", "h5"), section_id="cv-details").content
+                    for heading, tag in ((experience, "h3"), ("Northstar", "h4"), ("Press lead", "h5"),
+                                         ("Freelancer", "h4"), ("Talks", "h3"), ("Open editing", "h4")):
+                        self.assertEqual(headings[headings.index(heading) - 1], f"<{tag}>")
+                    self.assertEqual(len(history.attributes("li")), 6)
+                    rows = " ".join(history.content).split("<li>")[1:]
+                    for row, values in zip(rows, [
+                        ("Northstar", "Press lead", "2018", present),
+                        ("Northstar", "Interim director", "2019", "2019"),
+                        ("Northstar", "Undated adviser", "—", "—"),
+                        ("Studio", "Writer", "2021", "2023"),
+                        ("Agency", "Editor", "—", "2015"),
+                        ("Freelancer", "2022", "Current"),
+                    ]):
+                        offset = 0
+                        for value in values:
+                            self.assertIn(value, row[offset:])
+                            offset = row.index(value, offset) + len(value)
+                    self.assertEqual([attrs["datetime"] for attrs in history.attributes("time")],
+                                     ["2018", "2019-02", "2019-07", "2021-02-03", "2023-05",
+                                      "2015", "2022"])
+                    history_text = " ".join(history.content)
+                    for omitted in ("Employer description.", "Employer tag", "Role description.",
+                                    "Role achievement.", "Role tag", "1990", "1999"):
+                        self.assertNotIn(omitted, history_text)
+                    self.assertNotIn(present, rows[2])
+                    self.assertNotIn(present, rows[4])
+                    ids = [attrs["id"] for _, attrs in page.elements if "id" in attrs]
+                    self.assertEqual(len(ids), len(set(ids)))
+                    self.assertEqual(ids.count("role-press-lead"), 1)
+                    self.assertFalse(history.attributes("script"))
+
+    def test_employment_history_respects_language_override_and_empty_experience(self):
+        site = self.standalone()
+        with (site / "hugo.toml").open("a") as config:
+            config.write('[params]\nemploymentHistory = true\n'
+                         '[languages.en]\nweight = 1\n[languages.en.params]\nemploymentHistory = false\n'
+                         '[languages.nb]\nweight = 2\n')
+        cv = {"profile": {"name": "Alex"}, "experience": [{"company": "Studio", "role": "Writer"}]}
+        (site / "data/cv/en.json").write_text(json.dumps(cv))
+        for experience in (None, [], cv["experience"]):
+            with self.subTest(experience=experience):
+                nb = {"profile": {"name": "Alex"}}
+                if experience is not None:
+                    nb["experience"] = experience
+                (site / "data/cv/nb.json").write_text(json.dumps(nb))
+                build = self.build(site)
+                self.assertEqual(build.returncode, 0, build.stdout)
+                self.assertEqual(Page(self.output / "index.html", section_id="employment-history").elements, [])
+                self.assertEqual(Page(self.output / "index.html", section_id="experience").content[0], "Experience")
+                history = Page(self.output / "nb/index.html", section_id="employment-history")
+                details = Page(self.output / "nb/index.html", section_id="cv-details")
+                if experience:
+                    self.assertEqual(history.content[0], "Oversikt")
+                    self.assertEqual(details.content[0], "Detaljer")
+                    self.assertEqual(Page(self.output / "nb/index.html", section_id="experience").content[0], "Erfaring")
+                    self.assertEqual(len(history.attributes("li")), 1)
+                else:
+                    self.assertEqual(history.elements, [])
+                    self.assertEqual(details.elements, [])
 
     def test_experience_tags_keep_employer_and_role_context(self):
         site = self.standalone()

@@ -4,6 +4,24 @@ other = "Jusqu’à"
 [work_period_present]
 other = "aujourd’hui"
 
+[employment_history_overview]
+other = "Vue d’ensemble"
+
+[employment_history_details]
+other = "Détails"
+
+[employment_history_company]
+other = "Employeur"
+
+[employment_history_role]
+other = "Poste"
+
+[employment_history_start]
+other = "Début"
+
+[employment_history_end]
+other = "Fin"
+
 [role_reference_link]
 other = "Voir le poste de {{ .Role }}{{ with .Company }} chez {{ . }}{{ end }}"
 

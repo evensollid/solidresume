@@ -1,0 +1,25 @@
+<section class="section" id="employment-history" aria-labelledby="employment-history-heading">
+  <h2 id="employment-history-heading">{{ i18n "employment_history_overview" }}</h2>
+  <div class="employment-history-head meta" aria-hidden="true">
+    <span>{{ i18n "employment_history_company" }}</span>
+    <span>{{ i18n "employment_history_role" }}</span>
+    <span>{{ i18n "employment_history_start" }}</span>
+    <span>{{ i18n "employment_history_end" }}</span>
+  </div>
+  <ol class="employment-history-list" role="list">
+    {{ range . }}
+      {{ $employer := . }}
+      {{ range .roles | default (slice .) }}
+        <li class="employment-history-row">
+          <span class="employment-history-company"><span class="employment-history-label">{{ i18n "employment_history_company" }}: </span>{{ $employer.company | default "—" }}</span>
+          <span class="employment-history-role"><span class="employment-history-label">{{ i18n "employment_history_role" }}: </span>{{ .role | default "—" }}</span>
+          <span class="employment-history-period meta">
+            <span><span class="employment-history-label">{{ i18n "employment_history_start" }}: </span>{{ with .start }}{{ partial "util/time.html" . }}{{ else }}—{{ end }}</span>
+            <span class="employment-history-separator" aria-hidden="true">–</span>
+            <span><span class="employment-history-label">{{ i18n "employment_history_end" }}: </span>{{ with .end }}{{ partial "util/time.html" . }}{{ else }}{{ if .start }}{{ i18n "work_period_present" }}{{ else }}—{{ end }}{{ end }}</span>
+          </span>
+        </li>
+      {{ end }}
+    {{ end }}
+  </ol>
+</section>

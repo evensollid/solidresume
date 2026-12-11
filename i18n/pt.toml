@@ -4,6 +4,24 @@ other = "Até"
 [work_period_present]
 other = "o presente"
 
+[employment_history_overview]
+other = "Visão geral"
+
+[employment_history_details]
+other = "Detalhes"
+
+[employment_history_company]
+other = "Empregador"
+
+[employment_history_role]
+other = "Cargo"
+
+[employment_history_start]
+other = "Início"
+
+[employment_history_end]
+other = "Fim"
+
 [role_reference_link]
 other = "Ir para o cargo de {{ .Role }}{{ with .Company }} em {{ . }}{{ end }}"
 

@@ -4,6 +4,24 @@ other = "Päättymisaika:"
 [work_period_present]
 other = "nykyhetki"
 
+[employment_history_overview]
+other = "Yleiskuva"
+
+[employment_history_details]
+other = "Tiedot"
+
+[employment_history_company]
+other = "Työnantaja"
+
+[employment_history_role]
+other = "Tehtävä"
+
+[employment_history_start]
+other = "Alku"
+
+[employment_history_end]
+other = "Loppu"
+
 [role_reference_link]
 other = "Siirry tehtävään {{ .Role }}{{ with .Company }} ({{ . }}){{ end }}"
 

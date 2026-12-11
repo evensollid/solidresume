@@ -4,6 +4,24 @@ other = "終了："
 [work_period_present]
 other = "現在"
 
+[employment_history_overview]
+other = "一覧"
+
+[employment_history_details]
+other = "詳細"
+
+[employment_history_company]
+other = "勤務先"
+
+[employment_history_role]
+other = "役職"
+
+[employment_history_start]
+other = "開始"
+
+[employment_history_end]
+other = "終了"
+
 [role_reference_link]
 other = "{{ with .Company }}{{ . }}の{{ end }}「{{ .Role }}」の職務経歴へ"
 

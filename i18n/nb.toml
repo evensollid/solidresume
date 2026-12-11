@@ -4,6 +4,24 @@ other = "Til"
 [work_period_present]
 other = "nå"
 
+[employment_history_overview]
+other = "Oversikt"
+
+[employment_history_details]
+other = "Detaljer"
+
+[employment_history_company]
+other = "Arbeidsgiver"
+
+[employment_history_role]
+other = "Rolle"
+
+[employment_history_start]
+other = "Start"
+
+[employment_history_end]
+other = "Slutt"
+
 [role_reference_link]
 other = "Gå til stillingen «{{ .Role }}»{{ with .Company }} hos {{ . }}{{ end }}"
 

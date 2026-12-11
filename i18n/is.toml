@@ -4,6 +4,24 @@ other = "Til"
 [work_period_present]
 other = "nú"
 
+[employment_history_overview]
+other = "Yfirlit"
+
+[employment_history_details]
+other = "Nánar"
+
+[employment_history_company]
+other = "Vinnuveitandi"
+
+[employment_history_role]
+other = "Starf"
+
+[employment_history_start]
+other = "Upphaf"
+
+[employment_history_end]
+other = "Lok"
+
 [role_reference_link]
 other = "Skoða starf {{ .Role }}{{ with .Company }} ({{ . }}){{ end }}"
 

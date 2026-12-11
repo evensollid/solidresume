@@ -4,6 +4,8 @@ This is the site published by the repository’s GitHub Pages workflow. Its Engl
 
 The example imports the module from the parent checkout through a local `replace` in `go.mod`.
 
+Each CV opens with an **Overview** of employers, roles and dates, followed by the full CV under **Details**. Both sections are visible on the same page. This is enabled with `employmentHistory = true`; see the [employment overview configuration](../README.md#employment-overview).
+
 Each CV includes talks and workshops, a field guide and selected results. Follow the chain icon next to a talk or result to find Peter’s role at the time. Print the page or open its Markdown version to see the role and employer written out. The [custom sections example](../README.md#custom-sections-and-role-references) shows how to add your own.
 
 Open the JSON Resume link in the footer to download the same language’s `resume.json`. The example exports the lunchtime talk as a publication and the reminder result as a highlight of the Initrode role. The repair workshop and field guide remain in the full CV. See the [export configuration and field mappings](../README.md#json-resume-export).
@@ -30,4 +32,4 @@ For GitHub Pages, follow the [fork instructions](../README.md#publish-from-a-git
 hugo --minify --baseURL "https://example.org/my-cv/"
 ```
 
-To use the example as a standalone site, remove the local `replace` directive from its `go.mod`, then run `hugo mod get github.com/evensollid/SolidResume@v0.8.1` and `hugo mod tidy`.
+To use the example as a standalone site, remove the local `replace` directive from its `go.mod`, then run `hugo mod get github.com/evensollid/SolidResume@v0.8.2` and `hugo mod tidy`.

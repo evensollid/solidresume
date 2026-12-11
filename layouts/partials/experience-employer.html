@@ -1,6 +1,8 @@
-{{ $employer := . }}
+{{ $employer := .employer }}
+{{ $headingLevel := .headingLevel | default 3 }}
+{{ with $employer }}
 <div class="employer">
-  {{ with .company }}<h3>{{ . }}</h3>{{ end }}
+  {{ with .company }}{{ printf "<h%d class=\"employer-title\">" $headingLevel | safeHTML }}{{ . }}{{ printf "</h%d>" $headingLevel | safeHTML }}{{ end }}
   {{ if .roles }}
     {{ $showPeriod := or .start .end }}
     {{ range .roles }}
@@ -16,9 +18,10 @@
   {{ range .roles | default (slice .) }}
     <div class="role">
       {{ if .role }}
-        {{ if $employer.company }}<h4 class="role-title"{{ with .id }} id="role-{{ . }}" tabindex="-1"{{ end }}>{{ else }}<h3 class="role-title"{{ with .id }} id="role-{{ . }}" tabindex="-1"{{ end }}>{{ end -}}
+        {{ $roleLevel := cond (not (not $employer.company)) (add $headingLevel 1) $headingLevel }}
+        {{ printf "<h%d class=\"role-title\"" $roleLevel | safeHTML }}{{ with .id }}{{ printf " id=\"role-%s\" tabindex=\"-1\"" (. | htmlEscape) | safeHTML }}{{ end }}{{ ">" | safeHTML }}
         {{ if .id }}<span class="role-title-text">{{ .role }}</span>{{ else }}{{ .role }}{{ end -}}
-        {{ if $employer.company }}</h4>{{ else }}</h3>{{ end }}
+        {{ printf "</h%d>" $roleLevel | safeHTML }}
       {{ end }}
       {{ partial "experience-period.html" . }}
       {{ if or .summary .bullets }}
@@ -28,3 +31,4 @@
     </div>
   {{ end }}
 </div>
+{{ end }}
