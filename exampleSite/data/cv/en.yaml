@@ -1,44 +1,58 @@
-# Dummy Office Space-style data. Any top-level section can be removed;
-# templates only render sections that exist and are non-empty.
+# Fictional CV inspired by Office Space.
 profile:
   name: "Peter Gibbons"
-  role: "Software Engineer (TPS Reports Averse)"
+  role: "Software Engineer"
   location: "Austin, TX"
-  summary: >
-    Results-oriented engineer who believes in removing unnecessary bureaucracy,
-    simplifying processes, and protecting staplers at all costs.
+  intro: "I build tools that get office work out of the way."
+  summary: "At Initech and Initrode I worked with the people who filed reports and repaired printers. Watching them work usually revealed which part of the process we could remove."
 
-# Remove 'experience' entirely or make it an empty list to hide the section.
+core_competencies:
+  - "Automating reporting workflows"
+  - "Maintaining legacy applications"
+  - "Diagnosing recurring equipment faults"
+
 experience:
   - company: "Initech"
     start: "1999-01"
     end: "2001-05"
-    summary: >
-      Contributed to mission-critical Y2K efforts and TPS report cover-sheet standardization.
     tags: ["Process Simplification"]
     roles:
       - role: "Software Engineer"
         start: "1999-01"
         end: "2001-05"
+        summary: "Maintained the reporting system during the transition to the year 2000."
         bullets:
-          - "Optimized weekend workloads by eliminating unnecessary Saturday shifts"
-        tags: ["Go", "Hugo"]
+          - "Replayed December transactions with January dates to catch year-end errors before payroll closed."
+          - "Moved a Saturday reconciliation job into the nightly batch."
+        tags: ["Perl", "SQL"]
       - role: "Chair, Anti-Printer-Jam Working Group"
         id: "initech-printers"
         start: "2000-01"
         end: "2000-06"
-        summary: "Tracked recurring paper jams while continuing to work on TPS reports."
-        tags: ["Printer Decommissioning"]
+        summary: "Led a six-month investigation into recurring paper jams alongside my engineering role."
+        bullets:
+          - "Compared service logs with test prints to trace breakdowns to worn feed rollers."
+        tags: ["Fault diagnosis"]
   - company: "Initrode"
     role: "Junior Developer"
     id: "initrode-developer"
     start: "1997-06"
     end: "1998-12"
-    summary: >
-      Assisted with enterprise integrations and coffee machine uptime initiatives.
+    summary: "Maintained the forms that branches used to submit TPS reports."
     bullets:
-      - "Implemented robust cover sheet reminder system"
-      - "Reduced printer-induced rage incidents by 42%"
+      - "Built a cover sheet check into the submission form."
+
+earlier_experience:
+  - role: "Computer lab assistant"
+    company: "Southwest Texas State University"
+    start: "1994"
+    end: "1997-05"
+
+tag_sections:
+  - title: "Tools"
+    tags: ["Perl", "SQL", "Unix shell"]
+  - title: "Methods"
+    tags: ["Regression testing", "Root cause analysis"]
 
 education:
   - school: "Southwest Texas State University"
@@ -49,10 +63,7 @@ education:
 projects:
   - name: "TPS Cover Sheet Generator"
     url: "https://example.com/tps"
-    summary: "CLI + web utility to ensure every TPS report has a compliant cover sheet."
-  - name: "Printer Jam Predictor"
-    url: "https://example.com/pjp"
-    summary: "Naive Bayes model predicting paper jam risk with questionable accuracy."
+    summary: "Generates a cover sheet from the report number and department."
 
 sections:
   - title: "Talks and workshops"
@@ -60,29 +71,22 @@ sections:
       - title: "What does PC LOAD LETTER actually mean?"
         date: "2000-04"
         context: "Initech lunch talk"
-        summary: "Borrowed the third-floor printer to show how to tell an empty paper tray from a jam."
+        summary: "Used the third-floor printer to show how to tell an empty paper tray from a jam."
         kind: "talk"
         role_ref: "initech-printers"
-      - title: "Bring your broken printer"
-        date: "2002"
-        context: "Volunteer repair workshop in Austin"
-        summary: "Helped neighbors clean feed rollers and replace worn belts on their own printers."
-  - title: "Field guides"
-    entries:
-      - title: "The paper path on a single sheet"
-        summary: "Drew a cutaway of a retired office printer and marked the rollers people could clean themselves. We kept a copy on each workbench at the repair workshop."
   - title: "Selected results"
-    layout: list
+    placement: highlights
+    kind: work-highlight
     entries:
       - title: "Eight reminders down to one"
-        summary: "Replaced the separate TPS cover sheet memos with a single prompt when a report was submitted."
-        kind: "work-highlight"
+        summary: "A single prompt at submission replaced eight memos about TPS cover sheets."
         role_ref: "initrode-developer"
       - title: "Twelve printers back in service"
-        summary: "The most common fault at the repair workshop was a slipping feed roller. Each printer had to get through a ten-page test before it went home."
+        summary: "Each repaired printer passed a ten-page test before it went back to its department."
+        role_ref: "initech-printers"
 
 spoken_languages:
   - name: "English"
     level: "Native"
   - name: "Norwegian"
-    level: "Casual 'hei' level"
+    level: "Basic"

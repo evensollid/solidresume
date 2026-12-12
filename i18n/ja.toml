@@ -34,6 +34,12 @@ other = "Markdown"
 [about]
 other = "概要"
 
+[core_competencies]
+other = "中核スキル"
+
+[earlier_experience]
+other = "その他の職歴"
+
 [experience]
 other = "職務経歴"
 

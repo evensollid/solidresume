@@ -1,5 +1,12 @@
 {{- $cv := .cv -}}
 {{- $basics := partial "json-resume/text-fields.html" (dict "name" $cv.profile.name "label" $cv.profile.role "summary" $cv.profile.summary) -}}
+{{- with $cv.profile.intro -}}
+  {{- if $basics.summary -}}
+    {{- $basics = merge $basics (dict "custom" (dict "solidresume" (dict "intro" .))) -}}
+  {{- else -}}
+    {{- $basics = merge $basics (dict "summary" .) -}}
+  {{- end -}}
+{{- end -}}
 {{- $basics = merge $basics $cv._solidresume.contact -}}
 {{- with .page.Site.Params.author.image -}}
   {{- $image := strings.TrimSpace (string .) -}}

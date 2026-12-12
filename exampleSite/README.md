@@ -4,11 +4,13 @@ This is the site published by the repository’s GitHub Pages workflow. Its Engl
 
 The example imports the module from the parent checkout through a local `replace` in `go.mod`.
 
-Each CV opens with an **Overview** of employers, roles and dates, followed by the full CV under **Details**. Both sections are visible on the same page. This is enabled with `employmentHistory = true`; see the [employment overview configuration](../README.md#employment-overview).
+Each translation uses the ModernResume theme. A one-line introduction sits under Peter’s role. A short About section and two selected results introduce his work before the detailed job history. Follow a result’s role link to see where it happened. The example keeps the separate [employment overview](../README.md#employment-overview) turned off.
 
-Each CV includes talks and workshops, a field guide and selected results. Follow the chain icon next to a talk or result to find Peter’s role at the time. Print the page or open its Markdown version to see the role and employer written out. The [custom sections example](../README.md#custom-sections-and-role-references) shows how to add your own.
+Preview the Norwegian CV at [desktop width](screenshots/modernresume-desktop.png) or [mobile width](screenshots/modernresume-mobile.png).
 
-Open the JSON Resume link in the footer to download the same language’s `resume.json`. The example exports the lunchtime talk as a publication and the reminder result as a highlight of the Initrode role. The repair workshop and field guide remain in the full CV. See the [export configuration and field mappings](../README.md#json-resume-export).
+The three core competencies describe Peter’s main areas of work. Each recent role has a short description and specific accomplishments. His campus job takes one line in Earlier experience. Tools and methods have their own tag lists. A project and a lunchtime talk show how to include selected work. [CV fields](../README.md#cv-data-format)
+
+Print the page or open the Markdown version to see the role and employer written beneath a linked result. The JSON Resume download includes each selected result under the corresponding job and the lunchtime talk under publications. [Export configuration and field mappings](../README.md#json-resume-export)
 
 ## Prerequisites
 

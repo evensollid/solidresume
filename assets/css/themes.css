@@ -5,6 +5,13 @@
   --accent: {{ or .tokens.accent .fallback.accent }};
   --contact-accent: {{ .tokens.contact_accent | default "var(--accent)" }};
   --border: {{ or .tokens.border .fallback.border }};
+  {{- $tokens := .tokens }}
+  {{- range slice "hero_bg" "hero_fg" "hero_muted" "panel_bg" "result_heading" "result_marker" }}
+    {{- $property := replace . "_" "-" }}
+    {{- with index $tokens . }}
+  --{{ $property }}: {{ . }};
+    {{- end }}
+  {{- end }}
 {{- end -}}
 {{- $themes := hugo.Data.themes -}}
 {{- $light := (index $themes "default-light").tokens -}}

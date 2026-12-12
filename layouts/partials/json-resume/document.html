@@ -31,6 +31,12 @@
   {{- end -}}
 {{- end -}}
 
+{{- range $i, $entry := $cv.earlier_experience -}}
+  {{- $work := partial "json-resume/text-fields.html" (dict "name" $entry.company "position" $entry.role) -}}
+  {{- $period := partial "json-resume/period.html" (dict "entry" $entry "field" (printf "%s.earlier_experience[%d]" $source $i)) -}}
+  {{- $resume.Add "work" (slice (merge $work $period)) -}}
+{{- end -}}
+
 {{- range $i, $school := $cv.education -}}
   {{- $item := partial "json-resume/text-fields.html" (dict "institution" $school.school "studyType" $school.degree) -}}
   {{- $period := partial "json-resume/period.html" (dict "entry" $school "field" (printf "%s.education[%d]" $source $i)) -}}
@@ -42,6 +48,12 @@
     {{- $item = merge $item (dict "url" .) -}}
   {{- end -}}
   {{- with $item }}{{ $resume.Add "projects" (slice .) }}{{ end -}}
+{{- end -}}
+{{- range $cv.core_competencies -}}
+  {{- $resume.Add "skills" (slice (dict "name" .)) -}}
+{{- end -}}
+{{- range $cv.tag_sections -}}
+  {{- $resume.Add "skills" (slice (dict "name" .title "keywords" .tags)) -}}
 {{- end -}}
 {{- range $cv.skills -}}
   {{- with partial "json-resume/text-fields.html" (dict "name" .) }}{{ $resume.Add "skills" (slice .) }}{{ end -}}

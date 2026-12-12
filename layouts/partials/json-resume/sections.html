@@ -7,13 +7,20 @@
 -}}
 {{- $sections := newScratch -}}
 {{- $highlights := newScratch -}}
+{{- $selected := slice -}}
 {{- range $section := .cv.sections -}}
   {{- $omitted := slice -}}
+  {{- $isSelected := and (eq $section.placement "highlights") $section.entries -}}
+  {{- if $isSelected -}}
+    {{- $group := dict "title" $section.title "entries" $section.entries -}}
+    {{- with $section.kind }}{{ $group = merge $group (dict "kind" .) }}{{ end -}}
+    {{- $selected = $selected | append $group -}}
+  {{- end -}}
   {{- range $entry := $section.entries -}}
     {{- $kind := or $entry.kind $section.kind "free" -}}
     {{- $source := printf "data/cv/%s, section %q, entry %q" $.lang $section.title $entry.title -}}
     {{- if eq $kind "free" -}}
-      {{- $omitted = $omitted | append $entry.title -}}
+      {{- if not $isSelected }}{{ $omitted = $omitted | append $entry.title }}{{ end -}}
     {{- else if eq $kind "work-highlight" -}}
       {{- with $entry.role_ref -}}
         {{- $text := $entry.title -}}
@@ -47,4 +54,5 @@
     {{- warnf "SolidResume JSON Resume: data/cv/%s, section %q: omitted free entries: %s" $.lang $section.title (delimit $omitted ", ") -}}
   {{- end -}}
 {{- end -}}
+{{- with $selected }}{{ $sections.Set "custom" (dict "solidresume" (dict "highlights" .)) }}{{ end -}}
 {{- return (dict "sections" $sections.Values "highlights" $highlights.Values) -}}

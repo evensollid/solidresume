@@ -1,0 +1,186 @@
+/* This stylesheet is loaded only for ModernResume. */
+html[data-theme="modernresume"] {
+  --cv-width: 53rem;
+  --cv-gutter: clamp(1.1rem, 5vw, 2.25rem);
+}
+
+header.cv-hero {
+  display: block;
+  background: var(--hero-bg);
+  color: var(--hero-fg);
+}
+
+.cv-hero > .cv-hero-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.cv-hero-inner:has(> .author-img) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: clamp(1rem, 4vw, 3rem);
+}
+.cv-hero-inner .lang-switcher {
+  grid-column: 1 / -1;
+  width: auto;
+  border: 0;
+  margin: 0 0 1.375rem;
+  padding: 0;
+  color: var(--hero-muted);
+  font-size: .8125rem;
+}
+.cv-hero-inner .lang-switcher .current-lang {
+  color: var(--hero-fg);
+  font-weight: 700;
+}
+.cv-identity { min-width: 0; }
+.cv-hero-inner .cv-identity h1 { margin: 0; }
+.cv-hero .cv-identity .meta {
+  margin-block-start: .35rem;
+  color: var(--hero-fg);
+  font-weight: 550;
+}
+.profile-intro {
+  max-width: 63ch;
+  margin: .7rem 0 0;
+  color: var(--hero-muted);
+}
+.cv-hero-inner .author-img { justify-self: end; }
+.cv-hero .contact-items { margin-block-start: 1rem; }
+.cv-hero a, .cv-hero .contact-items a { color: inherit; }
+.cv-hero .contact-items, .cv-hero .cv-identity > a { color: var(--hero-muted); }
+.cv-hero a { text-decoration-color: currentColor; text-underline-offset: .22em; }
+.cv-hero a:hover, .cv-hero a:focus-visible { color: var(--hero-fg); }
+
+.result-list > li::marker {
+  content: "★  " / "";
+  color: var(--result-marker);
+  font-size: .84em;
+}
+.selected-results .result-list, .description .result-list { padding-inline-start: 1.4rem; }
+.selected-results > .section-title { color: var(--result-heading); }
+.competency-list, .earlier-roles {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.competency-list > li { display: inline; }
+.competency-list > li + li::before {
+  content: "·" / "";
+  padding-inline: .5em;
+  color: var(--muted);
+}
+.earlier-roles li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .1rem 1rem;
+}
+.earlier-roles li + li { margin-block-start: .55rem; }
+
+@media screen {
+  .cv-hero-inner, main.container {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: calc(var(--cv-width) + 2 * var(--cv-gutter));
+    margin: 0 auto;
+    padding-inline: var(--cv-gutter);
+  }
+  .cv-hero-inner { padding-block: clamp(1.25rem, 3.5vw, 2.25rem) clamp(1.85rem, 4.2vw, 3rem); }
+  html[data-theme] .cv-hero h1 {
+    font-size: clamp(2rem, calc(.9rem + 5.7vw), 3.5rem);
+    line-height: 1.06;
+    letter-spacing: -.035em;
+  }
+  html[data-theme] .cv-identity .meta { font-size: clamp(1.0625rem, 2vw, 1.25rem); }
+  .cv-hero-inner .author-img {
+    width: clamp(5.25rem, 10vw, 7rem);
+    height: auto;
+    aspect-ratio: 1;
+    box-sizing: border-box;
+    border: 2px solid var(--hero-muted);
+    box-shadow: none;
+  }
+  main.container { padding-block: clamp(1.8rem, 4vw, 3rem) 1.5rem; }
+  main .section { border: 0; padding: 0; }
+  main .section + .section { margin-block-start: clamp(1.65rem, 3.2vw, 2.5rem); }
+  html[data-theme] .section > .section-title {
+    margin: 0 0 .85rem;
+    font-size: 1.48rem;
+    line-height: 1.22;
+    letter-spacing: -.025em;
+  }
+  #about p, #projects p { max-width: 70ch; margin-block: .4rem 0; }
+  main .selected-results {
+    padding: clamp(1rem, 2.9vw, 1.65rem) clamp(1.15rem, 3.4vw, 1.95rem);
+    border: 1px solid var(--border);
+    border-radius: .65rem;
+    background: var(--panel-bg);
+  }
+  .selected-results .result-list { max-width: 72ch; margin-block: 0; }
+  .selected-results .result-list > li + li { margin-block-start: .7rem; }
+  .selected-results .result-list > li:first-child { margin-block-start: 0; }
+  .employer + .employer { margin-block-start: 1.4rem; padding-block-start: 1.4rem; }
+  .employer > .employer-title { letter-spacing: -.015em; }
+  .role {
+    margin-block-start: .9rem;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "title period" "description description" "tags tags";
+    column-gap: 1.5rem;
+  }
+  .role .period { justify-self: end; }
+  .description { max-width: 70ch; }
+  .description p { margin-block-start: .3rem; }
+  .description .result-list { margin-block-start: .45rem; }
+  .description .result-list li + li { margin-block-start: .3rem; }
+  .tag-section .skills-list { gap: .4rem; margin: 0; }
+  .tag-section .skills-list li, .experience-tags li {
+    padding: .18rem .6rem;
+    border-color: var(--border);
+    border-radius: .35rem;
+    font-size: .875rem;
+  }
+  main .site-footer { padding-block: 1.15rem 0; border-block-start: 1px solid var(--border); }
+}
+
+@media screen and (max-width: 40rem) {
+  header.cv-hero:has(.contact-items) { display: block; }
+  .cv-hero-inner:not(:has(> .author-img)) { display: block; }
+  .cv-hero-inner:has(> .author-img) {
+    grid-template-areas: "languages languages" "name photo" "role photo" "intro intro" "contact contact";
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: .8rem;
+  }
+  .cv-hero-inner:has(> .author-img) > .cv-identity { display: contents; }
+  .cv-hero-inner .lang-switcher { grid-area: auto / 1 / auto / -1; }
+  .cv-hero .cv-identity h1 { grid-area: name; }
+  .cv-hero .cv-identity .meta { grid-area: role; }
+  .cv-hero .profile-intro { grid-area: intro; }
+  .cv-hero .contact-items, .cv-hero .cv-identity > a { grid-area: contact; }
+  .cv-hero-inner .author-img, .cv-hero:has(.contact-items) .author-img {
+    grid-area: photo;
+    align-self: start;
+    width: 3.75rem;
+    height: 3.75rem;
+  }
+  .role { display: block; }
+  .earlier-roles li { display: block; }
+}
+
+@media print {
+  .cv-hero {
+    --hero-fg: #000;
+    --hero-muted: #333;
+    --hero-bg: transparent;
+    padding-block-end: .7rem;
+    border-block-end: 1pt solid #777;
+  }
+  .cv-hero-inner:has(> .author-img) { column-gap: 1rem; }
+  .cv-hero .contact-items { margin-block-start: .4rem; }
+  .profile-intro { margin-block-start: .3rem; }
+  .selected-results { --result-heading: #000; }
+  .result-list { --result-marker: #333; }
+  .selected-results .result-list { margin-block: 0 .25rem; }
+  .earlier-roles li { break-inside: avoid; }
+}

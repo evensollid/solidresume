@@ -94,7 +94,7 @@ default = "auto"
 
 To use Radix, set `default = "radix"` in the same section. Its grayscale palette and blue links follow the reader's light or dark preference. The name, section headings, employers and role titles use one system font with a shared size scale.
 
-To use ModernResume, set `default = "modernresume"`. The [ModernResume palette](data/themes/modernresume.yaml) starts with the Radix colors. The example site previews this theme.
+To use ModernResume, set `default = "modernresume"`. It builds on Radix typography, presents selected results in a panel, separates core competencies with middle dots and gives each topic tag a border. The [example site](exampleSite/README.md) demonstrates the layout in three languages. In the [ModernResume palette](data/themes/modernresume.yaml), `hero_bg`, `hero_fg` and `hero_muted` set the header colors. `panel_bg`, `result_heading` and `result_marker` set the background, heading and list marker colors for selected results.
 
 Custom themes can also supply a `dark_tokens` mapping alongside `tokens`. The browser uses it on screens with a dark color preference. See the [Radix palette](data/themes/radix.yaml) for an example.
 
@@ -185,7 +185,7 @@ SolidResume supports multilingual sites. Each language needs:
 - A corresponding CV data file at `data/cv/<lang>.yaml` (or `.json`/`.toml`).
 - Optional: an i18n translation file at `i18n/<lang>.toml` for UI strings.
 
-Each HTML page declares its own canonical URL and links to its translations. Its search and Open Graph descriptions use the local `profile.summary`. To supply a shorter description for a language, set `siteDescription` under that language’s parameters (for example, `[languages.nb.params]`). The JSON-LD describes each translation as a `ProfilePage` and uses the same person identifier across languages.
+Each HTML page declares its own canonical URL and links to its translations. Its search and Open Graph descriptions use the local `profile.summary`, falling back to `profile.intro`. To supply a shorter description for a language, set `siteDescription` under that language’s parameters (for example, `[languages.nb.params]`). The JSON-LD describes each translation as a `ProfilePage` and uses the same person identifier across languages.
 
 ### Enable multiple languages
 
@@ -271,7 +271,7 @@ items:
 - `label` is required. Each entry in `labels` overrides the text for one configured language code. In the example, the Norwegian CV displays “Portefølje” and every other language displays “Portfolio”.
 - Omit `url` for plain text such as a location. Use an absolute web address for a website or social profile, `mailto:` for email and `tel:` for a phone number. Give each account its own row, including multiple accounts on the same service.
 - Set `icon` to an Outline icon name from Tabler’s catalog. Hugo embeds the selected SVG from the version of Tabler Icons pinned by SolidResume. A missing or unknown name leaves the label and link usable. [Browse Tabler Icons](https://tabler.io/icons)
-- Links follow your theme’s `accent` color. To give the contact links their own color, set `tokens.contact_accent` in your theme’s YAML file. Printed CVs include the address beside a short web link label. Markdown uses ordinary links.
+- ModernResume uses `hero_muted` for contact links on its blue header. Other themes use `accent` or a custom `tokens.contact_accent`. Printed CVs include the address beside a short web link label. Markdown uses ordinary links.
 - The optional `kind` field identifies your `website` or a personal `profile` for JSON Resume and structured data. Leave it out for links such as a project repository. Email addresses and phone numbers are recognized from their URLs.
 
 When the site has a shared `items` list, it supplies all contact entries. Move any contacts you want to publish from `profile.email`, `profile.url`, `profile.links`, `contact.email` and `contact.website` into this list. Set `items: []` to hide contacts across all languages. If the file or the `items` key is absent, each CV uses its original per-language contact fields, including the `label` and `url` pairs in `profile.links`.
@@ -290,7 +290,49 @@ Add an optional `tags` list to an employer or an individual role to describe its
 
 Use a few short labels, such as `"Media relations"`, `"Public affairs"` or `"Content strategy"`. Omit `tags` or use `tags: []` to leave them out. Blank tags and repeated labels within the same list are ignored. Tags are included in print and Markdown exports. The standalone top-level `skills` list remains supported; to move those skills into context, place them in the relevant `tags` lists and remove the top-level list.
 
-On wide screens, each role's dates sit in a left column. On narrow screens, they appear below its title. If the employer's dates exactly match one of its roles, the page shows that period once, beside the role.
+On wide screens, ModernResume aligns each role's dates to the right of its title. Other themes use a left column. On narrow screens, dates appear below the title. If the employer's dates exactly match one of its roles, the page shows that period once, beside the role.
+
+### Introduction, highlights and competencies
+
+`profile.intro` is a short statement accompanying the name and role. Use `profile.summary` for the optional About section. Separate paragraphs with a blank line. Set `placement: highlights` on a custom section to display its entries as a list before experience. Choose the results in the order you want them read. Their role references also work in that position. [Custom sections and role references](#custom-sections-and-role-references)
+
+```yaml
+profile:
+  name: "Alex Rivera"
+  role: "Software engineer"
+  intro: "I build the tools newsroom editors use to publish investigations."
+  summary: "I work alongside reporters and editors on the journey from source documents to a published story."
+sections:
+  - title: "Selected results"
+    placement: highlights
+    kind: work-highlight
+    entries:
+      - title: "Opened a searchable archive of 30 years of reporting"
+        role_ref: "newsroom-engineer"
+core_competencies:
+  - "Building search tools for reporters"
+  - "Maintaining digital archives"
+experience:
+  - company: "City Journal"
+    role: "Software engineer"
+    id: "newsroom-engineer"
+    start: "2018"
+    summary: "Maintains the newsroom’s research tools."
+    bullets:
+      - "Indexed scanned editions so reporters could search past coverage by name."
+earlier_experience:
+  - role: "Library assistant"
+    company: "East Branch Library"
+    start: "2015"
+    end: "2018"
+tag_sections:
+  - title: "Technical skills"
+    tags: ["SQL", "Python"]
+  - title: "Methods"
+    tags: ["Usability testing", "Digitization"]
+```
+
+`core_competencies` lists the areas of work you want readers to notice first. Use each role’s `summary` to explain its scope and `bullets` for specific contributions. Put older jobs that only need a title, employer and dates in `earlier_experience`. They appear together below the detailed job history. Use `tag_sections` for named groups of tools, methods or domains. All of these fields are optional. [English example CV](exampleSite/data/cv/en.yaml)
 
 ### Employment overview
 
@@ -303,7 +345,7 @@ employmentHistory = true
 
 The HTML and printed CV then show **Overview** followed by **Details** (Norwegian: **Oversikt** and **Detaljer**), both visible on the same page. The overview lists employer, role, start and end, with one row per role in the order written in `experience`. It uses the existing data and omits descriptions, bullets and tags. On narrow screens, each row stacks into employer, role and period.
 
-**Details** contains the full CV, including About, Experience, Education and any other configured sections. These sections retain their existing names under the Details heading.
+In ModernResume, About, selected results and core competencies introduce the CV before the overview. **Details** contains the detailed job history, education and subsequent sections. In other themes the overview opens the page and the introductory sections appear under **Details**.
 
 Grouped roles use their own dates, without inheriting the employer's overall period. A start without an end means “Present”; other missing dates appear as “—”. Date precision is preserved. An empty or absent `experience` list hides the overview; the remaining CV content still appears.
 
@@ -383,7 +425,7 @@ Notes:
 
 ### Custom sections and role references
 
-Add `sections` to the CV data file for each language you publish. Give each section a title and list its entries in the order you want readers to see them. These sections appear after projects and before the optional skills and languages sections. The built-in `projects` field still works on its own.
+Add `sections` to the CV data file for each language you publish. Give each section a title and list its entries in the order you want readers to see them. By default these sections appear after projects. A section with `placement: highlights` appears once near the top of the CV. The built-in `projects` field still works on its own.
 
 ```yaml
 experience:
@@ -439,11 +481,12 @@ When turning off either download, deploy a fresh build directory or rebuild your
 
 | SolidResume data | JSON Resume output |
 | --- | --- |
-| Profile and contact | `basics` contains the name, headline, summary, author image and contacts. With shared contact items, `mailto:` supplies email, `tel:` supplies phone, `kind: website` supplies the URL and `kind: profile` adds a profile. With per-language contacts, profile email and URL take precedence over the contact block. Free-text locations appear in HTML and Markdown. |
-| Experience | Each role becomes a `work` entry with its employer, position, dates, summary and bullet points. Grouped roles retain their order and may overlap. Employer-wide dates and summaries appear in the full CV. |
+| Profile and contact | `basics` contains the name, headline, summary, author image and contacts. The About paragraph supplies `basics.summary`. With an introduction only, that line becomes the summary. With both present, the introduction is retained in `basics.custom.solidresume.intro`. With shared contact items, `mailto:` supplies email, `tel:` supplies phone, `kind: website` supplies the URL and `kind: profile` adds a profile. With per-language contacts, profile email and URL take precedence over the contact block. Free-text locations appear in HTML and Markdown. |
+| Experience | Each detailed role becomes a `work` entry with its employer, position and dates. Its description goes in `summary` and its bullet points in `highlights`. Entries from `earlier_experience` follow the detailed roles. Grouped roles retain their order and may overlap. Employer-wide dates and summaries appear in the full CV. |
 | Experience tags | Each work entry's `keywords` contains the employer's tags followed by the role's tags, with duplicates removed. Tags stay associated with work and are not added to the standalone `skills` list. |
 | Education and projects | The school maps to `institution` and the full degree label to `studyType`. Projects use `name`, `url` and `summary`. |
-| Skills and spoken languages | Each skill becomes a `skills` entry. Language names and levels map to `language` and `fluency`. |
+| Skills and spoken languages | Each standalone skill and core competency becomes a named `skills` entry. Each tag section becomes a named skill whose `keywords` contain its tags. Language names and levels map to `language` and `fluency`. |
+| Selected results | Sections marked `placement: highlights` retain their titles and entries in `custom.solidresume.highlights`. A result with `kind: work-highlight` also appears under its linked job. |
 
 Dates retain their original year, month or day precision. Omit `end` for an ongoing role. If a populated end date is unrecognizable, the export reports the source field and stops, so a finished role cannot be published as current. Use absolute URLs for external profiles and project links.
 
@@ -457,7 +500,7 @@ Set `kind` on a section to classify all its entries, or on one entry to override
 | `award` | An `awards` entry with the title, date, summary and the context as the awarding organization. |
 | `certificate` | A `certificates` entry with the name, date, summary, first link and the context as the issuer. |
 | `work-highlight` | Appends the title and optional summary to the linked role's `highlights`. This kind requires a `role_ref`. |
-| `free` (default) | Publishes the entry in HTML, print and Markdown only. Use it on an entry to opt out of an inherited kind. |
+| `free` (default) | Publishes the entry in HTML, print and Markdown. A section with `placement: highlights` also retains its entries in the JSON extension described above. Use `free` on an entry to opt out of an inherited kind. |
 
 Run `HUGO_PARAMS_JSONRESUMEREPORT=true hugo` for an export report. Hugo lists the section and entry titles left out of each language’s JSON file as build warnings. Regular builds can use `--panicOnWarning` with reporting off. Role links, section layouts, and additional supporting links belong to the full CV. Keep editing the SolidResume source files to preserve those details.
 

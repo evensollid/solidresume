@@ -34,6 +34,12 @@ other = "Markdown"
 [about]
 other = "Um"
 
+[core_competencies]
+other = "Lykilhæfni"
+
+[earlier_experience]
+other = "Fyrri störf"
+
 [experience]
 other = "Reynsla"
 

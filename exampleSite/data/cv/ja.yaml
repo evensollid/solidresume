@@ -1,41 +1,57 @@
 profile:
   name: "ピーター・ギボンズ"
-  role: "ソフトウェアエンジニア（TPSレポート嫌い）"
+  role: "ソフトウェアエンジニア"
   location: "テキサス州オースティン"
-  summary: >
-    成果志向のエンジニア。不要な官僚主義を取り除き、プロセスを簡素化し、
-    あらゆる手段でホッチキスを守ることを信条とする。
+  intro: "職場の事務作業を減らすためのツールを開発しています。"
+  summary: "イニテックとイニトロードで、報告書を提出する社員やプリンタの修理担当者と仕事をしてきました。現場で手順を一緒にたどると、省ける作業が見えてきます。"
+
+core_competencies:
+  - "報告業務の自動化"
+  - "既存業務システムの保守"
+  - "オフィス機器の障害調査"
 
 experience:
   - company: "イニテック (Initech)"
     start: "1999-01"
     end: "2001-05"
-    summary: >
-      重要なY2K対応やTPSレポート表紙の標準化に貢献。
-    tags: ["プロセス簡素化"]
+    tags: ["業務改善"]
     roles:
       - role: "ソフトウェアエンジニア"
         start: "1999-01"
         end: "2001-05"
+        summary: "西暦2000年への移行期に社内報告システムの保守を担当。"
         bullets:
-          - "不要な土曜出勤を廃止し、週末の業務負荷を最適化。"
-        tags: ["Go", "Hugo"]
+          - "12月の取引データを1月の日付で再処理し、給与計算の前に年をまたぐ日付の不具合を検出。"
+          - "土曜に行っていた照合作業を通常の夜間バッチに移行。"
+        tags: ["Perl", "SQL"]
       - role: "プリンタ紙詰まり対策ワーキンググループ座長"
         id: "initech-printers"
         start: "2000-01"
         end: "2000-06"
-        summary: "TPSレポートの業務と並行して、繰り返し発生する紙詰まりの状況を調査。"
-        tags: ["プリンタ撤去"]
+        summary: "開発業務と並行して、頻発する紙詰まりの原因調査を半年間指揮。"
+        bullets:
+          - "修理記録と試し刷りの結果を照合し、給紙ローラーの摩耗を特定。"
+        tags: ["故障診断"]
   - company: "イニトロード (Initrode)"
     role: "ジュニアデベロッパー"
     id: "initrode-developer"
     start: "1997-06"
     end: "1998-12"
-    summary: >
-      エンタープライズ統合やコーヒーマシン稼働率向上の取り組みを支援。
+    summary: "各支店がTPSレポートの提出に使う社内フォームを保守。"
     bullets:
-      - "堅牢な表紙添付リマインダーシステムを実装。"
-      - "プリンタによる怒りの発生件数を42%削減。"
+      - "提出フォームに表紙の有無を確認する機能を追加。"
+
+earlier_experience:
+  - role: "大学コンピュータ室のアシスタント"
+    company: "サウスウエスト・テキサス州立大学"
+    start: "1994"
+    end: "1997-05"
+
+tag_sections:
+  - title: "ツール"
+    tags: ["Perl", "SQL", "Unixシェル"]
+  - title: "手法"
+    tags: ["回帰テスト", "根本原因分析"]
 
 education:
   - school: "サウスウエスト・テキサス州立大学"
@@ -46,10 +62,7 @@ education:
 projects:
   - name: "TPS Cover Sheet Generator"
     url: "https://example.com/tps"
-    summary: "すべてのTPSレポートに準拠した表紙を付けるためのCLI/ウェブユーティリティ。"
-  - name: "Printer Jam Predictor"
-    url: "https://example.com/pjp"
-    summary: "紙詰まりリスクを（やや疑わしい精度で）予測するナイーブベイズモデル。"
+    summary: "報告書番号と部署名からTPSレポートの表紙を作成。"
 
 sections:
   - title: "講演・ワークショップ"
@@ -57,29 +70,22 @@ sections:
       - title: "「PC LOAD LETTER」ってどういう意味？"
         date: "2000-04"
         context: "イニテック社内のランチ勉強会"
-        summary: "3階のプリンタを借りて、用紙切れと紙詰まりの見分け方を実演。"
+        summary: "3階のプリンタを使い、用紙切れと紙詰まりの見分け方を実演。"
         kind: "talk"
         role_ref: "initech-printers"
-      - title: "壊れたプリンタ、持ち寄って直そう"
-        date: "2002"
-        context: "オースティンのボランティア修理教室"
-        summary: "近所の人たちが持ち寄ったプリンタで、給紙ローラーの掃除や古くなったベルトの交換を手伝った。"
-  - title: "手引き"
-    entries:
-      - title: "1枚でわかるプリンタの搬送経路"
-        summary: "引退したオフィスプリンタの断面図を描き、自分で掃除できるローラーに印を付けた。修理教室では作業台ごとに1枚ずつ置いて使った。"
   - title: "主な成果"
-    layout: list
+    placement: highlights
+    kind: work-highlight
     entries:
       - title: "表紙のリマインダーを8回から1回に削減"
-        summary: "TPSレポートの表紙について何度も回覧していた社内メモを廃止し、提出時に一度だけ確認する仕組みを導入。"
-        kind: "work-highlight"
+        summary: "TPSレポートの表紙について8回届いていた社内通知を、提出時の確認1回に集約。"
         role_ref: "initrode-developer"
-      - title: "プリンタ12台が復活"
-        summary: "修理教室で最も多かった不具合は給紙ローラーの空回り。どのプリンタも、持ち帰る前に10枚連続で印刷できることを確認した。"
+      - title: "プリンタ12台が復旧"
+        summary: "修理後はどのプリンタも10枚連続で印刷できることを確認して各部署に返却。"
+        role_ref: "initech-printers"
 
 spoken_languages:
   - name: "英語"
     level: "母語"
   - name: "ノルウェー語"
-    level: "あいさつ程度"
+    level: "初級"

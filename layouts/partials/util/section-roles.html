@@ -28,6 +28,11 @@
         {{- errorf "SolidResume: unknown section layout %q in %s. Use entries or list." . $source -}}
       {{- end -}}
     {{- end -}}
+    {{- with .placement -}}
+      {{- if ne . "highlights" -}}
+        {{- errorf "SolidResume: unknown section placement %q in %s. Use highlights or omit placement." . $source -}}
+      {{- end -}}
+    {{- end -}}
   {{- end -}}
   {{- $section := .title -}}
   {{- range .entries -}}

@@ -1,0 +1,4 @@
+<ul class="{{ .class }}" role="list">
+  {{/* Keep word boundaries when extracting text from minified HTML. */}}
+  {{ range $i, $tag := .items }}<li>{{ if $i }}&thinsp;{{ end }}{{ $tag }}</li>{{ end }}
+</ul>

@@ -5,7 +5,7 @@
 
 <title>{{ $fullTitle }}</title>
 <link rel="canonical" href="{{ .Permalink }}">
-{{ with or $description (strings.TrimSpace ($cv.profile.summary | default "")) }}
+{{ with or $description (strings.TrimSpace ($cv.profile.summary | default "")) $cv.profile.intro }}
   <meta name="description" content="{{ . }}">
   <meta property="og:description" content="{{ . }}">
 {{ end }}
@@ -15,4 +15,6 @@
 <meta property="og:url" content="{{ .Permalink }}">
 {{ if findRE `^[a-z]{2,3}-[A-Z]{2}$` $lang.Locale }}<meta property="og:locale" content="{{ replace $lang.Locale "-" "_" }}">{{ end }}
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#0b5fff">
+{{ $palette := (index hugo.Data.themes (.Site.Params.themes.default | default "auto")) | default dict }}
+{{ with $palette.dark_tokens.hero_bg }}<meta name="theme-color" media="(prefers-color-scheme: dark)" content="{{ . }}">{{ end }}
+<meta name="theme-color" content="{{ $palette.tokens.hero_bg | default "#0b5fff" }}">

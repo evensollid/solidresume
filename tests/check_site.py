@@ -146,7 +146,7 @@ class SiteTests(unittest.TestCase):
             "#### Leder for arbeidsgruppen mot papirstopp", "2000-01 – 2000-06",
             "### Initrode", "#### Juniorutvikler", "## Utdanning", "1993 – 1997",
             "## Prosjekter", "https://example.com/tps", "Prosessforenkling",
-            "Go · Hugo", "Printer-sanering", "## Språk", "- Engelsk — Morsmål", "## Kontakt",
+            "Perl · SQL", "Feilsøking", "## Språk", "- Engelsk — Morsmål", "## Kontakt",
         ):
             self.assertIn(text, markdown)
         self.assertEqual(sum("peter.gibbons@example.com" in line for line in markdown.splitlines()), 1)
@@ -170,34 +170,43 @@ class SiteTests(unittest.TestCase):
                 self.assertEqual(resume["meta"]["language"], path or "en")
                 self.assertIn(role, [job["position"] for job in resume["work"]])
                 section_ids = [attrs.get("id") for attrs in page.attributes("section")]
-                self.assertEqual(section_ids[:2], ["employment-history", "cv-details"])
-                history = Page(self.output / path / "index.html", section_id="employment-history")
-                self.assertEqual(len(history.attributes("li")), 3)
-                if path in ("", "nb"):
-                    self.assertEqual(history.content[0], "Oversikt" if path == "nb" else "Overview")
-                    details = Page(self.output / path / "index.html", section_id="cv-details")
-                    self.assertEqual(details.content[0], "Detaljer" if path == "nb" else "Details")
-                    experience = Page(self.output / path / "index.html", section_id="experience")
-                    self.assertEqual(experience.content[0], "Erfaring" if path == "nb" else "Experience")
+                self.assertNotIn("employment-history", section_ids)
+                self.assertNotIn("cv-details", section_ids)
+                self.assertLess(section_ids.index("about"), section_ids.index("core-competencies"))
+                self.assertLess(section_ids.index("core-competencies"), section_ids.index("experience"))
+                self.assertLess(section_ids.index("experience"), section_ids.index("earlier-experience"))
                 self.assertIn("application/ld+json", [s.get("type") for s in page.attributes("script")])
                 self.assertIn(heading, page.content)
                 reference = next(a for a in page.attributes("a") if a["href"] == "#role-initech-printers")
                 self.assertIn(role, reference["aria-label"])
                 markdown = (self.output / path / "resume.md").read_text(encoding="utf-8")
                 self.assertIn(role, markdown.split("## " + heading)[1])
-                self.assertNotIn("skills", resume)
-                self.assertFalse(any(section.get("id") == "skills" for section in page.attributes("section")))
-        self.assertNotIn("## Ferdigheter", (self.output / "nb/resume.md").read_text())
+                selected, = resume["custom"]["solidresume"]["highlights"]
+                self.assertEqual(len(selected["entries"]), 2)
+                self.assertEqual(len(resume["work"]), 4)
+                intro = resume["basics"]["custom"]["solidresume"]["intro"]
+                self.assertNotEqual(intro, resume["basics"]["summary"])
+                for exported in (markdown, " ".join(page.content)):
+                    self.assertLess(exported.index(intro), exported.index(resume["basics"]["summary"]))
+                    self.assertEqual(exported.count(selected["title"]), 1)
+                    self.assertLess(exported.index(selected["title"]), exported.index(resume["work"][0]["summary"]))
+                    for entry in selected["entries"]:
+                        self.assertEqual(exported.count(entry["title"]), 1)
+                    for job in resume["work"][:-1]:
+                        self.assertIn(job["summary"], exported)
+                        self.assertIn(job["highlights"][0], exported)
+                    self.assertIn(resume["work"][-1]["position"], exported)
+                self.assertTrue(any("selected-results" in attrs.get("class", "").split()
+                                    for _, attrs in page.elements))
         for path, label in [("nb", "jan. 1999"), ("ja", "1999年1月")]:
-            for section in ("employment-history", "experience"):
-                with self.subTest(language=path, section=section):
-                    page = Page(self.output / path / "index.html", section_id=section)
-                    self.assertEqual(page.content.count(label), 1)
-                    self.assertEqual(sum(t["datetime"] == "1999-01" for t in page.attributes("time")), 1)
+            with self.subTest(language=path):
+                page = Page(self.output / path / "index.html", section_id="experience")
+                self.assertEqual(page.content.count(label), 1)
+                self.assertEqual(sum(t["datetime"] == "1999-01" for t in page.attributes("time")), 1)
         en = json.loads((self.output / "resume.json").read_text())
         version = json.loads((ROOT / "tests/package.json").read_text())["devDependencies"]["@jsonresume/schema"]
         self.assertEqual(en["$schema"], f"https://cdn.jsdelivr.net/npm/@jsonresume/schema@{version}/schema.json")
-        self.assertEqual(en["basics"]["label"], "Software Engineer (TPS Reports Averse)")
+        self.assertEqual(en["basics"]["label"], "Software Engineer")
         self.assertEqual(en["basics"]["image"], BASE_URL + "img/pgibbons.jpg")
         self.assertNotIn("location", en["basics"])
         self.assertEqual(en["education"], [{
@@ -206,12 +215,56 @@ class SiteTests(unittest.TestCase):
         }])
         self.assertEqual(en["projects"][0], {
             "name": "TPS Cover Sheet Generator", "url": "https://example.com/tps",
-            "summary": "CLI + web utility to ensure every TPS report has a compliant cover sheet.",
+            "summary": "Generates a cover sheet from the report number and department.",
         })
         self.assertEqual(en["languages"][0], {"language": "English", "fluency": "Native"})
-        self.assertEqual(en["work"][0]["keywords"], ["Process Simplification", "Go", "Hugo"])
-        self.assertEqual(en["work"][1]["keywords"], ["Process Simplification", "Printer Decommissioning"])
+        self.assertEqual(en["work"][0]["keywords"], ["Process Simplification", "Perl", "SQL"])
+        self.assertEqual(en["work"][1]["keywords"], ["Process Simplification", "Fault diagnosis"])
         self.assertNotIn("keywords", en["work"][2])
+        self.assertEqual(en["work"][-1], {"position": "Computer lab assistant", "name": "Southwest Texas State University",
+                                          "startDate": "1994", "endDate": "1997-05"})
+        self.assertIn({"name": "Automating reporting workflows"}, en["skills"])
+        self.assertIn({"name": "Tools", "keywords": ["Perl", "SQL", "Unix shell"]}, en["skills"])
+
+    def test_intro_and_selected_results_with_optional_overview(self):
+        site = self.standalone()
+        with (site / "hugo.toml").open("a") as config:
+            config.write('[params]\njsonResume = true\nemploymentHistory = true\n'
+                         '[params.themes]\ndefault = "modernresume"\n')
+        cv = {
+            "profile": {"name": "Alex", "intro": "I maintain the city archives.",
+                        "links": [{"label": "Portfolio", "url": "https://alex.example/"}]},
+            "experience": [{"role": "Archivist", "company": "City Library", "start": "2018"}],
+            "sections": [{"title": "Selected work", "placement": "highlights",
+                          "entries": [{"title": "Opened the photo archive"}]}],
+            "tag_sections": [{"title": "Empty group", "tags": [" "]}],
+            "core_competencies": [],
+        }
+        (site / "data/cv/en.json").write_text(json.dumps(cv))
+        build = self.build(site)
+        self.assertEqual(build.returncode, 0, build.stdout)
+        page = Page(self.output / "index.html")
+        section_ids = [section.get("id") for section in page.attributes("section")]
+        for optional in ("about", "core-competencies", "earlier-experience"):
+            self.assertNotIn(optional, section_ids)
+        self.assertNotIn("Empty group", page.content)
+        self.assertLess(page.content.index("Selected work"), page.content.index("Overview"))
+        self.assertLess(page.content.index("Overview"), page.content.index("Details"))
+        intro = cv["profile"]["intro"]
+        self.assertEqual(page.descriptions(), [intro, intro])
+        self.assertLess(page.content.index("Portfolio"), page.content.index("Selected work"))
+        markdown = (self.output / "resume.md").read_text()
+        self.assertNotIn("## About", markdown)
+        self.assertLess(markdown.index("## Contact"), markdown.index("## Selected work"))
+        self.assertEqual(markdown.count("- **Opened the photo archive**"), 1)
+        self.assertLess(markdown.index("## Selected work"), markdown.index("## Experience"))
+        resume = json.loads((self.output / "resume.json").read_text())
+        self.assertEqual(resume["basics"]["summary"], intro)
+        self.assertEqual(resume["custom"]["solidresume"]["highlights"], [
+            {"title": "Selected work", "entries": [{"title": "Opened the photo archive"}]},
+        ])
+        self.assertNotIn("highlights", resume["work"][0])
+        self.assertNotIn("skills", resume)
 
     def test_multilingual_project_site(self):
         site = self.standalone()

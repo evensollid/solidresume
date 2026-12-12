@@ -34,6 +34,12 @@ other = "Markdown"
 [about]
 other = "关于"
 
+[core_competencies]
+other = "核心能力"
+
+[earlier_experience]
+other = "早期工作经历"
+
 [experience]
 other = "经历"
 

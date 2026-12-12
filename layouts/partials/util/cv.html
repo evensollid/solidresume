@@ -7,6 +7,7 @@
   {{- errorf "SolidResume: provide a non-empty profile.name in data/cv/%s.yaml (or .json or .toml) for language %q." . . -}}
   {{- $cv = dict -}}
 {{- end -}}
+{{- $cv = merge $cv (partial "util/presentation-fields.html" (dict "cv" $cv "lang" .)) -}}
 {{- $relations := partial "util/section-roles.html" (dict "cv" $cv "lang" .) -}}
 {{- if and (reflect.IsMap hugo.Data.contact) (isset hugo.Data.contact "items") -}}
   {{- $relations = merge $relations (partial "util/shared-contact.html" (dict "items" hugo.Data.contact.items "lang" .)) -}}
@@ -15,6 +16,14 @@
 {{- $relations = merge $relations (dict "contact" $contact) -}}
 {{- if not $relations.hasSharedContact -}}
   {{- $legacy := partial "util/legacy-contact.html" (dict "cv" $cv "primaryEmail" $contact.email) -}}
-  {{- $relations = merge $relations (dict "legacyContact" $legacy) -}}
+  {{- if eq site.Params.themes.default "modernresume" -}}
+    {{- $items := slice -}}
+    {{- with $legacy.email }}{{ $items = $items | append (dict "label" . "url" (print "mailto:" .)) }}{{ end -}}
+    {{- range $legacy.links }}{{ $items = $items | append (merge . (dict "kind" "profile")) }}{{ end -}}
+    {{- with $legacy.details }}{{ $items = $items | append . }}{{ end -}}
+    {{- $relations = merge $relations (dict "contactItems" $items) -}}
+  {{- else -}}
+    {{- $relations = merge $relations (dict "legacyContact" $legacy) -}}
+  {{- end -}}
 {{- end -}}
 {{- return (merge (dict "_solidresume" $relations) $cv) -}}

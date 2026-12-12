@@ -1,0 +1,14 @@
+{{- $items := slice -}}
+{{- if ne .items nil -}}
+  {{- if reflect.IsSlice .items -}}
+    {{- range .items -}}
+      {{- if ne (printf "%T" .) "string" -}}
+        {{- errorf "SolidResume: %s must be a list of text labels." $.field -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $items = partial "util/experience-tags.html" .items -}}
+  {{- else -}}
+    {{- errorf "SolidResume: %s must be a list of text labels." .field -}}
+  {{- end -}}
+{{- end -}}
+{{- return $items -}}

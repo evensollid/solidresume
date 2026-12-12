@@ -3,6 +3,8 @@
 {{- $formats := partial "util/export-formats.html" . -}}
 {{- $translations := .Site.Home.AllTranslations -}}
 {{- $theme := .Site.Params.themes.default | default "auto" -}}
+{{- $modern := eq $theme "modernresume" -}}
+{{- $header := dict "cv" $cv "page" . "modern" $modern -}}
 <!doctype html>
 <html lang="{{ $lang.Locale }}"{{ with $lang.Direction }} dir="{{ . }}"{{ end }}{{ if index hugo.Data.themes $theme }} data-theme="{{ $theme }}"{{ end }}>
 <head>
@@ -18,6 +20,10 @@
   {{ $themes := resources.Get "css/themes.css" | resources.ExecuteAsTemplate "css/themes.gen.css" . | minify | fingerprint }}
   <link rel="stylesheet" href="{{ $themes.RelPermalink }}" integrity="{{ $themes.Data.Integrity }}" />
 
+  {{ if $modern }}
+    {{ $modernCSS := resources.Get "css/modernresume.css" | minify | fingerprint }}
+    <link rel="stylesheet" href="{{ $modernCSS.RelPermalink }}" integrity="{{ $modernCSS.Data.Integrity }}" />
+  {{ end }}
   {{ $print := resources.Get "css/print.css" | minify | fingerprint }}
   <link rel="stylesheet" href="{{ $print.RelPermalink }}" integrity="{{ $print.Data.Integrity }}" media="print" />
 
@@ -35,45 +41,9 @@
   {{- end -}}
 </head>
 <body>
+  {{ if $modern }}{{ partial "cv-header.html" $header }}{{ end }}
   <main class="container">
-    <header>
-      {{ if gt (len $translations) 1 }}
-      <nav class="lang-switcher" aria-label="{{ i18n "languages" }}">
-        {{ range $i, $page := $translations }}
-          {{ $label := or $page.Language.Label $page.Language.Name }}
-          {{ if eq $page.Language.Name $lang.Name }}
-            <span class="current-lang" aria-current="page">{{ $label }}</span>
-          {{ else }}
-            <a href="{{ $page.Permalink }}" lang="{{ $page.Language.Locale }}" hreflang="{{ $page.Language.Locale }}">{{ $label }}</a>
-          {{ end }}
-          {{ if lt (add $i 1) (len $translations) }} · {{ end }}
-        {{ end }}
-      </nav>
-      {{ end }}
-
-      <div>
-        <h1>{{ $cv.profile.name }}</h1>
-        {{ if or $cv.profile.role $cv.profile.location }}
-        <div class="meta">
-          {{ with $cv.profile.role }}{{ . }}{{ end }}{{ if and $cv.profile.role $cv.profile.location }} · {{ end }}
-          {{ with $cv.profile.location }}{{ . }}{{ end }}
-        </div>
-        {{ end }}
-        {{ if $cv._solidresume.hasSharedContact }}
-          {{ with $cv._solidresume.contactItems }}{{ partial "contact-items.html" . }}{{ end }}
-        {{ else }}
-          {{ with $cv._solidresume.legacyContact.email }}<a href="mailto:{{ . }}"{{ if not $cv._solidresume.legacyContact.details }} id="contact"{{ end }}>{{ . }}</a>{{ end }}
-        {{ end }}
-      </div>
-
-      {{ with .Site.Params.author.image }}
-        {{ $image := . }}
-        {{ if not (or (urls.Parse $image).Host (hasPrefix $image (relURL ""))) }}
-          {{ $image = strings.TrimPrefix "/" $image | relURL }}
-        {{ end }}
-        <img src="{{ $image }}" alt="{{ $cv.profile.name }}" class="author-img" />
-      {{ end }}
-    </header>
+    {{ if not $modern }}{{ partial "cv-header.html" $header }}{{ end }}
 
     {{ partial "theme-guard.html" . }}
 

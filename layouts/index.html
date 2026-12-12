@@ -9,26 +9,16 @@
   {{ $entryOpen := printf "<h%d class=\"cv-entry-heading\">" $entryLevel | safeHTML }}
   {{ $entryClose := printf "</h%d>" $entryLevel | safeHTML }}
 
+  {{ $modern := eq .Site.Params.themes.default "modernresume" }}
+  {{ $front := dict "cv" $cv "headingLevel" (cond $modern 2 $sectionLevel) }}
+  {{ if $modern }}{{ partial "profile-sections.html" $front }}{{ end }}
   {{ if $showHistory }}
     {{ partial "employment-history.html" $cv.experience }}
     <section class="cv-details" id="cv-details" aria-labelledby="cv-details-heading">
       <h2 id="cv-details-heading">{{ i18n "employment_history_details" }}</h2>
   {{ end }}
 
-  {{ $links := $cv._solidresume.legacyContact.links }}
-  {{ if or $cv.profile.summary $links }}
-  <section class="section" id="about">
-    {{ $sectionOpen }}{{ i18n "about" }}{{ $sectionClose }}
-    {{ with $cv.profile.summary }}<p>{{ . }}</p>{{ end }}
-    {{ with $links }}
-      <p{{ if not (or $cv._solidresume.legacyContact.email $cv._solidresume.legacyContact.details) }} id="contact"{{ end }}>
-        {{ range $i, $l := . }}
-          <a href="{{ $l.url }}" rel="me">{{ $l.label }}</a>{{ if lt (add $i 1) (len $links) }} · {{ end }}
-        {{ end }}
-      </p>
-    {{ end }}
-  </section>
-  {{ end }}
+  {{ if not $modern }}{{ partial "profile-sections.html" $front }}{{ end }}
 
   {{ with $cv.experience }}
   <section class="section" id="experience">
@@ -36,6 +26,22 @@
     {{ range . }}
       {{ partial "experience-employer.html" (dict "employer" . "headingLevel" $entryLevel) }}
     {{ end }}
+  </section>
+  {{ end }}
+
+  {{ with $cv.earlier_experience }}
+  <section class="section" id="earlier-experience">
+    {{ $sectionOpen }}{{ i18n "earlier_experience" }}{{ $sectionClose }}
+    <ul class="earlier-roles" role="list">
+      {{ range . }}
+        <li>
+          <div class="earlier-position">
+            {{ with .role }}<strong>{{ . }}</strong>{{ end }}{{ if and .company .role }} · {{ end }}{{ with .company }}<span class="earlier-company">{{ . }}</span>{{ end }}
+          </div>
+          {{ partial "experience-period.html" . }}
+        </li>
+      {{ end }}
+    </ul>
   </section>
   {{ end }}
 
@@ -70,29 +76,23 @@
   {{ end }}
 
   {{ range $cv.sections }}
-    {{ if .entries }}
-    <section class="section cv-section">
-      {{ $sectionOpen }}{{ .title }}{{ $sectionClose }}
-      {{ $list := eq .layout "list" }}
-      {{ if $list }}<ul class="section-entry-list">{{ end }}
-      {{ range .entries }}
-        {{ if $list }}<li class="section-entry">{{ else }}<div class="section-entry{{ if .date }} section-entry-dated{{ end }}">{{ end }}
-          {{ partial "section-entry.html" (dict "entry" . "roles" $cv._solidresume.roles "list" $list "headingLevel" $entryLevel) }}
-        {{ if $list }}</li>{{ else }}</div>{{ end }}
-      {{ end }}
-      {{ if $list }}</ul>{{ end }}
-    </section>
+    {{ if ne .placement "highlights" }}
+      {{ partial "cv-section.html" (dict "section" . "roles" $cv._solidresume.roles "headingLevel" $sectionLevel) }}
     {{ end }}
+  {{ end }}
+
+  {{ range $cv.tag_sections }}
+    <section class="section tag-section">
+      {{ $sectionOpen }}{{ .title }}{{ $sectionClose }}
+      {{ partial "tag-list.html" (dict "items" .tags "class" "skills-list") }}
+    </section>
   {{ end }}
 
   {{ with $cv.skills }}
   {{ if gt (len .) 0 }}
   <section class="section" id="skills">
     {{ $sectionOpen }}{{ i18n "skills" }}{{ $sectionClose }}
-    <ul class="skills-list" role="list">
-      {{/* Retain a word boundary in plain-text extraction after HTML minification. */}}
-      {{ range $i, $skill := . }}<li>{{ if $i }}&thinsp;{{ end }}{{ $skill }}</li>{{ end }}
-    </ul>
+    {{ partial "tag-list.html" (dict "items" . "class" "skills-list") }}
   </section>
   {{ end }}
   {{ end }}

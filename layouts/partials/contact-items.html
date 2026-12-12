@@ -7,7 +7,9 @@
         {{- if hasPrefix (lower .url) "tel:" -}}
           {{- $showAddress = ne (replaceRE `[() .-]` "" .label) (replaceRE `[() .-]` "" $address) -}}
         {{- end -}}
-        <a href="{{ .url | safeURL }}"{{ if eq .kind "profile" }} rel="me"{{ end }}{{ if $showAddress }} data-print-address="{{ $address }}"{{ end }}>
+        {{- $href := .url -}}
+        {{- if hasPrefix (lower $href) "tel:" }}{{ $href = $href | safeURL }}{{ end -}}
+        <a href="{{ $href }}"{{ if eq .kind "profile" }} rel="me"{{ end }}{{ if $showAddress }} data-print-address="{{ $address }}"{{ end }}>
       {{- end -}}
       {{- with .icon }}{{ partialCached "contact-icon.html" . . }}{{ end -}}
       <span>{{ .label }}</span>

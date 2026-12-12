@@ -1,0 +1,33 @@
+{{- $cv := .cv -}}
+{{- $level := .headingLevel -}}
+{{- $sectionOpen := printf "<h%d class=\"section-title\">" $level | safeHTML -}}
+{{- $sectionClose := printf "</h%d>" $level | safeHTML -}}
+{{- $links := $cv._solidresume.legacyContact.links -}}
+{{- $summary := strings.TrimSpace ($cv.profile.summary | default "") -}}
+{{ if or $summary $links }}
+<section class="section" id="about">
+  {{ $sectionOpen }}{{ i18n "about" }}{{ $sectionClose }}
+  {{ range split (replace $summary "\r\n" "\n") "\n\n" }}
+    {{ with strings.TrimSpace . }}<p>{{ . }}</p>{{ end }}
+  {{ end }}
+  {{ with $links }}
+    <p{{ if not (or $cv._solidresume.legacyContact.email $cv._solidresume.legacyContact.details) }} id="contact"{{ end }}>
+      {{ range $i, $l := . }}
+        <a href="{{ $l.url }}" rel="me">{{ $l.label }}</a>{{ if lt (add $i 1) (len $links) }} · {{ end }}
+      {{ end }}
+    </p>
+  {{ end }}
+</section>
+{{ end }}
+
+{{ range $cv.sections }}
+  {{ if eq .placement "highlights" }}
+    {{ partial "cv-section.html" (dict "section" . "roles" $cv._solidresume.roles "headingLevel" $level) }}
+  {{ end }}
+{{ end }}
+{{ with $cv.core_competencies }}
+<section class="section" id="core-competencies">
+  {{ $sectionOpen }}{{ i18n "core_competencies" }}{{ $sectionClose }}
+  {{ partial "tag-list.html" (dict "items" . "class" "competency-list") }}
+</section>
+{{ end }}

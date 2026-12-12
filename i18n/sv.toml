@@ -34,6 +34,12 @@ other = "Markdown"
 [about]
 other = "Om"
 
+[core_competencies]
+other = "Kärnkompetenser"
+
+[earlier_experience]
+other = "Tidigare erfarenhet"
+
 [experience]
 other = "Erfarenhet"
 

@@ -1,0 +1,15 @@
+{{- $section := .section -}}
+{{- $promoted := eq $section.placement "highlights" -}}
+{{- $list := or $promoted (eq $section.layout "list") -}}
+{{ with $section.entries }}
+<section class="section cv-section{{ if $promoted }} selected-results{{ end }}">
+  {{ printf "<h%d class=\"section-title\">" $.headingLevel | safeHTML }}{{ $section.title }}{{ printf "</h%d>" $.headingLevel | safeHTML }}
+  {{ if $list }}<ul class="section-entry-list{{ if $promoted }} result-list{{ end }}" role="list">{{ end }}
+  {{ range . }}
+    {{ if $list }}<li class="section-entry">{{ else }}<div class="section-entry{{ if .date }} section-entry-dated{{ end }}">{{ end }}
+      {{ partial "section-entry.html" (dict "entry" . "roles" $.roles "list" $list "headingLevel" (add $.headingLevel 1)) }}
+    {{ if $list }}</li>{{ else }}</div>{{ end }}
+  {{ end }}
+  {{ if $list }}</ul>{{ end }}
+</section>
+{{ end }}

@@ -1,0 +1,57 @@
+{{- $source := printf "data/cv/%s" .lang -}}
+{{- $fields := dict -}}
+{{- if ne .cv.profile.intro nil -}}
+  {{- if eq (printf "%T" .cv.profile.intro) "string" -}}
+    {{- $fields = dict "profile" (dict "intro" (strings.TrimSpace .cv.profile.intro)) -}}
+  {{- else -}}
+    {{- errorf "SolidResume: %s.profile.intro must be text." $source -}}
+  {{- end -}}
+{{- end -}}
+{{- if ne .cv.core_competencies nil -}}
+  {{- $items := partial "util/presentation-tags.html" (dict "items" .cv.core_competencies "field" (print $source ".core_competencies")) -}}
+  {{- $fields = merge $fields (dict "core_competencies" $items) -}}
+{{- end -}}
+{{- if ne .cv.tag_sections nil -}}
+  {{- $sections := slice -}}
+  {{- if not (reflect.IsSlice .cv.tag_sections) -}}
+    {{- errorf "SolidResume: %s.tag_sections must be a list." $source -}}
+  {{- else -}}
+    {{- range $i, $section := .cv.tag_sections -}}
+      {{- $field := printf "%s.tag_sections[%d]" $source $i -}}
+      {{- if not (reflect.IsMap $section) -}}
+        {{- errorf "SolidResume: %s must be a tag section with a title and tags." $field -}}
+        {{- continue -}}
+      {{- end -}}
+      {{- with partial "util/presentation-tags.html" (dict "items" $section.tags "field" (print $field ".tags")) -}}
+        {{- if and (eq (printf "%T" $section.title) "string") (strings.TrimSpace $section.title) -}}
+          {{- $sections = $sections | append (dict "title" (strings.TrimSpace $section.title) "tags" .) -}}
+        {{- else -}}
+          {{- errorf "SolidResume: provide a non-empty title for %s." $field -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $fields = merge $fields (dict "tag_sections" $sections) -}}
+{{- end -}}
+{{- if ne .cv.earlier_experience nil -}}
+  {{- $entries := slice -}}
+  {{- if not (reflect.IsSlice .cv.earlier_experience) -}}
+    {{- errorf "SolidResume: %s.earlier_experience must be a list." $source -}}
+  {{- else -}}
+    {{- range $i, $entry := .cv.earlier_experience -}}
+      {{- $field := printf "%s.earlier_experience[%d]" $source $i -}}
+      {{- if not (reflect.IsMap $entry) -}}
+        {{- errorf "SolidResume: %s must be an entry with a role or company." $field -}}
+        {{- continue -}}
+      {{- end -}}
+      {{- $labels := partial "json-resume/text-fields.html" (dict "role" $entry.role "company" $entry.company) -}}
+      {{- if not $labels -}}
+        {{- errorf "SolidResume: provide a non-empty role or company for %s." $field -}}
+        {{- continue -}}
+      {{- end -}}
+      {{- $entries = $entries | append (merge $labels (dict "start" $entry.start "end" $entry.end)) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $fields = merge $fields (dict "earlier_experience" $entries) -}}
+{{- end -}}
+{{- return $fields -}}

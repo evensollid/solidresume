@@ -34,6 +34,12 @@ other = "Markdown"
 [about]
 other = "Über mich"
 
+[core_competencies]
+other = "Kernkompetenzen"
+
+[earlier_experience]
+other = "Frühere Berufserfahrung"
+
 [experience]
 other = "Erfahrung"
 

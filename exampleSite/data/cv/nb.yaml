@@ -1,37 +1,57 @@
 profile:
   name: "Peter Gibbons"
-  role: "Programmerer (Allergisk mot TPS-skjema)"
+  role: "Programmerer"
   location: "Austin, Texas"
-  summary: >
-    Praktisk anlagt utvikler som liker å kutte unødig byråkrati, forenkle prosesser
-    og beskytte røde stiftemaskiner.
+  intro: "Jeg lager verktøy som gir folk mindre kontorarbeid."
+  summary: "Hos Initech og Initrode jobbet jeg sammen med dem som leverte rapporter og reparerte skrivere. Når jeg så hvordan de jobbet, fant vi ofte et ledd vi kunne sløyfe."
+
+core_competencies:
+  - "Automatisering av rapportering"
+  - "Vedlikehold av eldre fagsystemer"
+  - "Feilsøking på kontorutstyr"
 
 experience:
   - company: "Initech"
     start: "1999-01"
     end: "2001-05"
-    summary: >
-      Bidro til kritiske Y2K-tiltak og standardisering av forsideark for TPS-rapporter.
     tags: ["Prosessforenkling"]
     roles:
       - role: "Programmerer"
         start: "1999-01"
         end: "2001-05"
+        summary: "Vedlikeholdt rapporteringssystemet under overgangen til år 2000."
         bullets:
-          - "Optimaliserte helgearbeid ved å fjerne unødvendige lørdagsøkter"
-        tags: ["Go", "Hugo"]
+          - "Kjørte desembertransaksjoner med januardatoer for å avdekke årsskiftefeil før lønnskjøringen."
+          - "Flyttet en avstemming fra lørdag til den ordinære nattkjøringen."
+        tags: ["Perl", "SQL"]
       - role: "Leder for arbeidsgruppen mot papirstopp"
         id: "initech-printers"
         start: "2000-01"
         end: "2000-06"
-        summary: "Kartla gjentatte papirstopp ved siden av arbeidet med TPS-rapporter."
-        tags: ["Printer-sanering"]
+        summary: "Ledet et halvt års arbeid med gjentatte papirstopp ved siden av programmererjobben."
+        bullets:
+          - "Sammenlignet servicelogger og prøveutskrifter og fant slitte matevalser."
+        tags: ["Feilsøking"]
   - company: "Initrode"
     role: "Juniorutvikler"
     id: "initrode-developer"
     start: "1997-06"
     end: "1998-12"
-    summary: "Bisto med systemintegrasjoner og holdt kaffemaskinene i gang."
+    summary: "Vedlikeholdt skjemaene avdelingskontorene brukte til å levere TPS-rapporter."
+    bullets:
+      - "La inn en kontroll av forsiden i innleveringsskjemaet."
+
+earlier_experience:
+  - role: "Assistent på datasalen"
+    company: "Southwest Texas State University"
+    start: "1994"
+    end: "1997-05"
+
+tag_sections:
+  - title: "Verktøy"
+    tags: ["Perl", "SQL", "Unix-skall"]
+  - title: "Metoder"
+    tags: ["Regresjonstesting", "Årsaksanalyse"]
 
 education:
   - school: "Southwest Texas State University"
@@ -42,10 +62,7 @@ education:
 projects:
   - name: "TPS Cover Sheet Generator"
     url: "https://example.com/tps"
-    summary: "Verktøy for å sikre at alle TPS-rapporter har korrekt forside."
-  - name: "Printer Jam Predictor"
-    url: "https://example.com/pjp"
-    summary: "Enkel modell som forsøker å forutse papirstopp."
+    summary: "Lager en forside ut fra rapportnummer og avdeling."
 
 sections:
   - title: "Foredrag og verksteder"
@@ -53,26 +70,19 @@ sections:
       - title: "Hva betyr egentlig PC LOAD LETTER?"
         date: "2000-04"
         context: "Lunsjforedrag hos Initech"
-        summary: "Lånte skriveren fra tredje etasje for å vise forskjellen på tom papirskuff og papirstopp."
+        summary: "Brukte skriveren fra tredje etasje til å vise forskjellen på tom papirskuff og papirstopp."
         kind: "talk"
         role_ref: "initech-printers"
-      - title: "Ta med den ødelagte skriveren din"
-        date: "2002"
-        context: "Frivillig reparasjonsverksted i Austin"
-        summary: "Hjalp naboer med å rense matevalser og skifte slitte reimer på egne skrivere."
-  - title: "Veiledninger"
-    entries:
-      - title: "Papirbanen på ett ark"
-        summary: "Tegnet et tverrsnitt av en utrangert kontorskriver og merket valsene man kunne rense selv. Vi la et eksemplar på hver arbeidsbenk på reparasjonsverkstedet."
   - title: "Utvalgte resultater"
-    layout: list
+    placement: highlights
+    kind: work-highlight
     entries:
       - title: "Fra åtte påminnelser til én"
-        summary: "Erstattet rundskrivene om forsiden på TPS-rapporten med én påminnelse ved innlevering."
-        kind: "work-highlight"
+        summary: "Én påminnelse ved innlevering erstattet åtte rundskriv om forsiden på TPS-rapporten."
         role_ref: "initrode-developer"
       - title: "Tolv skrivere tilbake i bruk"
-        summary: "Det vanligste problemet på verkstedet var matevalser som glapp. Hver skriver måtte klare en prøveutskrift på ti sider før eieren tok den med hjem."
+        summary: "Hver reparerte skriver måtte klare en prøveutskrift på ti sider før avdelingen fikk den tilbake."
+        role_ref: "initech-printers"
 
 spoken_languages:
   - name: "Engelsk"

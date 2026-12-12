@@ -34,6 +34,12 @@ other = "Markdown"
 [about]
 other = "Tietoja"
 
+[core_competencies]
+other = "Ydinosaaminen"
+
+[earlier_experience]
+other = "Aiempi työkokemus"
+
 [experience]
 other = "Kokemus"
 

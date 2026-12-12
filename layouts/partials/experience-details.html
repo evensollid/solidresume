@@ -1,6 +1,6 @@
 {{ with .summary }}<p>{{ . }}</p>{{ end }}
 {{ with .bullets }}
-  <ul class="list">
+  <ul class="list result-list" role="list">
     {{ range . }}<li>{{ . }}</li>{{ end }}
   </ul>
 {{ end }}
