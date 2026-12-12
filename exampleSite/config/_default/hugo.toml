@@ -18,7 +18,7 @@ jsonResume = true
 employmentHistory = true
 
 [params.themes]
-default = "radix"
+default = "modernresume"
 
 [params.author]
 image = "img/pgibbons.jpg"

@@ -158,6 +158,7 @@ class SiteTests(unittest.TestCase):
         ]:
             with self.subTest(language=path):
                 page = Page(self.output / path / "index.html")
+                self.assertEqual(page.attributes("html")[0].get("data-theme"), "modernresume")
                 home = urljoin(BASE_URL, path + "/" if path else "")
                 self.check_export_links(self.output / path, home, True)
                 resume = json.loads((self.output / path / "resume.json").read_text())

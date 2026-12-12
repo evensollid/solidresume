@@ -187,18 +187,18 @@ header > div:has(.contact-items) { flex: 1; min-width: 0; }
   .container { margin: 1rem auto; }
 }
 
-/* Radix uses the body’s system font on screen and on paper. */
-html[data-theme="radix"] :is(h1, h2, .section-title) { font-family: inherit; }
+/* ModernResume shares Radix typography on screen and on paper. */
+html:is([data-theme="radix"], [data-theme="modernresume"]) :is(h1, h2, .section-title) { font-family: inherit; }
 @media screen {
-  html[data-theme="radix"] body { font-size: 1rem; line-height: 1.5; }
-  html[data-theme="radix"] h1 { font-size: 2.1875rem; line-height: 1.143; letter-spacing: -.01em; }
-  html[data-theme="radix"] :is(h3, .cv-entry-heading, .employer-title) { font-size: 1.25rem; line-height: 1.4; letter-spacing: -.005em; }
-  html[data-theme="radix"] :is(h2, .section-title) { font-size: 1.5rem; line-height: 1.25; letter-spacing: -.00625em; }
-  html[data-theme="radix"] :is(.role-title, .entry-title) {
+  html:is([data-theme="radix"], [data-theme="modernresume"]) body { font-size: 1rem; line-height: 1.5; }
+  html:is([data-theme="radix"], [data-theme="modernresume"]) h1 { font-size: 2.1875rem; line-height: 1.143; letter-spacing: -.01em; }
+  html:is([data-theme="radix"], [data-theme="modernresume"]) :is(h3, .cv-entry-heading, .employer-title) { font-size: 1.25rem; line-height: 1.4; letter-spacing: -.005em; }
+  html:is([data-theme="radix"], [data-theme="modernresume"]) :is(h2, .section-title) { font-size: 1.5rem; line-height: 1.25; letter-spacing: -.00625em; }
+  html:is([data-theme="radix"], [data-theme="modernresume"]) :is(.role-title, .entry-title) {
     font-size: 1rem;
     line-height: 1.5;
     letter-spacing: normal;
     font-weight: 600;
   }
-  html[data-theme="radix"] .meta { font-size: .875rem; line-height: 1.43; }
+  html:is([data-theme="radix"], [data-theme="modernresume"]) .meta { font-size: .875rem; line-height: 1.43; }
 }

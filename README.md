@@ -79,6 +79,7 @@ SolidResume supports multiple color palettes out of the box:
 - **Solarized Dark**
 - **Nord**
 - **Radix** (system typography with light and dark palettes)
+- **ModernResume** (Radix typography with its own light and dark palettes)
 
 Themes are data-driven (`/data/themes/*.yaml`) and can be extended with your own palettes. The theming system is integrated via Hugo Modules and can be customized in your site's configuration.
 
@@ -92,6 +93,8 @@ default = "auto"
 ```
 
 To use Radix, set `default = "radix"` in the same section. Its grayscale palette and blue links follow the reader's light or dark preference. The name, section headings, employers and role titles use one system font with a shared size scale.
+
+To use ModernResume, set `default = "modernresume"`. The [ModernResume palette](data/themes/modernresume.yaml) starts with the Radix colors. The example site previews this theme.
 
 Custom themes can also supply a `dark_tokens` mapping alongside `tokens`. The browser uses it on screens with a dark color preference. See the [Radix palette](data/themes/radix.yaml) for an example.
 
