@@ -17,6 +17,7 @@
   </nav>
   {{ end }}
 
+  {{ if .modern }}<div class="cv-profile">{{ end }}
   <div class="cv-identity">
     <h1>{{ $cv.profile.name }}</h1>
     {{ if or $cv.profile.role $cv.profile.location }}
@@ -26,8 +27,7 @@
     </div>
     {{ end }}
     {{ with $cv.profile.intro }}<p class="profile-intro">{{ . }}</p>{{ end }}
-    {{ with $cv._solidresume.contactItems }}{{ partial "contact-items.html" . }}{{ end }}
-    {{ with $cv._solidresume.legacyContact.email }}<a href="mailto:{{ . }}"{{ if not $cv._solidresume.legacyContact.details }} id="contact"{{ end }}>{{ . }}</a>{{ end }}
+    {{ if not .modern }}{{ partial "header-contact.html" $cv._solidresume }}{{ end }}
   </div>
 
   {{ with $page.Site.Params.author.image }}
@@ -37,5 +37,8 @@
     {{ end }}
     <img src="{{ $image }}" alt="{{ $cv.profile.name }}" class="author-img" />
   {{ end }}
-  {{ if .modern }}</div>{{ end }}
+  {{ if .modern }}
+    </div>
+    {{ partial "header-contact.html" $cv._solidresume }}
+  </div>{{ end }}
 </header>

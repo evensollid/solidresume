@@ -243,7 +243,7 @@ Place your avatar in `static/` and set:
 image = "img/author.jpg"  # path below static/ or a full URL
 ```
 
-The image renders in the header. A square image works best.
+ModernResume crops the image to a 4:5 portrait beside the name and introduction. Other themes crop it to a circle.
 
 ## Shared contact list
 

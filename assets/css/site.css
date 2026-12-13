@@ -165,18 +165,18 @@ header > div:has(.contact-items) { flex: 1; min-width: 0; }
 .contact-items a { color: var(--contact-accent, var(--accent)); }
 .contact-items a:focus-visible { outline: 2px solid currentColor; outline-offset: .15em; }
 @media screen and (max-width: 40rem) {
-  header:has(.contact-items) {
+  header:not(.cv-hero):has(.contact-items) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas: "languages languages" "name photo" "role photo" "contact contact";
     gap: 0 .75rem;
   }
-  header > div:has(.contact-items) { display: contents; }
-  header:has(.contact-items) .lang-switcher { grid-area: languages; }
-  header:has(.contact-items) h1 { grid-area: name; }
-  header:has(.contact-items) .meta { grid-area: role; }
-  header:has(.contact-items) .author-img { grid-area: photo; width: 4rem; height: 4rem; }
-  .contact-items { grid-area: contact; }
+  header:not(.cv-hero) > div:has(.contact-items) { display: contents; }
+  header:not(.cv-hero):has(.contact-items) .lang-switcher { grid-area: languages; }
+  header:not(.cv-hero):has(.contact-items) h1 { grid-area: name; }
+  header:not(.cv-hero):has(.contact-items) .meta { grid-area: role; }
+  header:not(.cv-hero):has(.contact-items) .author-img { grid-area: photo; width: 4rem; height: 4rem; }
+  header:not(.cv-hero) .contact-items { grid-area: contact; }
 }
 .lang-switcher { font-size: .9rem; width:100%; flex-basis:100%; order:-1; display:block; padding-bottom:.5rem; margin-bottom:.75rem; border-bottom:1px solid var(--border); }
 .lang-switcher .current-lang { color: var(--muted); cursor: default; }
