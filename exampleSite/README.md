@@ -18,7 +18,7 @@ Install Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is
 
 ## Preview
 
-Start the preview from the root of your SolidResume checkout on this branch.
+Start the preview from the root of your SolidResume checkout.
 
 ```bash
 cd exampleSite
@@ -35,4 +35,4 @@ For GitHub Pages, follow the [fork instructions](../README.md#publish-from-a-git
 hugo --minify --baseURL "https://example.org/my-cv/"
 ```
 
-To use the example as a standalone site, remove the local `replace` directive from its `go.mod`, then run `hugo mod get github.com/evensollid/SolidResume@v0.8.2` and `hugo mod tidy`.
+To use the example as a standalone site, remove the local `replace` directive from its `go.mod`, then run `hugo mod get github.com/evensollid/SolidResume@v0.9.0` and `hugo mod tidy`.
