@@ -72,18 +72,18 @@ Your site owns its address, content, languages and preferences. The module suppl
 
 ## ModernResume
 
-Every CV uses ModernResume. **Petrol** is the default palette, with a teal header on warm paper in light mode and pale turquoise accents on deep plum in dark mode. Three other palettes are available. **Skog** pairs forest green with olive neutrals, **Kobber** pairs copper brown with sand, and **Lavendel** uses violet and lavender. Each follows the reader’s light or dark preference. [Example site](exampleSite/README.md)
+Every CV uses ModernResume. **Petrol** is the default palette, with a teal header on warm paper in light mode and pale turquoise accents on deep plum in dark mode. **Skog** pairs forest green with olive neutrals, **Kobber** pairs copper brown with sand, and **Lavendel** uses violet and lavender. **Mono** uses neutral grays throughout, including the portrait and role highlights. Each follows the reader’s light or dark preference. [Example site](exampleSite/README.md)
 
-Choose a palette in your site’s `hugo.toml` under `[params]`. The accepted names are `petrol`, `skog`, `kobber` and `lavendel`.
+Choose a palette in your site’s `hugo.toml` under `[params]`. The accepted names are `petrol`, `skog`, `kobber`, `lavendel` and `mono`.
 
 ```toml
 [params]
 palette = "skog"
 ```
 
-To customize the colors, copy the selected palette file into the same path in your Hugo site. Edit `tokens` for light mode and `dark_tokens` for dark mode. The `hero_bg`, `hero_fg` and `hero_muted` values set the header colors. The `panel_bg`, `result_heading` and `result_marker` values control the selected results panel. [Petrol](data/themes/modernresume.yaml) · [Skog, Kobber and Lavendel](data/modernresume_palettes)
+To customize the colors, copy the selected palette file into the same path in your Hugo site. Edit `tokens` for light mode and `dark_tokens` for dark mode. The `hero_bg`, `hero_fg` and `hero_muted` values set the header colors. The `panel_bg`, `result_heading` and `result_marker` values control the selected results panel. [Petrol](data/themes/modernresume.yaml) · [Other palette files](data/modernresume_palettes)
 
-The palette colors come from three MIT-licensed projects. Petrol uses Rosé Pine, Skog and Kobber use Radix Colors, and Lavendel uses Catppuccin. [Rosé Pine palette](https://rosepinetheme.com/palette/) and [license](static/licenses/rose-pine.txt) · [Radix Colors](https://www.radix-ui.com/colors) and [license](static/licenses/radix-colors.txt) · [Catppuccin palette](https://catppuccin.com/palette/) and [license](static/licenses/catppuccin.txt)
+Mono was designed for SolidResume. The other palettes use colors from three MIT-licensed projects. Petrol uses Rosé Pine, Skog and Kobber use Radix Colors, and Lavendel uses Catppuccin. [Rosé Pine palette](https://rosepinetheme.com/palette/) and [license](static/licenses/rose-pine.txt) · [Radix Colors](https://www.radix-ui.com/colors) and [license](static/licenses/radix-colors.txt) · [Catppuccin palette](https://catppuccin.com/palette/) and [license](static/licenses/catppuccin.txt)
 
 ModernResume uses type sizes and line heights from Radix Themes 3.2.1 under the MIT license. [Radix typography](https://cdn.jsdelivr.net/npm/@radix-ui/themes@3.2.1/src/styles/tokens/typography.css) · [Bundled license](static/licenses/radix-themes.txt)
 
@@ -446,7 +446,7 @@ sections:
 - A title is enough for an entry. Add `date` for a dated row, `context` for the venue or publication, `summary` for a description, and `links` for recordings or supporting material. Dates use the same year, month or day precision as role dates. An undated entry uses the full text column.
 - Set `layout: list` for compact bullet points. A section with several dated or undated entries uses individual headings by default.
 - To link an entry to a role, put an `id` beside its `role` and copy that ID into the entry’s `role_ref`. This works for both a role under `roles` and a single role beside `company`. Use a unique string within each language file, such as `"initech-printers"`. Begin with a letter or digit. Subsequent characters may also include periods, underscores and hyphens. Hugo reports an error for a duplicate ID or an unresolved reference.
-- On screen, a chain icon beside an entry title jumps to the role and highlights its title in yellow. Clicking, tapping or scrolling elsewhere dismisses the highlight. Print, PDF and `resume.md` spell out the role and employer beneath the entry. An entry without a `role_ref` stands on its own.
+- On screen, a chain icon beside an entry title jumps to the role and highlights its title. Clicking, tapping or scrolling elsewhere dismisses the highlight. Print, PDF and `resume.md` spell out the role and employer beneath the entry. An entry without a `role_ref` stands on its own.
 
 ## JSON Resume export
 

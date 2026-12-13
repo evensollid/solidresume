@@ -6,7 +6,7 @@
   <fieldset id="preview-palette">
     <legend>{{ i18n "preview_palette" }}</legend>
     <div class="preview-palette-options">
-      {{- range slice "Petrol" "Skog" "Kobber" "Lavendel" }}
+      {{- range slice "Petrol" "Skog" "Kobber" "Lavendel" "Mono" }}
         {{- $slug := lower . }}
         {{- $palette := index $palettes $slug }}
         <label class="preview-palette-option">

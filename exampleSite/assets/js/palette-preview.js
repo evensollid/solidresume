@@ -20,7 +20,7 @@
 
   function applyPreview() {
     const root = document.documentElement;
-    root.dataset.previewPalette = palette.value;
+    root.dataset.palette = palette.value;
     root.dataset.previewMode = mode.value === "auto" ? (systemDark.matches ? "dark" : "light") : mode.value;
     const headerColor = getComputedStyle(root).getPropertyValue("--hero-bg").trim();
     for (const meta of themeColors) meta.content = headerColor;

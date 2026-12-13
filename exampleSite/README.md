@@ -6,7 +6,7 @@ The example imports the module from the parent checkout through a local `replace
 
 Each translation uses the ModernResume theme. A one-line introduction sits under Peter’s role. A short About section and two selected results introduce his work before the detailed job history. Follow a result’s role link to see where it happened. The example keeps the separate [employment overview](../README.md#employment-overview) turned off.
 
-Use the palette picker above the example CV to try Petrol, Skog, Kobber and Lavendel. Set the appearance to Light, Dark or System to follow your device. Your choices carry over when you switch languages in the same tab. The screenshots show the Norwegian CV with the default Petrol palette. [Desktop preview](screenshots/modernresume-desktop.png) · [Mobile preview](screenshots/modernresume-mobile.png) · [Configure your own CV](../README.md#modernresume)
+Use the palette picker above the example CV to try Petrol, Skog, Kobber, Lavendel and Mono. Choose Mono for a grayscale CV. Set the appearance to Light, Dark or System to follow your device. Your choices carry over when you switch languages in the same tab. The screenshots show the Norwegian CV with the default Petrol palette. [Desktop preview](screenshots/modernresume-desktop.png) · [Mobile preview](screenshots/modernresume-mobile.png) · [Configure your own CV](../README.md#modernresume)
 
 The three core competencies describe Peter’s main areas of work. Each recent role has a short description and specific accomplishments. His campus job takes one line in Earlier experience. Tools and methods have their own tag lists. A project and a lunchtime talk show how to include selected work. [CV fields](../README.md#cv-data-format)
 

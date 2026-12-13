@@ -56,6 +56,7 @@
   aspect-ratio: 4 / 5;
   border-radius: .5rem;
 }
+[data-palette="mono"] .author-img { filter: grayscale(1); }
 .cv-hero .contact-items {
   margin-block-start: 1.125rem;
   color: var(--hero-muted);
@@ -91,6 +92,10 @@
 .earlier-roles li + li { margin-block-start: .55rem; }
 
 @media screen {
+  [data-palette="mono"] .role-highlight .role-title-text {
+    background: var(--fg);
+    color: var(--bg);
+  }
   .cv-hero-inner, main.container {
     box-sizing: border-box;
     width: 100%;

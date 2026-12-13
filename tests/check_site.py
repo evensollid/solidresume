@@ -242,7 +242,8 @@ class SiteTests(unittest.TestCase):
                 self.assertIn("preview-mode", [select.get("id") for select in page.attributes("select")])
                 radios = [radio.get("value") for radio in page.attributes("input")
                           if radio.get("type") == "radio" and radio.get("name") == "palette"]
-                self.assertCountEqual(radios, ("petrol", "skog", "kobber", "lavendel"))
+                self.assertCountEqual(radios, ("petrol", "skog", "kobber", "lavendel", "mono"))
+                self.assertIn("Mono", page.content)
                 self.assertCountEqual([opt.get("value") for opt in page.attributes("option")],
                                       ("auto", "light", "dark"))
                 for caption in captions:
@@ -410,8 +411,10 @@ class SiteTests(unittest.TestCase):
                     paths = anchor.findall(".//{*}svg//{*}path")
                     self.assertTrue(any(path.get("d") for path in paths), f"Missing SVG path for {label}")
 
-    def check_modernresume_palette(self, page, light, dark):
-        self.assertEqual(page.attributes("html")[0].get("data-theme"), "modernresume")
+    def check_modernresume_palette(self, page, light, dark, *, palette="petrol"):
+        html = page.attributes("html")[0]
+        self.assertEqual(html.get("data-theme"), "modernresume")
+        self.assertEqual(html.get("data-palette"), palette)
         self.assertIn("cv-hero", page.attributes("header")[0]["class"].split())
         theme_colors = {meta.get("media"): meta["content"].lower() for meta in page.attributes("meta")
                         if meta.get("name") == "theme-color"}
@@ -427,6 +430,21 @@ class SiteTests(unittest.TestCase):
         self.assertRegex(styles, r"@media\s*screen\s+and\s*\(prefers-color-scheme:\s*dark\)\s*\{"
                                  rf"\s*:root\s*\{{[^}}]*--hero-bg:\s*{dark}\b")
         self.assertRegex(styles, r"@media\s*print\s*\{\s*\.cv-hero\s*\{[^}]*--hero-bg:\s*transparent\b")
+        if palette == "mono":
+            roles = {"bg", "fg", "muted", "accent", "border", "hero-bg", "hero-fg", "hero-muted",
+                     "panel-bg", "result-heading", "result-marker"}
+            gray_names = {"black", "dimgray", "gray", "darkgray", "silver", "lightgray",
+                          "gainsboro", "whitesmoke", "white"}
+            rules = re.findall(r":root\s*\{([^}]*--hero-bg:[^}]*)\}", styles)
+            self.assertEqual(len(rules), 2)
+            for rule in rules:
+                values = dict(re.findall(r"--([\w-]+):\s*([^;]+)", rule))
+                self.assertLessEqual(roles, values.keys())
+                for role in roles:
+                    color = values[role].strip().lower().replace("grey", "gray")
+                    # CSS hex colors have one or two digits per channel.
+                    if color not in gray_names:
+                        self.assertRegex(color, r"^#([0-9a-f]{1,2})\1\1$", role)
 
     def test_modernresume_styles_from_module_archive(self):
         site = self.standalone(local_replace=False)
@@ -456,6 +474,7 @@ class SiteTests(unittest.TestCase):
             ("nb", "kobber", "#815e46", "#3e3128"),
             ("de", "lavendel", "#8839ef", "#313244"),
             ("sv", "petrol", "#286983", "#26233a"),
+            ("da", "mono", "#202020", "#242424"),
             ("fr", "", "#286983", "#26233a"),
         ]
         with (site / "hugo.toml").open("a") as config:
@@ -471,7 +490,8 @@ class SiteTests(unittest.TestCase):
         for lang, palette, light, dark in palettes:
             with self.subTest(palette=palette):
                 directory = self.output if lang == "en" else self.output / lang
-                self.check_modernresume_palette(Page(directory / "index.html"), light, dark)
+                self.check_modernresume_palette(Page(directory / "index.html"), light, dark,
+                                                palette=palette or "petrol")
 
     def test_unknown_palette_identifies_setting_and_value(self):
         site = self.standalone()

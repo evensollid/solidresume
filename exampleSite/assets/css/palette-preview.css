@@ -1,6 +1,6 @@
 {{- range $name, $palette := . }}
   {{- range $mode, $tokens := dict "light" $palette.tokens "dark" $palette.dark_tokens }}
-:root[data-preview-palette="{{ $name }}"][data-preview-mode="{{ $mode }}"] {
+:root[data-palette="{{ $name }}"][data-preview-mode="{{ $mode }}"] {
   color-scheme: {{ $mode }};
   {{- range $token, $color := $tokens }}
   --{{ replace $token "_" "-" }}: {{ $color }};

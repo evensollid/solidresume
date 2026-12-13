@@ -8,11 +8,11 @@
   {{- with index hugo.Data.modernresume_palettes $paletteName -}}
     {{- $palette = . -}}
   {{- else -}}
-    {{- errorf "Unknown ModernResume palette %q. Set params.palette to petrol, skog, kobber or lavendel." $paletteName -}}
+    {{- errorf "Unknown ModernResume palette %q. Set params.palette to petrol, skog, kobber, lavendel or mono." $paletteName -}}
   {{- end -}}
 {{- end -}}
 <!doctype html>
-<html lang="{{ $lang.Locale }}"{{ with $lang.Direction }} dir="{{ . }}"{{ end }} data-theme="modernresume">
+<html lang="{{ $lang.Locale }}"{{ with $lang.Direction }} dir="{{ . }}"{{ end }} data-theme="modernresume" data-palette="{{ $paletteName }}">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
