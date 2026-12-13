@@ -1,0 +1,14 @@
+[preview_palette]
+other = "Palett"
+
+[preview_appearance]
+other = "Visning"
+
+[preview_system]
+other = "System"
+
+[preview_light]
+other = "Lys"
+
+[preview_dark]
+other = "Mørk"

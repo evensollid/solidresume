@@ -44,6 +44,7 @@
   {{- end -}}
 </head>
 <body>
+  {{ if templates.Exists "partials/palette-preview.html" }}{{ partial "palette-preview.html" $paletteName }}{{ end }}
   {{ partial "cv-header.html" (dict "cv" $cv "page" .) }}
   <main class="container">
     {{ block "main" . }}{{ end }}

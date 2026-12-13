@@ -1,0 +1,30 @@
+{{- $defaultPalette := . -}}
+{{- $palettes := merge (dict "petrol" hugo.Data.themes.modernresume) hugo.Data.modernresume_palettes -}}
+{{- $styles := resources.Get "css/palette-preview.css" | resources.ExecuteAsTemplate "css/palette-preview.css" $palettes | minify | fingerprint -}}
+<link rel="stylesheet" media="screen" href="{{ $styles.RelPermalink }}" integrity="{{ $styles.Data.Integrity }}">
+<form id="palette-preview" class="no-print" hidden>
+  <fieldset id="preview-palette">
+    <legend>{{ i18n "preview_palette" }}</legend>
+    <div class="preview-palette-options">
+      {{- range slice "Petrol" "Skog" "Kobber" "Lavendel" }}
+        {{- $slug := lower . }}
+        {{- $palette := index $palettes $slug }}
+        <label class="preview-palette-option">
+          <input type="radio" name="palette" value="{{ $slug }}" style="--swatch: {{ $palette.tokens.accent }}; --dark-swatch: {{ $palette.dark_tokens.accent }}"{{ if eq $slug $defaultPalette }} checked{{ end }}>
+          {{ . }}
+        </label>
+      {{- end }}
+    </div>
+  </fieldset>
+  <div class="preview-appearance">
+    <label for="preview-mode">{{ i18n "preview_appearance" }}</label>
+    <select id="preview-mode" name="mode">
+      <option value="auto">{{ i18n "preview_system" }}</option>
+      <option value="light">{{ i18n "preview_light" }}</option>
+      <option value="dark">{{ i18n "preview_dark" }}</option>
+    </select>
+  </div>
+</form>
+
+{{- $script := resources.Get "js/palette-preview.js" | minify | fingerprint -}}
+<script defer src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}"></script>

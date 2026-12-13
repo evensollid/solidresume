@@ -226,6 +226,41 @@ class SiteTests(unittest.TestCase):
         self.assertIn({"name": "Automating reporting workflows"}, en["skills"])
         self.assertIn({"name": "Tools", "keywords": ["Perl", "SQL", "Unix shell"]}, en["skills"])
 
+    def test_example_palette_preview(self):
+        build = self.build(ROOT / "exampleSite")
+        self.assertEqual(build.returncode, 0, build.stdout)
+        labels = {
+            "": ("Palette", "Appearance", "System", "Light", "Dark"),
+            "nb": ("Palett", "Visning", "System", "Lys", "Mørk"),
+            "ja": ("配色", "表示", "システム", "ライト", "ダーク"),
+        }
+        for path, captions in labels.items():
+            with self.subTest(language=path or "en"):
+                page = Page(self.output / path / "index.html")
+                self.assertIn("palette-preview", [attrs.get("id") for _, attrs in page.elements])
+                self.assertIn("preview-palette", [field.get("id") for field in page.attributes("fieldset")])
+                self.assertIn("preview-mode", [select.get("id") for select in page.attributes("select")])
+                radios = [radio.get("value") for radio in page.attributes("input")
+                          if radio.get("type") == "radio" and radio.get("name") == "palette"]
+                self.assertCountEqual(radios, ("petrol", "skog", "kobber", "lavendel"))
+                self.assertCountEqual([opt.get("value") for opt in page.attributes("option")],
+                                      ("auto", "light", "dark"))
+                for caption in captions:
+                    self.assertIn(caption, page.content)
+
+                styles = [link["href"] for link in page.attributes("link")
+                          if link.get("rel") == "stylesheet" and "palette-preview" in link["href"]]
+                scripts = [script["src"] for script in page.attributes("script")
+                           if "palette-preview" in script.get("src", "")]
+                self.assertTrue(styles, "Missing palette preview stylesheet")
+                self.assertTrue(scripts, "Missing palette preview script")
+                home = BASE_URL + (path + "/" if path else "")
+                for resource in styles + scripts:
+                    url = urljoin(home, resource)
+                    self.assertTrue(url.startswith(BASE_URL), url)
+                    relative = urlsplit(url).path.removeprefix(urlsplit(BASE_URL).path)
+                    self.assertTrue((self.output / relative).is_file(), url)
+
     def test_intro_and_selected_results_with_optional_overview(self):
         site = self.standalone()
         with (site / "hugo.toml").open("a") as config:
@@ -401,7 +436,12 @@ class SiteTests(unittest.TestCase):
         (site / "data/cv/en.yaml").write_text("profile:\n  name: Alex\n")
         build = self.build(site)
         self.assertEqual(build.returncode, 0, build.stdout)
-        self.check_modernresume_palette(Page(self.output / "index.html"), "#286983", "#26233a")
+        page = Page(self.output / "index.html")
+        self.check_modernresume_palette(page, "#286983", "#26233a")
+        self.assertNotIn("palette-preview", [attrs.get("id") for _, attrs in page.elements])
+        self.assertFalse(any("palette-preview" in attrs.get(key, "") for _, attrs in page.elements
+                             for key in ("src", "href")))
+        self.assertFalse(list(self.output.rglob("*palette-preview*")))
 
         for filename in ("radix-themes.txt", "radix-colors.txt", "rose-pine.txt", "catppuccin.txt"):
             with self.subTest(license=filename):
