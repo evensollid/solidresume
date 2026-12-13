@@ -1,2 +1,0 @@
-{{ with .contactItems }}{{ partial "contact-items.html" . }}{{ end }}
-{{ with .legacyContact.email }}<a href="mailto:{{ . }}"{{ if not $.legacyContact.details }} id="contact"{{ end }}>{{ . }}</a>{{ end }}

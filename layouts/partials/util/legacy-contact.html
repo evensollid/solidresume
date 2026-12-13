@@ -1,14 +1,15 @@
-{{- /* Keep the primary email in the header and labeled profiles in About.
-      Additional addresses appear once in the contact section. */ -}}
 {{- $cv := .cv -}}
 {{- $email := or .primaryEmail $cv.profile.email $cv.contact.email -}}
-{{- $profiles := slice -}}
-{{- $details := slice -}}
+{{- $items := slice -}}
 {{- $seen := slice -}}
-{{- with $email }}{{ $seen = $seen | append (print "mailto:" .) }}{{ end -}}
+{{- with $email -}}
+  {{- $url := print "mailto:" . -}}
+  {{- $items = $items | append (dict "url" $url "label" .) -}}
+  {{- $seen = $seen | append $url -}}
+{{- end -}}
 {{- range $cv.profile.links -}}
   {{- if and .url (in $seen .url) }}{{ continue }}{{ end -}}
-  {{- $profiles = $profiles | append . -}}
+  {{- $items = $items | append (merge . (dict "kind" "profile")) -}}
   {{- with .url }}{{ $seen = $seen | append . }}{{ end -}}
 {{- end -}}
 {{- range slice $cv.profile.email $cv.contact.email -}}
@@ -16,7 +17,7 @@
     {{- $address := strings.TrimSpace (string .) -}}
     {{- $url := print "mailto:" $address -}}
     {{- if and $address (not (in $seen $url)) -}}
-      {{- $details = $details | append (dict "url" $url "label" $address) -}}
+      {{- $items = $items | append (dict "url" $url "label" $address) -}}
       {{- $seen = $seen | append $url -}}
     {{- end -}}
   {{- end -}}
@@ -25,9 +26,9 @@
   {{- with . -}}
     {{- $url := strings.TrimSpace (string .) -}}
     {{- if and $url (not (in $seen $url)) -}}
-      {{- $details = $details | append (dict "url" $url "label" $url) -}}
+      {{- $items = $items | append (dict "url" $url "label" $url) -}}
       {{- $seen = $seen | append $url -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}
-{{- return (dict "email" $email "links" $profiles "details" $details) -}}
+{{- return $items -}}

@@ -1,44 +1,42 @@
 {{- $cv := .cv -}}
 {{- $page := .page -}}
 {{- $translations := $page.Site.Home.AllTranslations -}}
-<header{{ if .modern }} class="cv-hero"{{ end }}>
-  {{ if .modern }}<div class="cv-hero-inner">{{ end }}
-  {{ if gt (len $translations) 1 }}
-  <nav class="lang-switcher" aria-label="{{ i18n "languages" }}">
-    {{ range $i, $translation := $translations }}
-      {{ $label := or $translation.Language.Label $translation.Language.Name }}
-      {{ if eq $translation.Language.Name $page.Language.Name }}
-        <span class="current-lang" aria-current="page">{{ $label }}</span>
-      {{ else }}
-        <a href="{{ $translation.Permalink }}" lang="{{ $translation.Language.Locale }}" hreflang="{{ $translation.Language.Locale }}">{{ $label }}</a>
+<header class="cv-hero">
+  <div class="cv-hero-inner">
+    {{ if gt (len $translations) 1 }}
+    <nav class="lang-switcher" aria-label="{{ i18n "languages" }}">
+      {{ range $i, $translation := $translations }}
+        {{ $label := or $translation.Language.Label $translation.Language.Name }}
+        {{ if eq $translation.Language.Name $page.Language.Name }}
+          <span class="current-lang" aria-current="page">{{ $label }}</span>
+        {{ else }}
+          <a href="{{ $translation.Permalink }}" lang="{{ $translation.Language.Locale }}" hreflang="{{ $translation.Language.Locale }}">{{ $label }}</a>
+        {{ end }}
+        {{ if lt (add $i 1) (len $translations) }} · {{ end }}
       {{ end }}
-      {{ if lt (add $i 1) (len $translations) }} · {{ end }}
+    </nav>
     {{ end }}
-  </nav>
-  {{ end }}
 
-  {{ if .modern }}<div class="cv-profile">{{ end }}
-  <div class="cv-identity">
-    <h1>{{ $cv.profile.name }}</h1>
-    {{ if or $cv.profile.role $cv.profile.location }}
-    <div class="meta">
-      {{ with $cv.profile.role }}{{ . }}{{ end }}{{ if and $cv.profile.role $cv.profile.location }} · {{ end }}
-      {{ with $cv.profile.location }}{{ . }}{{ end }}
+    <div class="cv-profile">
+      <div class="cv-identity">
+        <h1>{{ $cv.profile.name }}</h1>
+        {{ if or $cv.profile.role $cv.profile.location }}
+        <div class="meta">
+          {{ with $cv.profile.role }}{{ . }}{{ end }}{{ if and $cv.profile.role $cv.profile.location }} · {{ end }}
+          {{ with $cv.profile.location }}{{ . }}{{ end }}
+        </div>
+        {{ end }}
+        {{ with $cv.profile.intro }}<p class="profile-intro">{{ . }}</p>{{ end }}
+      </div>
+
+      {{ with $page.Site.Params.author.image }}
+        {{ $image := . }}
+        {{ if not (or (urls.Parse $image).Host (hasPrefix $image (relURL ""))) }}
+          {{ $image = strings.TrimPrefix "/" $image | relURL }}
+        {{ end }}
+        <img src="{{ $image }}" alt="{{ $cv.profile.name }}" class="author-img" />
+      {{ end }}
     </div>
-    {{ end }}
-    {{ with $cv.profile.intro }}<p class="profile-intro">{{ . }}</p>{{ end }}
-    {{ if not .modern }}{{ partial "header-contact.html" $cv._solidresume }}{{ end }}
+    {{ with $cv._solidresume.contactItems }}{{ partial "contact-items.html" . }}{{ end }}
   </div>
-
-  {{ with $page.Site.Params.author.image }}
-    {{ $image := . }}
-    {{ if not (or (urls.Parse $image).Host (hasPrefix $image (relURL ""))) }}
-      {{ $image = strings.TrimPrefix "/" $image | relURL }}
-    {{ end }}
-    <img src="{{ $image }}" alt="{{ $cv.profile.name }}" class="author-img" />
-  {{ end }}
-  {{ if .modern }}
-    </div>
-    {{ partial "header-contact.html" $cv._solidresume }}
-  </div>{{ end }}
 </header>

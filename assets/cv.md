@@ -86,18 +86,12 @@
 {{ range . }}
 - {{ template "cv-link" . }}
 {{- end }}{{ end }}
-{{- $links := ._solidresume.legacyContact.links -}}
-{{- if or .profile.summary $links }}
+{{- with .profile.summary }}
 
 ## {{ i18n "about" }}
-{{- with .profile.summary }}
 
 {{ template "cv-text" . }}
 {{- end }}
-{{- with $links }}
-{{ range . }}
-- {{ template "cv-link" . }}
-{{- end }}{{ end }}{{ end }}
 {{- range where (.sections | default slice) "placement" "highlights" -}}
   {{- template "cv-section" (dict "section" . "roles" $._solidresume.roles) -}}
 {{- end -}}
@@ -175,13 +169,4 @@
 ## {{ i18n "languages" }}
 {{ range . }}
 - {{ template "cv-text" .name }}{{ with .level }} — {{ template "cv-text" . }}{{ end }}
-{{- end }}{{ end }}
-{{- $contact := ._solidresume.legacyContact -}}
-{{- if or $contact.email $contact.details }}
-
-## {{ i18n "contact" }}
-{{ with $contact.email }}
-- {{ template "cv-link" (dict "url" (print "mailto:" .) "label" .) }}
-{{- end }}{{ range $contact.details }}
-- {{ template "cv-link" . }}
 {{- end }}{{ end }}

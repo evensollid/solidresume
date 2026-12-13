@@ -35,7 +35,7 @@ SolidResume v0.8.2 requires Hugo 0.158.0 or later and Go 1.25 or later. The stan
        path = "github.com/evensollid/SolidResume"
    ```
 
-3. Install this release.
+3. Install the published release. To preview ModernResume from this branch, use the [local test site](#local-test-site-examplesite).
 
    ```bash
    hugo mod get github.com/evensollid/SolidResume@v0.8.2
@@ -68,37 +68,24 @@ The example site builds the module from the current checkout. To preview the sam
 
 ## Configuration Boundary
 
-Your site owns its address, content, languages and preferences. The module supplies layouts, styles, translations, themes, a favicon and an archetype. The [example configuration](exampleSite/config/_default/hugo.toml) shows how to set the language labels, author image, theme and print control.
+Your site owns its address, content, languages and preferences. The module supplies the ModernResume layout and styles, translations, a favicon and an archetype. The example configuration shows how to set the language labels, author image and print control. [Example configuration](exampleSite/config/_default/hugo.toml)
 
-## Theming
+## ModernResume
 
-SolidResume supports multiple color palettes out of the box:
+Every CV uses ModernResume. **Petrol** is the default palette, with a teal header on warm paper in light mode and pale turquoise accents on deep plum in dark mode. Three other palettes are available. **Skog** pairs forest green with olive neutrals, **Kobber** pairs copper brown with sand, and **Lavendel** uses violet and lavender. Each follows the reader’s light or dark preference. [Example site](exampleSite/README.md)
 
-- **Default Light** / **Default Dark** (auto-mode follows system preference)
-- **Solarized Light**
-- **Solarized Dark**
-- **Nord**
-- **Radix** (system typography with light and dark palettes)
-- **ModernResume** (Radix typography with its own light and dark palettes)
-
-Themes are data-driven (`/data/themes/*.yaml`) and can be extended with your own palettes. The theming system is integrated via Hugo Modules and can be customized in your site's configuration.
-
-### Configuration
-
-In your `config/_default/hugo.toml`, set the default theme:
+Choose a palette in your site’s `hugo.toml` under `[params]`. The accepted names are `petrol`, `skog`, `kobber` and `lavendel`.
 
 ```toml
-[params.themes]
-default = "auto"
+[params]
+palette = "skog"
 ```
 
-To use Radix, set `default = "radix"` in the same section. Its grayscale palette and blue links follow the reader's light or dark preference. The name, section headings, employers and role titles use one system font with a shared size scale.
+To customize the colors, copy the selected palette file into the same path in your Hugo site. Edit `tokens` for light mode and `dark_tokens` for dark mode. The `hero_bg`, `hero_fg` and `hero_muted` values set the header colors. The `panel_bg`, `result_heading` and `result_marker` values control the selected results panel. [Petrol](data/themes/modernresume.yaml) · [Skog, Kobber and Lavendel](data/modernresume_palettes)
 
-To use ModernResume, set `default = "modernresume"`. It builds on Radix typography, presents selected results in a panel, separates core competencies with middle dots and gives each topic tag a border. The [example site](exampleSite/README.md) demonstrates the layout in three languages. In the [ModernResume palette](data/themes/modernresume.yaml), `hero_bg`, `hero_fg` and `hero_muted` set the header colors. `panel_bg`, `result_heading` and `result_marker` set the background, heading and list marker colors for selected results.
+The palette colors come from three MIT-licensed projects. Petrol uses Rosé Pine, Skog and Kobber use Radix Colors, and Lavendel uses Catppuccin. [Rosé Pine palette](https://rosepinetheme.com/palette/) and [license](static/licenses/rose-pine.txt) · [Radix Colors](https://www.radix-ui.com/colors) and [license](static/licenses/radix-colors.txt) · [Catppuccin palette](https://catppuccin.com/palette/) and [license](static/licenses/catppuccin.txt)
 
-Custom themes can also supply a `dark_tokens` mapping alongside `tokens`. The browser uses it on screens with a dark color preference. See the [Radix palette](data/themes/radix.yaml) for an example.
-
-SolidResume includes selected color values from [Radix Colors 3.0.0](https://www.npmjs.com/package/@radix-ui/colors/v/3.0.0) and sizes and line heights from [Radix Themes 3.2.1](https://cdn.jsdelivr.net/npm/@radix-ui/themes@3.2.1/src/styles/tokens/typography.css). Both are distributed under MIT. See the bundled [Radix Colors license](static/licenses/radix-colors.txt) and [Radix Themes license](static/licenses/radix-themes.txt).
+ModernResume uses type sizes and line heights from Radix Themes 3.2.1 under the MIT license. [Radix typography](https://cdn.jsdelivr.net/npm/@radix-ui/themes@3.2.1/src/styles/tokens/typography.css) · [Bundled license](static/licenses/radix-themes.txt)
 
 ## Install & Update (Hugo Modules)
 
@@ -243,7 +230,7 @@ Place your avatar in `static/` and set:
 image = "img/author.jpg"  # path below static/ or a full URL
 ```
 
-ModernResume crops the image to a 4:5 portrait beside the name and introduction. Other themes crop it to a circle.
+ModernResume crops the image to a 4:5 portrait beside the name and introduction.
 
 ## Shared contact list
 
@@ -271,12 +258,12 @@ items:
 - `label` is required. Each entry in `labels` overrides the text for one configured language code. In the example, the Norwegian CV displays “Portefølje” and every other language displays “Portfolio”.
 - Omit `url` for plain text such as a location. Use an absolute web address for a website or social profile, `mailto:` for email and `tel:` for a phone number. Give each account its own row, including multiple accounts on the same service.
 - Set `icon` to an Outline icon name from Tabler’s catalog. Hugo embeds the selected SVG from the version of Tabler Icons pinned by SolidResume. A missing or unknown name leaves the label and link usable. [Browse Tabler Icons](https://tabler.io/icons)
-- ModernResume uses `hero_muted` for contact links on its blue header. Other themes use `accent` or a custom `tokens.contact_accent`. Printed CVs include the address beside a short web link label. Markdown uses ordinary links.
+- ModernResume uses `hero_muted` for contact links in the header. Printed CVs include the address beside a short web link label. Markdown uses ordinary links.
 - The optional `kind` field identifies your `website` or a personal `profile` for JSON Resume and structured data. Leave it out for links such as a project repository. Email addresses and phone numbers are recognized from their URLs.
 
 When the site has a shared `items` list, it supplies all contact entries. Move any contacts you want to publish from `profile.email`, `profile.url`, `profile.links`, `contact.email` and `contact.website` into this list. Set `items: []` to hide contacts across all languages. If the file or the `items` key is absent, each CV uses its original per-language contact fields, including the `label` and `url` pairs in `profile.links`.
 
-With per-language contacts, JSON-LD and JSON Resume use the first valid email and website, checking `profile` before `contact`. HTML and Markdown also include distinct secondary addresses.
+Per-language contacts appear together in the HTML header and in the Markdown contact list, including distinct secondary addresses. JSON-LD and JSON Resume use the first valid email and website, checking `profile` before `contact`.
 
 ## CV Data Format
 
@@ -290,7 +277,7 @@ Add an optional `tags` list to an employer or an individual role to describe its
 
 Use a few short labels, such as `"Media relations"`, `"Public affairs"` or `"Content strategy"`. Omit `tags` or use `tags: []` to leave them out. Blank tags and repeated labels within the same list are ignored. Tags are included in print and Markdown exports. The standalone top-level `skills` list remains supported; to move those skills into context, place them in the relevant `tags` lists and remove the top-level list.
 
-On wide screens, ModernResume aligns each role's dates to the right of its title. Other themes use a left column. On narrow screens, dates appear below the title. If the employer's dates exactly match one of its roles, the page shows that period once, beside the role.
+On wide screens, ModernResume aligns each role's dates to the right of its title. On narrow screens, dates appear below the title. If the employer's dates exactly match one of its roles, the page shows that period once, beside the role.
 
 ### Introduction, highlights and competencies
 
@@ -345,7 +332,7 @@ employmentHistory = true
 
 The HTML and printed CV then show **Overview** followed by **Details** (Norwegian: **Oversikt** and **Detaljer**), both visible on the same page. The overview lists employer, role, start and end, with one row per role in the order written in `experience`. It uses the existing data and omits descriptions, bullets and tags. On narrow screens, each row stacks into employer, role and period.
 
-In ModernResume, About, selected results and core competencies introduce the CV before the overview. **Details** contains the detailed job history, education and subsequent sections. In other themes the overview opens the page and the introductory sections appear under **Details**.
+About, selected results and core competencies introduce the CV before the overview. **Details** contains the detailed job history, education and subsequent sections.
 
 Grouped roles use their own dates, without inheriting the employer's overall period. A start without an end means “Present”; other missing dates appear as “—”. Date precision is preserved. An empty or absent `experience` list hides the overview; the remaining CV content still appears.
 
@@ -509,7 +496,7 @@ Run `HUGO_PARAMS_JSONRESUMEREPORT=true hugo` for an export report. Hugo lists th
 - [x] Basic Hugo module scaffolding
 - [x] Data-driven CV content (YAML/JSON) in consuming project
 - [x] Multilingual setup
-- [x] Theming support via Hugo Modules
+- [x] ModernResume with light and dark palettes
 - [x] Print stylesheet for PDF export
 - [x] SEO + structured data integration
 

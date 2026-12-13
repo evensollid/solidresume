@@ -2,28 +2,31 @@
 {{- $cv := partialCached "util/cv.html" $lang.Name $lang.Name -}}
 {{- $formats := partial "util/export-formats.html" . -}}
 {{- $translations := .Site.Home.AllTranslations -}}
-{{- $theme := .Site.Params.themes.default | default "auto" -}}
-{{- $modern := eq $theme "modernresume" -}}
-{{- $header := dict "cv" $cv "page" . "modern" $modern -}}
+{{- $paletteName := lower (strings.TrimSpace (site.Params.palette | default "")) | default "petrol" -}}
+{{- $palette := hugo.Data.themes.modernresume -}}
+{{- if ne $paletteName "petrol" -}}
+  {{- with index hugo.Data.modernresume_palettes $paletteName -}}
+    {{- $palette = . -}}
+  {{- else -}}
+    {{- errorf "Unknown ModernResume palette %q. Set params.palette to petrol, skog, kobber or lavendel." $paletteName -}}
+  {{- end -}}
+{{- end -}}
 <!doctype html>
-<html lang="{{ $lang.Locale }}"{{ with $lang.Direction }} dir="{{ . }}"{{ end }}{{ if index hugo.Data.themes $theme }} data-theme="{{ $theme }}"{{ end }}>
+<html lang="{{ $lang.Locale }}"{{ with $lang.Direction }} dir="{{ . }}"{{ end }} data-theme="modernresume">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="format-detection" content="telephone=no">
   {{ partial "head/seo.html" . }}
+  {{ with $palette.dark_tokens.hero_bg }}<meta name="theme-color" media="(prefers-color-scheme: dark)" content="{{ . }}">{{ end }}
+  <meta name="theme-color" content="{{ $palette.tokens.hero_bg }}">
   <link rel="icon" href="{{ "favicon.svg" | relURL }}" type="image/svg+xml">
 
   {{ $site := resources.Get "css/site.css" | minify | fingerprint }}
   <link rel="stylesheet" href="{{ $site.RelPermalink }}" integrity="{{ $site.Data.Integrity }}" />
 
-  {{ $themes := resources.Get "css/themes.css" | resources.ExecuteAsTemplate "css/themes.gen.css" . | minify | fingerprint }}
-  <link rel="stylesheet" href="{{ $themes.RelPermalink }}" integrity="{{ $themes.Data.Integrity }}" />
-
-  {{ if $modern }}
-    {{ $modernCSS := resources.Get "css/modernresume.css" | minify | fingerprint }}
-    <link rel="stylesheet" href="{{ $modernCSS.RelPermalink }}" integrity="{{ $modernCSS.Data.Integrity }}" />
-  {{ end }}
+  {{ $modernCSS := resources.Get "css/modernresume.css" | resources.ExecuteAsTemplate (printf "css/modernresume-%s.css" $paletteName) $palette | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ $modernCSS.RelPermalink }}" integrity="{{ $modernCSS.Data.Integrity }}" />
   {{ $print := resources.Get "css/print.css" | minify | fingerprint }}
   <link rel="stylesheet" href="{{ $print.RelPermalink }}" integrity="{{ $print.Data.Integrity }}" media="print" />
 
@@ -41,12 +44,8 @@
   {{- end -}}
 </head>
 <body>
-  {{ if $modern }}{{ partial "cv-header.html" $header }}{{ end }}
+  {{ partial "cv-header.html" (dict "cv" $cv "page" .) }}
   <main class="container">
-    {{ if not $modern }}{{ partial "cv-header.html" $header }}{{ end }}
-
-    {{ partial "theme-guard.html" . }}
-
     {{ block "main" . }}{{ end }}
 
     {{ partial "footer.html" . }}

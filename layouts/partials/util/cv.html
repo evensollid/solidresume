@@ -15,15 +15,7 @@
 {{- $contact := partial "util/contact-metadata.html" (dict "cv" $cv "shared" $relations "lang" . "warn" site.Params.jsonResume) -}}
 {{- $relations = merge $relations (dict "contact" $contact) -}}
 {{- if not $relations.hasSharedContact -}}
-  {{- $legacy := partial "util/legacy-contact.html" (dict "cv" $cv "primaryEmail" $contact.email) -}}
-  {{- if eq site.Params.themes.default "modernresume" -}}
-    {{- $items := slice -}}
-    {{- with $legacy.email }}{{ $items = $items | append (dict "label" . "url" (print "mailto:" .)) }}{{ end -}}
-    {{- range $legacy.links }}{{ $items = $items | append (merge . (dict "kind" "profile")) }}{{ end -}}
-    {{- with $legacy.details }}{{ $items = $items | append . }}{{ end -}}
-    {{- $relations = merge $relations (dict "contactItems" $items) -}}
-  {{- else -}}
-    {{- $relations = merge $relations (dict "legacyContact" $legacy) -}}
-  {{- end -}}
+  {{- $items := partial "util/legacy-contact.html" (dict "cv" $cv "primaryEmail" $contact.email) -}}
+  {{- $relations = merge $relations (dict "contactItems" $items) -}}
 {{- end -}}
 {{- return (merge (dict "_solidresume" $relations) $cv) -}}

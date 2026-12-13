@@ -6,7 +6,7 @@ The example imports the module from the parent checkout through a local `replace
 
 Each translation uses the ModernResume theme. A one-line introduction sits under Peter’s role. A short About section and two selected results introduce his work before the detailed job history. Follow a result’s role link to see where it happened. The example keeps the separate [employment overview](../README.md#employment-overview) turned off.
 
-Preview the Norwegian CV at [desktop width](screenshots/modernresume-desktop.png) or [mobile width](screenshots/modernresume-mobile.png).
+The screenshots show the Norwegian CV with the default Petrol palette. To try Skog, Kobber or Lavendel locally, set `palette` under `[params]` in `config/_default/hugo.toml`. [Desktop preview](screenshots/modernresume-desktop.png) · [Mobile preview](screenshots/modernresume-mobile.png) · [Palette guide](../README.md#modernresume)
 
 The three core competencies describe Peter’s main areas of work. Each recent role has a short description and specific accomplishments. His campus job takes one line in Earlier experience. Tools and methods have their own tag lists. A project and a lunchtime talk show how to include selected work. [CV fields](../README.md#cv-data-format)
 
@@ -18,9 +18,10 @@ Install Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is
 
 ## Preview
 
+Start the preview from the root of your SolidResume checkout on this branch.
+
 ```bash
-git clone https://github.com/evensollid/SolidResume.git
-cd SolidResume/exampleSite
+cd exampleSite
 hugo server
 ```
 

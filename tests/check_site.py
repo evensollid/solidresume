@@ -229,8 +229,7 @@ class SiteTests(unittest.TestCase):
     def test_intro_and_selected_results_with_optional_overview(self):
         site = self.standalone()
         with (site / "hugo.toml").open("a") as config:
-            config.write('[params]\njsonResume = true\nemploymentHistory = true\n'
-                         '[params.themes]\ndefault = "modernresume"\n')
+            config.write('[params]\njsonResume = true\nemploymentHistory = true\n')
         cv = {
             "profile": {"name": "Alex", "intro": "I maintain the city archives.",
                         "links": [{"label": "Portfolio", "url": "https://alex.example/"}]},
@@ -289,7 +288,7 @@ class SiteTests(unittest.TestCase):
                 footer = html.read_text(encoding="utf-8").partition("<footer")[2].partition("</footer>")[0]
                 self.assertIn(f">SolidResume {MODULE_VERSION}</a>", footer)
                 page = Page(html)
-                self.assertNotIn("data-theme", page.attributes("html")[0])
+                self.assertIn("cv-hero", page.attributes("header")[0]["class"].split())
                 self.assertFalse(any("role-references" in s.get("src", "") for s in page.attributes("script")))
                 links = page.attributes("link")
                 alternates = {a["hreflang"]: a["href"] for a in links if a["rel"] == "alternate" and "hreflang" in a}
@@ -376,42 +375,73 @@ class SiteTests(unittest.TestCase):
                     paths = anchor.findall(".//{*}svg//{*}path")
                     self.assertTrue(any(path.get("d") for path in paths), f"Missing SVG path for {label}")
 
-    def test_radix_theme_from_module_archive(self):
+    def check_modernresume_palette(self, page, light, dark):
+        self.assertEqual(page.attributes("html")[0].get("data-theme"), "modernresume")
+        self.assertIn("cv-hero", page.attributes("header")[0]["class"].split())
+        theme_colors = {meta.get("media"): meta["content"].lower() for meta in page.attributes("meta")
+                        if meta.get("name") == "theme-color"}
+        self.assertEqual(theme_colors, {None: light, "(prefers-color-scheme: dark)": dark})
+        sheets = [link for link in page.attributes("link") if link.get("rel") == "stylesheet"]
+        self.assertTrue(any(sheet.get("media") == "print" for sheet in sheets))
+        css = []
+        for sheet in sheets:
+            relative = urlsplit(urljoin(BASE_URL, sheet["href"])).path.removeprefix(urlsplit(BASE_URL).path)
+            css.append((self.output / relative).read_text())
+        styles = "\n".join(css)
+        self.assertRegex(styles, rf":root\s*\{{[^}}]*--hero-bg:\s*{light}\b")
+        self.assertRegex(styles, r"@media\s*screen\s+and\s*\(prefers-color-scheme:\s*dark\)\s*\{"
+                                 rf"\s*:root\s*\{{[^}}]*--hero-bg:\s*{dark}\b")
+        self.assertRegex(styles, r"@media\s*print\s*\{\s*\.cv-hero\s*\{[^}]*--hero-bg:\s*transparent\b")
+
+    def test_modernresume_styles_from_module_archive(self):
         site = self.standalone(local_replace=False)
         proxy = self.package_module(site)
         with (site / "hugo.toml").open("a") as config:
-            config.write(f'[module]\nproxy = "{proxy}"\n[params.themes]\ndefault = "radix"\n')
+            config.write(f'[module]\nproxy = "{proxy}"\n')
         (site / "data/cv/en.yaml").write_text("profile:\n  name: Alex\n")
         build = self.build(site)
         self.assertEqual(build.returncode, 0, build.stdout)
+        self.check_modernresume_palette(Page(self.output / "index.html"), "#286983", "#26233a")
 
-        page = Page(self.output / "index.html")
-        self.assertEqual(page.attributes("html")[0]["data-theme"], "radix")
-        sheet = next(link["href"] for link in page.attributes("link")
-                     if link.get("rel") == "stylesheet" and "themes.gen." in link["href"])
-        relative = urlsplit(urljoin(BASE_URL, sheet)).path.removeprefix(urlsplit(BASE_URL).path)
-        css = (self.output / relative).read_text()
-        # Named themes switch palettes on screen and leave printed colors to print.css.
-        dark_groups = re.compile(
-            r"@media\s*screen\s+and\s*\(prefers-color-scheme:\s*dark\)\s*\{"
-            r"((?:[^{}]+\{[^{}]*\}\s*)+)\}"
-        )
-        light = dark_groups.sub("", css)
-        dark = "\n".join(dark_groups.findall(css))
-        selector = r'\[data-theme=["\']?radix["\']?\]\s*\{([^}]*)\}'
-        for rules, accent in ((light, "#0d74ce"), (dark, "#70b8ff")):
-            with self.subTest(accent=accent):
-                rule = re.search(selector, rules)
-                self.assertIsNotNone(rule, "Expected a Radix theme rule")
-                self.assertRegex(rule[1], rf"--accent:\s*{accent}(?:;|$)")
-        fixed_theme = r'\[data-theme=["\']?nord["\']?\]'
-        self.assertRegex(light, fixed_theme)
-        self.assertNotRegex(dark, fixed_theme)
+        for filename in ("radix-themes.txt", "radix-colors.txt", "rose-pine.txt", "catppuccin.txt"):
+            with self.subTest(license=filename):
+                license_file = Path("licenses") / filename
+                self.assertEqual((self.output / license_file).read_bytes(),
+                                 (ROOT / "static" / license_file).read_bytes())
 
-        for name in ("radix-colors.txt", "radix-themes.txt"):
-            with self.subTest(license=name):
-                source = ROOT / "static/licenses" / name
-                self.assertEqual((self.output / "licenses" / name).read_bytes(), source.read_bytes())
+    def test_modernresume_palettes_in_multilingual_site(self):
+        site = self.standalone()
+        palettes = [
+            ("en", "skog", "#203c25", "#1d3a24"),
+            ("nb", "kobber", "#815e46", "#3e3128"),
+            ("de", "lavendel", "#8839ef", "#313244"),
+            ("sv", "petrol", "#286983", "#26233a"),
+            ("fr", "", "#286983", "#26233a"),
+        ]
+        with (site / "hugo.toml").open("a") as config:
+            config.write('[params]\npalette = "skog"\n')
+            for weight, (lang, palette, _, _) in enumerate(palettes, start=1):
+                config.write(f'[languages.{lang}]\nweight = {weight}\n')
+                if lang != "en":
+                    config.write(f'[languages.{lang}.params]\npalette = "{palette}"\n')
+                (site / f"data/cv/{lang}.yaml").write_text("profile:\n  name: Alex\n")
+
+        build = self.build(site)
+        self.assertEqual(build.returncode, 0, build.stdout)
+        for lang, palette, light, dark in palettes:
+            with self.subTest(palette=palette):
+                directory = self.output if lang == "en" else self.output / lang
+                self.check_modernresume_palette(Page(directory / "index.html"), light, dark)
+
+    def test_unknown_palette_identifies_setting_and_value(self):
+        site = self.standalone()
+        with (site / "hugo.toml").open("a") as config:
+            config.write('[params]\npalette = "wrong-name"\n')
+        (site / "data/cv/en.yaml").write_text("profile:\n  name: Alex\n")
+        build = self.build(site)
+        self.assertNotEqual(build.returncode, 0)
+        self.assertIn("palette", build.stdout.lower())
+        self.assertIn("wrong-name", build.stdout)
 
     def test_export_formats_are_enabled_independently_per_language(self):
         site = self.standalone()
@@ -890,14 +920,16 @@ class SiteTests(unittest.TestCase):
                         continue
 
                     section_ids = [attrs.get("id") for attrs in page.attributes("section")]
-                    self.assertEqual(section_ids[:4], ["employment-history", "cv-details", "about", "experience"])
+                    self.assertEqual(section_ids[:4], ["about", "employment-history", "cv-details", "experience"])
                     self.assertEqual(history.content[0], overview)
                     detail_page = Page(html, section_id="cv-details")
                     self.assertEqual(detail_page.content[0], details)
                     detail_sections = [attrs.get("id") for attrs in detail_page.attributes("section")]
-                    for section in ("about", "experience", "education", "projects", "skills", "languages"):
+                    self.assertIn("Profile introduction.", Page(html, section_id="about").content)
+                    self.assertNotIn("about", detail_sections)
+                    for section in ("experience", "education", "projects", "skills", "languages"):
                         self.assertIn(section, detail_sections)
-                    for text in ("Profile introduction.", "Employer description.", "Role description.",
+                    for text in ("Employer description.", "Role description.",
                                  "Role achievement.", "Project description.", "Open editing", "Editing"):
                         self.assertIn(text, detail_page.content)
                     self.assertNotIn("Alex Rivera", detail_page.content)
@@ -1138,8 +1170,8 @@ class SiteTests(unittest.TestCase):
                 email = profile.get("email") or contact["email"]
                 url = profile.get("url") or contact["website"]
                 html = self.output / "index.html"
-                header = html.read_text().partition("<header>")[2].partition("</header>")[0]
-                self.assertIn(f">{email}</a>", header)
+                header = html.read_text().partition("<header")[2].partition("</header>")[0]
+                self.assertIn(f">{email}<", header)
                 page = Page(html)
                 hrefs = [a["href"] for a in page.attributes("a")]
                 markdown = (self.output / "resume.md").read_text()
@@ -1147,6 +1179,7 @@ class SiteTests(unittest.TestCase):
                 if contact:
                     expected.update((contact["website"], f"mailto:{contact['email']}"))
                 for target in expected:
+                    self.assertIn(target, header)
                     self.assertEqual(hrefs.count(target), 1, target)
                     self.assertEqual(markdown.count(f"](<{target}>)"), 1, target)
                 basics = json.loads((self.output / "resume.json").read_text())["basics"]
@@ -1192,7 +1225,7 @@ class SiteTests(unittest.TestCase):
         for lang, directory, portfolio in languages:
             with self.subTest(lang=lang):
                 html = directory / "index.html"
-                header = html.read_text().partition("<header>")[2].partition("</header>")[0]
+                header = html.read_text().partition("<header")[2].partition("</header>")[0]
                 self.assertRegex(header, r'\bid=["\']?contact\b')
                 self.assertIn("<ul", header)
                 self.assertEqual(header.count("<svg"), 3)

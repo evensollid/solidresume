@@ -17,9 +17,6 @@ markdownResume = true
 jsonResume = true
 employmentHistory = false
 
-[params.themes]
-default = "modernresume"
-
 [params.author]
 image = "img/pgibbons.jpg"
 
