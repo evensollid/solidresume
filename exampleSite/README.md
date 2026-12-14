@@ -4,7 +4,7 @@ This is the site published by the repository’s GitHub Pages workflow. Its Engl
 
 The example imports the module from the parent checkout through a local `replace` in `go.mod`.
 
-Each translation uses the ModernResume theme. A one-line introduction sits under Peter’s role. A short About section and two selected results introduce his work before the detailed job history. Follow a result’s role link to see where it happened. The example keeps the separate [employment overview](../README.md#employment-overview) turned off.
+Each translation uses the ModernResume theme. A one-line introduction sits under Peter’s role. A short About section and two selected results introduce his work before the detailed job history. Follow a result’s role link to see where it happened.
 
 Use the palette picker above the example CV to try Petrol, Skog, Kobber, Lavendel and Mono. Choose Mono for a grayscale CV. Set the appearance to Light, Dark or System to follow your device. Your choices carry over when you switch languages in the same tab. The screenshots show the Norwegian CV with the default Petrol palette. [Desktop preview](screenshots/modernresume-desktop.png) · [Mobile preview](screenshots/modernresume-mobile.png) · [Configure your own CV](../README.md#modernresume)
 

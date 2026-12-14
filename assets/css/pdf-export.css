@@ -1,5 +1,4 @@
 .pdf-export [hidden] { display: none !important; }
-.pdf-paper .cv-details:has(> h2[hidden]) { border: 0; padding: 0; }
 
 /* The preview and the measuring columns use the printable area inside @page. */
 :root {

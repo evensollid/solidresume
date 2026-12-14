@@ -7,7 +7,6 @@
     input.closest('label').hidden = elements.length === 0;
     return { input, elements };
   });
-  const details = paper.querySelector('#cv-details');
   const pageCount = document.getElementById('pdf-page-count');
   let measurement;
 
@@ -61,7 +60,7 @@
   // Build the choices from the localized, rendered CV, including custom sections.
   const sections = [];
   for (const section of paper.querySelectorAll('section.section')) {
-    const heading = section.querySelector(':scope > :is(h2, h3)');
+    const heading = section.querySelector(':scope > h2');
     if (!heading) continue;
     const input = document.createElement('input');
     input.type = 'checkbox';
@@ -75,10 +74,6 @@
   function updatePreview() {
     for (const { section, input } of sections) {
       section.hidden = !input.checked;
-    }
-    if (details) {
-      details.hidden = !details.querySelector('section.section:not([hidden])');
-      details.querySelector('h2').hidden = paper.querySelector('#employment-history').hidden;
     }
     for (const { input, elements } of appearance) {
       for (const element of elements) element.hidden = input.checked;

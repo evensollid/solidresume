@@ -27,7 +27,7 @@
       "name" $name "position" $role.role "inheritedTags" $inheritedTags "extraHighlights" $linked) -}}
   {{- if $groupTitle -}}
     {{- if not $item.position -}}
-      {{- errorf "SolidResume JSON Resume: %s.role needs a non-empty title for the grouped employment history." $field -}}
+      {{- errorf "SolidResume JSON Resume: %s.role needs a non-empty title to export grouped roles." $field -}}
     {{- end -}}
     {{- $item = merge $item (partial "json-resume/text-fields.html" (dict "id" $role.id "note" $role.json_resume_note)) -}}
     {{- $lines = $lines | append (partial "json-resume/role-line.html" $item) -}}

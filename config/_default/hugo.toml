@@ -7,7 +7,6 @@ pdfResume = true
 markdownResume = true
 jsonResume = false
 jsonResumeReport = false
-employmentHistory = false
 employmentDateFormat = "month-year"
 
 [outputFormats.CVMarkdown]

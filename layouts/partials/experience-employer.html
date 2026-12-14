@@ -1,5 +1,4 @@
 {{ $employer := .employer }}
-{{ $headingLevel := .headingLevel | default 3 }}
 {{ with $employer }}
 <div class="employer">
   {{ $showPeriod := and .roles (or .start .end) }}
@@ -11,12 +10,11 @@
   {{ end }}
   {{ if or .company $showPeriod }}
     <div class="employer-header">
-      {{ with .company }}{{ printf "<h%d class=\"employer-title\">" $headingLevel | safeHTML }}{{ . }}{{ printf "</h%d>" $headingLevel | safeHTML }}{{ end }}
+      {{ with .company }}<h3 class="employer-title">{{ . }}</h3>{{ end }}
       {{ if $showPeriod }}{{ partial "experience-period.html" . }}{{ end }}
     </div>
   {{ end }}
-  {{ $roleLevel := $headingLevel }}
-  {{ if .company }}{{ $roleLevel = add $roleLevel 1 }}{{ end }}
+  {{ $roleLevel := cond .company 4 3 }}
   {{ if .roles }}
     {{ partial "experience-details.html" . }}
     {{ partial "experience-tags.html" . }}

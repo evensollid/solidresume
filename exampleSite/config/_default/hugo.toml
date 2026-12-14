@@ -15,7 +15,6 @@ home = ["HTML", "RSS"]
 printVersion = true
 markdownResume = true
 jsonResume = true
-employmentHistory = false
 
 [params.author]
 image = "img/pgibbons.jpg"

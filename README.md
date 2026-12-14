@@ -296,7 +296,7 @@ The HTML and printed CV show the month and year for employment dates by default 
 employmentDateFormat = "year"
 ```
 
-The setting applies to employer and role dates in the detailed history, earlier experience and the optional employment overview. A date supplied as just a year always displays as a year. You can override the format per language under `[languages.<lang>.params]`. HTML `datetime` attributes, Markdown and JSON Resume exports retain the precision of the dates in your CV data.
+The setting applies to employer and role dates in both `experience` and `earlier_experience`. A date supplied as just a year always displays as a year. You can override the format per language under `[languages.<lang>.params]`. HTML `datetime` attributes, Markdown and JSON Resume exports retain the precision of the dates in your CV data.
 
 ### Introduction, highlights and competencies
 
@@ -341,23 +341,6 @@ tag_sections:
 ```
 
 `core_competencies` lists the areas of work you want readers to notice first. Use each role’s `summary` to explain its scope and `bullets` for specific contributions. Put older jobs that only need a title, employer and dates in `earlier_experience`. They appear together below the detailed job history. Use `tag_sections` for named groups of tools, methods or domains. All of these fields are optional. [English example CV](exampleSite/data/cv/en.yaml)
-
-### Employment overview
-
-To add a compact work history above the full CV, enable:
-
-```toml
-[params]
-employmentHistory = true
-```
-
-The HTML and printed CV then show **Overview** followed by **Details** (Norwegian: **Oversikt** and **Detaljer**), both visible on the same page. The overview lists employer, role, start and end, with one row per role in the order written in `experience`. It uses the existing data and omits descriptions, bullets and tags. On narrow screens, each row stacks into employer, role and period.
-
-About, selected results and core competencies introduce the CV before the overview. **Details** contains the detailed job history, education and subsequent sections.
-
-Grouped roles use their own dates, without inheriting the employer's overall period. A start without an end means “Present”; other missing dates appear as “—”. The overview uses the same [employment date format](#employment-date-format) as the detailed history. An empty or absent `experience` list hides the overview; the remaining CV content still appears.
-
-This setting defaults to `false`, which keeps the original CV layout. Override it per language under `[languages.<lang>.params]` if needed. Markdown and JSON Resume exports are unchanged.
 
 ### Example data
 

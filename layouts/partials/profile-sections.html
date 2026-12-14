@@ -9,7 +9,7 @@
 
 {{ range .sections }}
   {{ if eq .placement "highlights" }}
-    {{ partial "cv-section.html" (dict "section" . "roles" $._solidresume.roles "headingLevel" 2) }}
+    {{ partial "cv-section.html" (dict "section" . "roles" $._solidresume.roles) }}
   {{ end }}
 {{ end }}
 {{ with .core_competencies }}

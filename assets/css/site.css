@@ -12,33 +12,6 @@ footer a { color: inherit; }
 }
 h1, h2, h3, .cv-entry-heading { margin: 1.25rem 0 .5rem; }
 #experience > .section-title { margin-bottom: 1.5rem; }
-.cv-details { border-block-start: 1px solid var(--border); padding-block-start: 1rem; }
-.cv-details > h2 { margin-block-end: 0; }
-#employment-history h2 { margin-bottom: 1.25rem; }
-.employment-history-head, .employment-history-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr) 6.5rem 6.5rem;
-  gap: 1rem;
-  align-items: baseline;
-}
-.employment-history-head { padding-block-end: .5rem; }
-.employment-history-list { margin: 0; padding: 0; list-style: none; }
-.employment-history-row { padding-block: .75rem; border-block-start: 1px solid var(--border); }
-.employment-history-row:last-child { padding-block-end: 0; }
-.employment-history-company { font-weight: 600; }
-.employment-history-period { display: contents; font-variant-numeric: tabular-nums; }
-.employment-history-separator { display: none; }
-.employment-history-label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
-}
 .employer + .employer {
   margin-block-start: 1.625rem;
   padding-block-start: 1.2rem;
@@ -109,12 +82,6 @@ h1, h2, h3, .cv-entry-heading { margin: 1.25rem 0 .5rem; }
 @media screen and (max-width: 40rem) {
   .role, .section-entry-dated { display: block; }
   .employer-header .period, .role .period, .entry-date { margin-block-start: .125rem; }
-  .employment-history-head { display: none; }
-  .employment-history-row { display: flex; flex-direction: column; gap: .125rem; align-items: stretch; }
-  .employment-history-row:first-child { border-block-start: 0; padding-block-start: 0; }
-  .employment-history-period { display: flex; flex-wrap: wrap; gap: .35rem; margin-block-start: .125rem; }
-  .employment-history-period > span { min-width: 0; }
-  .employment-history-separator { display: inline; }
 }
 .section { padding: 1rem 0; border-top: 1px solid var(--border); }
 .section:first-of-type { border-top: 0; }

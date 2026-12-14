@@ -1,31 +1,18 @@
 {{ $cv := partialCached "util/cv.html" .Site.Language.Name .Site.Language.Name }}
-{{ $showHistory := and .Site.Params.employmentHistory (gt (len ($cv.experience | default slice)) 0) }}
-{{ $sectionLevel := cond $showHistory 3 2 }}
-{{ $entryLevel := add $sectionLevel 1 }}
-{{ $sectionOpen := printf "<h%d class=\"section-title\">" $sectionLevel | safeHTML }}
-{{ $sectionClose := printf "</h%d>" $sectionLevel | safeHTML }}
-{{ $entryOpen := printf "<h%d class=\"cv-entry-heading\">" $entryLevel | safeHTML }}
-{{ $entryClose := printf "</h%d>" $entryLevel | safeHTML }}
-
 {{ partial "profile-sections.html" $cv }}
-{{ if $showHistory }}
-  {{ partial "employment-history.html" $cv.experience }}
-  <section class="cv-details" id="cv-details" aria-labelledby="cv-details-heading">
-    <h2 id="cv-details-heading">{{ i18n "employment_history_details" }}</h2>
-{{ end }}
 
 {{ with $cv.experience }}
 <section class="section" id="experience">
-  {{ $sectionOpen }}{{ i18n "experience" }}{{ $sectionClose }}
+  <h2 class="section-title">{{ i18n "experience" }}</h2>
   {{ range . }}
-    {{ partial "experience-employer.html" (dict "employer" . "headingLevel" $entryLevel) }}
+    {{ partial "experience-employer.html" (dict "employer" .) }}
   {{ end }}
 </section>
 {{ end }}
 
 {{ with $cv.earlier_experience }}
 <section class="section" id="earlier-experience">
-  {{ $sectionOpen }}{{ i18n "earlier_experience" }}{{ $sectionClose }}
+  <h2 class="section-title">{{ i18n "earlier_experience" }}</h2>
   <ul class="earlier-roles" role="list">
     {{ range . }}
       <li>
@@ -42,9 +29,9 @@
 {{ with $cv.education }}
 {{ if gt (len .) 0 }}
 <section class="section" id="education">
-  {{ $sectionOpen }}{{ i18n "education" }}{{ $sectionClose }}
+  <h2 class="section-title">{{ i18n "education" }}</h2>
   {{ range . }}
-    {{ $entryOpen }}{{ if .degree }}{{ .degree }}{{ with .school }} <span class="entry-detail">— {{ . }}</span>{{ end }}{{ else }}{{ .school }}{{ end }}{{ $entryClose }}
+    <h3 class="cv-entry-heading">{{ if .degree }}{{ .degree }}{{ with .school }} <span class="entry-detail">— {{ . }}</span>{{ end }}{{ else }}{{ .school }}{{ end }}</h3>
     <div class="meta">
       {{ with .start }}{{ partial "util/time.html" . }}{{ end }}{{ if and .start .end }} — {{ end }}{{ with .end }}{{ partial "util/time.html" . }}{{ end }}
     </div>
@@ -56,12 +43,12 @@
 {{ with $cv.projects }}
 {{ if gt (len .) 0 }}
 <section class="section" id="projects">
-  {{ $sectionOpen }}{{ i18n "projects" }}{{ $sectionClose }}
+  <h2 class="section-title">{{ i18n "projects" }}</h2>
   {{ range . }}
     {{ if .url }}
-      {{ $entryOpen }}<a href="{{ partial "util/cv-link.html" .url }}">{{ or .name .url }}</a>{{ $entryClose }}
+      <h3 class="cv-entry-heading"><a href="{{ partial "util/cv-link.html" .url }}">{{ or .name .url }}</a></h3>
     {{ else if .name }}
-      {{ $entryOpen }}{{ .name }}{{ $entryClose }}
+      <h3 class="cv-entry-heading">{{ .name }}</h3>
     {{ end }}
     {{ with .summary }}<p>{{ . }}</p>{{ end }}
   {{ end }}
@@ -71,13 +58,13 @@
 
 {{ range $cv.sections }}
   {{ if ne .placement "highlights" }}
-    {{ partial "cv-section.html" (dict "section" . "roles" $cv._solidresume.roles "headingLevel" $sectionLevel) }}
+    {{ partial "cv-section.html" (dict "section" . "roles" $cv._solidresume.roles) }}
   {{ end }}
 {{ end }}
 
 {{ range $cv.tag_sections }}
   <section class="section tag-section">
-    {{ $sectionOpen }}{{ .title }}{{ $sectionClose }}
+    <h2 class="section-title">{{ .title }}</h2>
     {{ partial "tag-list.html" (dict "items" .tags "class" "skills-list") }}
   </section>
 {{ end }}
@@ -85,7 +72,7 @@
 {{ with $cv.skills }}
 {{ if gt (len .) 0 }}
 <section class="section" id="skills">
-  {{ $sectionOpen }}{{ i18n "skills" }}{{ $sectionClose }}
+  <h2 class="section-title">{{ i18n "skills" }}</h2>
   {{ partial "tag-list.html" (dict "items" . "class" "skills-list") }}
 </section>
 {{ end }}
@@ -94,7 +81,7 @@
 {{ with $cv.spoken_languages }}
 {{ if gt (len .) 0 }}
 <section class="section" id="languages">
-  {{ $sectionOpen }}{{ i18n "languages" }}{{ $sectionClose }}
+  <h2 class="section-title">{{ i18n "languages" }}</h2>
   <ul class="list">
     {{ range . }}<li>{{ .name }}{{ with .level }} <span class="entry-detail">— {{ . }}</span>{{ end }}</li>{{ end }}
   </ul>
@@ -107,4 +94,3 @@
   <a href="javascript:window.print()">{{ i18n "download_pdf" }}</a>
 </p>
 {{ end }}
-{{ if $showHistory }}</section>{{ end }}

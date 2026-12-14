@@ -45,9 +45,7 @@ a { color: inherit; text-decoration: none; }
 .contact-items a[data-print-address]::after { content: " (" attr(data-print-address) ")"; }
 
 .section { padding-block: .5rem; }
-.section > .section-title, .section > h2, .cv-details > h2,
-#experience > .section-title, #employment-history h2 { margin: 0 0 .3rem; }
-.cv-details { padding-block-start: .5rem; }
+.section > .section-title, .section > h2, #experience > .section-title { margin: 0 0 .3rem; }
 #about p { font-size: 1rem; line-height: inherit; }
 #about p, #projects p { margin: .2rem 0 0; }
 .cv-entry-heading { margin: .4rem 0 0; }
@@ -58,8 +56,6 @@ a { color: inherit; text-decoration: none; }
 .role-reference-print { display: block; }
 .role-title[id] { outline: none; }
 
-.employment-history-head { padding-block-end: .2rem; break-after: avoid; }
-.employment-history-row { padding-block: .25rem; break-inside: avoid; }
 .earlier-roles li + li { margin-block-start: .15rem; }
 
 /* Use the printable width for prose and let long roles flow across pages. */

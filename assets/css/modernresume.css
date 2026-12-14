@@ -34,7 +34,7 @@ body {
 }
 #about p { font-size: 1.1rem; line-height: 1.7; }
 .contact-items { font-size: .95rem; }
-.section-title, #employment-history-heading, #cv-details-heading {
+.section-title {
   font-size: var(--section-heading-size);
   font-weight: 600;
 }
@@ -51,7 +51,7 @@ body {
 .cv-entry-heading, .section-entry .entry-title, #languages li { font-size: 1rem; font-weight: 600; }
 .meta, .entry-detail, #projects p, .cv-section:not(.selected-results) .entry-details { font-size: .9rem; }
 .entry-detail { font-weight: 400; }
-.period, .employment-history-period, .entry-date { font-weight: 500; }
+.period, .entry-date { font-weight: 500; }
 .skills-list, .experience-tags { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .8rem; }
 
 @media (max-width: 480px) {
