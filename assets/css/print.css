@@ -10,6 +10,7 @@
   --name-size: 21pt;
   --headline-size: 12pt;
   --section-heading-size: 14pt;
+  --compact-role-gap: .15rem;
 }
 body { background: var(--bg); color: var(--fg); line-height: 1.32; }
 .container { max-width: none; margin: 0; padding: 0; }
@@ -55,8 +56,6 @@ a { color: inherit; text-decoration: none; }
 .role-reference { display: none; }
 .role-reference-print { display: block; }
 .role-title[id] { outline: none; }
-
-.earlier-roles li + li { margin-block-start: .15rem; }
 
 /* Use the printable width for prose and let long roles flow across pages. */
 .description, .entry-details, .section-entry-list,

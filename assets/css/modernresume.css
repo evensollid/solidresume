@@ -11,6 +11,7 @@
   --name-size: clamp(1.9375rem, 6vw, 2.875rem);
   --headline-size: clamp(1.125rem, 3.1vw, 1.4375rem);
   --section-heading-size: 1.8rem;
+  --compact-role-gap: .55rem;
 }
 @media screen and (prefers-color-scheme: dark) {
   :root {
@@ -149,4 +150,7 @@ body {
   flex-wrap: wrap;
   gap: .1rem 1rem;
 }
-.earlier-roles li + li { margin-block-start: .55rem; }
+.earlier-roles li + li,
+.employer:not(:has(.role > .description, .role > .experience-tags)) .role + .role {
+  margin-block-start: var(--compact-role-gap);
+}
