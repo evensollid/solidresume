@@ -191,6 +191,7 @@ body {
 
 @media screen and (max-width: 40rem) {
   .role { display: block; }
+  .role .period { justify-self: start; }
   .earlier-roles li { display: block; }
 }
 

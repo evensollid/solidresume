@@ -1,6 +1,6 @@
 # Mono is a grayscale palette designed for SolidResume.
 tokens:
-  bg: "#ffffff"
+  bg: "#fcfcfc"
   fg: "#191919"
   muted: "#595959"
   accent: "#2b2b2b"
@@ -8,7 +8,7 @@ tokens:
   hero_bg: "#202020"
   hero_fg: "#ffffff"
   hero_muted: "#dedede"
-  panel_bg: "#f5f5f5"
+  panel_bg: "#f2f2f2"
   result_heading: "#191919"
   result_marker: "#595959"
 dark_tokens:

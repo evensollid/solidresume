@@ -1,6 +1,6 @@
 # Skog palette adapted from Radix Colors (MIT), https://www.radix-ui.com/colors
 tokens:
-  bg: "#fcfdfc"
+  bg: "#fcfcfc"
   fg: "#1d211c"
   muted: "#60655f"
   accent: "#2a7e3b"
@@ -8,7 +8,7 @@ tokens:
   hero_bg: "#203c25"
   hero_fg: "#fbfefb"
   hero_muted: "#c9e8ca"
-  panel_bg: "#f5fbf5"
+  panel_bg: "#f2f2f2"
   result_heading: "#203c25"
   result_marker: "#2a7e3b"
 dark_tokens:

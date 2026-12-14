@@ -72,7 +72,7 @@ Your site owns its address, content, languages and preferences. The module suppl
 
 ## ModernResume
 
-Every CV uses ModernResume. **Petrol** is the default palette, with a teal header on warm paper in light mode and pale turquoise accents on deep plum in dark mode. **Skog** pairs forest green with olive neutrals, **Kobber** pairs copper brown with sand, and **Lavendel** uses violet and lavender. **Mono** uses neutral grays throughout, including the portrait and role highlights. Each follows the reader’s light or dark preference. [Example site](exampleSite/README.md)
+Every CV uses ModernResume and follows the reader’s light or dark preference. In light mode, all five palettes share an off-white page and a light gray selected results panel. **Petrol**, the default, has a teal header in light mode and pale turquoise accents on deep plum in dark mode. **Skog** uses forest green, **Kobber** copper brown, and **Lavendel** violet. **Mono** uses neutral grays throughout, including the portrait and role highlights. [Example site](exampleSite/README.md)
 
 Choose a palette in your site’s `hugo.toml` under `[params]`. The accepted names are `petrol`, `skog`, `kobber`, `lavendel` and `mono`.
 

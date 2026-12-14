@@ -427,6 +427,8 @@ class SiteTests(unittest.TestCase):
             css.append((self.output / relative).read_text())
         styles = "\n".join(css)
         self.assertRegex(styles, rf":root\s*\{{[^}}]*--hero-bg:\s*{light}\b")
+        self.assertRegex(styles, r":root\s*\{[^}]*--bg:\s*#fcfcfc\b")
+        self.assertRegex(styles, r":root\s*\{[^}]*--panel-bg:\s*#f2f2f2\b")
         self.assertRegex(styles, r"@media\s*screen\s+and\s*\(prefers-color-scheme:\s*dark\)\s*\{"
                                  rf"\s*:root\s*\{{[^}}]*--hero-bg:\s*{dark}\b")
         self.assertRegex(styles, r"@media\s*print\s*\{\s*\.cv-hero\s*\{[^}]*--hero-bg:\s*transparent\b")
