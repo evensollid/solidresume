@@ -45,6 +45,7 @@ body {
 }
 .selected-results > .section-title { font-size: 1.1rem; font-weight: 700; }
 .employer-title, #earlier-experience > .section-title { font-size: 1.2rem; font-weight: 600; }
+.roles-heading { font-size: 1.1rem; font-weight: 600; }
 .role-title { font-size: 1rem; font-weight: 500; }
 .role .description p { font-style: normal; }
 .cv-entry-heading, .section-entry .entry-title, #languages li { font-size: 1rem; font-weight: 600; }

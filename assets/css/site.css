@@ -45,6 +45,8 @@ h1, h2, h3, .cv-entry-heading { margin: 1.25rem 0 .5rem; }
   border-block-start: 1px solid var(--border);
 }
 .employer-title { margin: 0; }
+.roles-heading { margin: 1.25rem 0 0; }
+.roles-heading + .role { margin-block-start: .4rem; }
 .employer > p, .employer > .result-list { box-sizing: border-box; max-width: 65ch; }
 .employer > p { margin: .25rem 0 0; }
 .role, .section-entry-dated {

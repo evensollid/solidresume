@@ -116,16 +116,24 @@
 
 ## {{ i18n "experience" }}
 {{- range . }}
-{{- $company := .company }}
+{{- $roleHeading := "###" }}
 {{- with .company }}
 
 ### {{ template "cv-text" . }}
+{{- $roleHeading = "####" }}
 {{- end }}
-{{- if .roles }}{{ template "cv-details" . }}{{ end }}
+{{- if .roles }}
+{{- template "cv-details" . }}
+{{- with strings.TrimSpace (.roles_heading | default "") }}
+
+{{ $roleHeading }} {{ template "cv-inline-text" . }}
+{{- $roleHeading = print $roleHeading "#" }}
+{{- end }}
+{{- end }}
 {{- range .roles | default (slice .) }}
 {{- with .role }}
 
-{{ if $company }}####{{ else }}###{{ end }} {{ template "cv-text" . }}
+{{ $roleHeading }} {{ template "cv-text" . }}
 {{- end }}{{ template "cv-details" . }}
 {{- end }}{{ end }}{{ end }}
 {{- with .earlier_experience }}

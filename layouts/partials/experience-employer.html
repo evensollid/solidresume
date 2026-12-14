@@ -15,14 +15,19 @@
       {{ if $showPeriod }}{{ partial "experience-period.html" . }}{{ end }}
     </div>
   {{ end }}
+  {{ $roleLevel := $headingLevel }}
+  {{ if .company }}{{ $roleLevel = add $roleLevel 1 }}{{ end }}
   {{ if .roles }}
     {{ partial "experience-details.html" . }}
     {{ partial "experience-tags.html" . }}
+    {{ with strings.TrimSpace (.roles_heading | default "") }}
+      {{ printf "<h%d class=\"roles-heading\">" $roleLevel | safeHTML }}{{ . }}{{ printf "</h%d>" $roleLevel | safeHTML }}
+      {{ $roleLevel = add $roleLevel 1 }}
+    {{ end }}
   {{ end }}
   {{ range .roles | default (slice .) }}
     <div class="role">
       {{ if .role }}
-        {{ $roleLevel := cond (not (not $employer.company)) (add $headingLevel 1) $headingLevel }}
         {{ printf "<h%d class=\"role-title\"" $roleLevel | safeHTML }}{{ with .id }}{{ printf " id=\"role-%s\" tabindex=\"-1\"" (. | htmlEscape) | safeHTML }}{{ end }}{{ ">" | safeHTML }}
         {{ if .id }}<span class="role-title-text">{{ .role }}</span>{{ else }}{{ .role }}{{ end -}}
         {{ printf "</h%d>" $roleLevel | safeHTML }}

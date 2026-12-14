@@ -996,6 +996,62 @@ class SiteTests(unittest.TestCase):
         self.assertEqual([attrs["datetime"] for attrs in page.attributes("time")],
                          ["2016", "2018", "2019-02", "2019-07", "2016", "2018", "2015"])
 
+    def test_optional_heading_above_grouped_roles(self):
+        site = self.standalone()
+        config = site / "hugo.toml"
+        base = config.read_text() + '[params]\njsonResume = true\n'
+        config.write_text(base)
+        heading = "Positions <R&D> at Northstar"
+        experience = [
+            {"company": "Northstar", "roles_heading": heading, "json_resume_group": "Two roles",
+             "summary": "Led communications.", "bullets": ["Established a press office."], "tags": ["Media"],
+             "roles": [{"role": "Press lead"}, {"role": "Press officer"}]},
+            {"company": "Journal", "roles": [{"role": "Editor"}]},
+            {"company": "Agency", "roles_heading": "  ", "roles": [{"role": "Adviser"}]},
+            {"company": "Studio", "roles_heading": "Unused heading", "role": "Writer"},
+            {"company": "Library", "roles_heading": "Empty group", "roles": [], "role": "Archivist"},
+        ]
+        data = site / "data/cv/en.json"
+        cv = {"profile": {"name": "Alex"}, "experience": [
+            {key: value for key, value in employer.items() if key != "roles_heading"} for employer in experience
+        ]}
+        data.write_text(json.dumps(cv))
+        build = self.build(site)
+        self.assertEqual(build.returncode, 0, build.stdout)
+        baseline_json = json.loads((self.output / "resume.json").read_text())
+
+        cv["experience"] = experience
+        data.write_text(json.dumps(cv))
+        levels = [(2, "Experience"), (3, "Northstar"), (4, heading), (5, "Press lead"), (5, "Press officer"),
+                  (3, "Journal"), (4, "Editor"), (3, "Agency"), (4, "Adviser"), (3, "Studio"), (4, "Writer"),
+                  (3, "Library"), (4, "Archivist")]
+        heading_tags = tuple(f"h{level}" for level in range(1, 7))
+        for overview in (False, True):
+            with self.subTest(overview=overview):
+                config.write_text(base + f"employmentHistory = {str(overview).lower()}\n")
+                build = self.build(site)
+                self.assertEqual(build.returncode, 0, build.stdout)
+                html = self.output / "index.html"
+                page = Page(html, keep_tags=heading_tags, section_id="experience")
+                html_headings = [(tag, page.content[i + 1]) for i, tag in enumerate(page.content)
+                                 if tag.strip("<>") in heading_tags]
+                offset = 1 if overview else 0
+                self.assertEqual(html_headings, [(f"<h{level + offset}>", title) for level, title in levels])
+                self.assertNotIn(heading, Page(html, section_id="employment-history").content)
+
+                markdown = (self.output / "resume.md").read_text()
+                experience_md = markdown[markdown.index("## Experience"):]
+                md_heading = r"Positions \<R&D\> at Northstar"
+                self.assertEqual(re.findall(r"^(#{2,6})[ \t]*(.*?)$", experience_md, re.MULTILINE),
+                                 [("#" * level, md_heading if title == heading else title) for level, title in levels])
+                for unused in ("Unused heading", "Empty group"):
+                    self.assertNotIn(unused, page.content)
+                    self.assertNotIn(unused, experience_md)
+                for detail in ("Led communications.", "Established a press office.", "Media"):
+                    self.assertLess(page.content.index(detail), page.content.index(heading))
+                    self.assertLess(experience_md.index(detail), experience_md.index(md_heading))
+                self.assertEqual(json.loads((self.output / "resume.json").read_text()), baseline_json)
+
     def test_json_resume_employer_group_preserves_shared_work_and_overlapping_roles(self):
         site = self.standalone()
         with (site / "hugo.toml").open("a") as config:

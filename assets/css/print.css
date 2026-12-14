@@ -39,6 +39,6 @@
   .employer + .employer { padding-block-start: 1.5rem; }
   .role + .role { margin-block-start: 1.25rem; }
   .description .result-list { margin-block-start: .5rem; }
-  h1, h2, h3, h4, h5, .period { break-after: avoid; }
+  h1, h2, h3, h4, h5, h6, .period { break-after: avoid; }
   p, li { orphans: 2; widows: 2; }
 }

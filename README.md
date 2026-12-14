@@ -16,7 +16,7 @@ To offer a machine-readable download beside the Markdown version, enable the [JS
 
 ### Use the module in your own Hugo site
 
-SolidResume v0.9.8 requires Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is sufficient. If upgrading from v0.2.0, update Hugo first, replace `languageCode` with `locale` and rename each configured language’s `languageName` to `label`.
+SolidResume v0.9.9 requires Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is sufficient. If upgrading from v0.2.0, update Hugo first, replace `languageCode` with `locale` and rename each configured language’s `languageName` to `label`.
 
 1. Create a site and initialize its module. Use your site's repository path if you have one.
 
@@ -38,7 +38,7 @@ SolidResume v0.9.8 requires Hugo 0.158.0 or later and Go 1.25 or later. The stan
 3. Install the published release. To preview ModernResume, use the [local test site](#local-test-site-examplesite).
 
    ```bash
-   hugo mod get github.com/evensollid/SolidResume@v0.9.8
+   hugo mod get github.com/evensollid/SolidResume@v0.9.9
    hugo mod tidy
    ```
 
@@ -275,6 +275,8 @@ An `experience` list can mix single-role entries and employers with several role
 
 To group roles, give the employer a `roles` list. Use the employer's `start`, `end`, `summary` and `bullets` for the full employment period. Give each role its own title and dates. Add a role description or bullets for contributions specific to that role. Roles appear in the order you list them, and their dates can overlap. To keep shared contributions together in the JSON download, set `json_resume_group` on that employer. [Grouped employment in JSON Resume](#grouped-employment-in-json-resume)
 
+To introduce the individual positions, add an optional `roles_heading` beside `roles` in the employer's YAML. Write the heading in the CV’s language, such as `"Positions at Tesla"` in English or `"Stillinger i Tesla"` in Norwegian. When the employer has roles and the heading contains text, the website, print view and `resume.md` display it after the employer’s details and tags, directly above the roles. Use `json_resume_group` separately to choose a group title for the JSON Resume export.
+
 In experience bullets, wrap any phrase in double asterisks to make it bold, for example `"**Media relations:** Trained three spokespeople."`. Quote the YAML string when it starts with an asterisk or contains a colon followed by a space. The emphasis appears on screen, in print and in `resume.md`. JSON Resume exports the words as plain text.
 
 Add an optional `tags` list to an employer or an individual role to describe its main tasks, areas of responsibility or tools. Tags appear as small labels beneath the description, including when no summary or bullets are supplied. Employer tags appear once above the grouped roles; role tags stay with their role. For a single-role entry, put `tags` beside `role`.
@@ -381,6 +383,7 @@ experience:                    # optional list; omit to hide section
     end: "2022-06"
     summary: "Led communications in Norway as the number of Tesla vehicles on Norwegian roads grew more than sixfold."
     tags: ["Communications", "Public affairs"]
+    roles_heading: "Positions at Tesla"
     roles:
       - role: "Senior Manager, Content and Programs, Norway and Iceland"
         start: "2019-02"
