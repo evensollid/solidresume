@@ -11,6 +11,7 @@
   let measurement;
 
   function readPageCount() {
+    if (!measurement) return;
     // Each fragment of the paper occupies one printable A4 column.
     const pages = measurement.body.firstElementChild.getClientRects().length;
     if (pages && measurement.fonts.status === 'loaded') {
@@ -20,7 +21,10 @@
   }
 
   function measureSelection() {
-    if (!measurement) return;
+    if (!measurement) {
+      if (!options.querySelector('.pdf-measure-frame')) startPageCounter();
+      return;
+    }
     measurement.body.replaceChildren(measurement.importNode(paper, true));
     readPageCount();
   }
@@ -36,6 +40,7 @@
     const ready = new Promise(resolve => frame.addEventListener('load', resolve, { once: true }));
     options.append(frame);
     await ready;
+    if (!frame.isConnected) return;
     const doc = frame.contentDocument;
     for (const { name, value } of document.documentElement.attributes) {
       doc.documentElement.setAttribute(name, value);
@@ -50,7 +55,7 @@
       doc.head.append(link);
       return loaded;
     });
-    if (!(await Promise.all(styles)).every(Boolean)) return;
+    if (!(await Promise.all(styles)).every(Boolean) || !frame.isConnected) return;
     measurement = doc;
     measureSelection();
     doc.fonts.addEventListener('loadingdone', readPageCount);
@@ -85,8 +90,13 @@
   options.addEventListener('change', updatePreview);
   // Keep restored form controls and the document in sync after back navigation.
   window.addEventListener('pageshow', updatePreview);
-  document.getElementById('pdf-print').addEventListener('click', () => window.print());
-  updatePreview();
+  document.getElementById('pdf-print').addEventListener('click', () => {
+    // Keep the hidden measuring document out of Safari's script-initiated print job.
+    measurement = null;
+    options.querySelector('.pdf-measure-frame')?.remove();
+    window.addEventListener('afterprint', measureSelection, { once: true });
+    window.print();
+  });
   options.hidden = false;
-  startPageCounter();
+  updatePreview();
 })();
