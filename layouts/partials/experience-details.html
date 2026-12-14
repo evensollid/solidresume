@@ -1,6 +1,10 @@
 {{ with .summary }}<p>{{ . }}</p>{{ end }}
 {{ with .bullets }}
   <ul class="list result-list" role="list">
-    {{ range . }}<li>{{ . }}</li>{{ end }}
+    {{ range . }}<li>
+      {{- range $i, $text := partial "util/bullet-parts.html" . -}}
+        {{- if mod $i 2 }}<strong>{{ $text }}</strong>{{ else }}{{ $text }}{{ end -}}
+      {{- end -}}
+    </li>{{ end }}
   </ul>
 {{ end }}

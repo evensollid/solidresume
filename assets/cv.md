@@ -1,7 +1,14 @@
-{{- /* CV fields are plain text. Escape Markdown punctuation before inserting them. */ -}}
-{{- define "cv-text" -}}
-  {{- $text := replaceRE "([\\\\`*_\\[\\]<>])" `\${1}` (strings.TrimSpace (string .)) -}}
+{{- define "cv-escaped-text" -}}
+  {{- $text := replaceRE "([\\\\`*_\\[\\]<>])" `\${1}` . -}}
   {{- replaceRE `(?m)^(#{1,6}|[-+])([ \t])` `\${1}${2}` $text -}}
+{{- end -}}
+{{- define "cv-text" -}}
+  {{- template "cv-escaped-text" (strings.TrimSpace (string .)) -}}
+{{- end -}}
+{{- define "cv-bullet" -}}
+  {{- range $i, $text := partial "util/bullet-parts.html" (strings.TrimSpace (string .)) -}}
+    {{- if mod $i 2 }}**{{ template "cv-escaped-text" $text }}**{{ else }}{{ template "cv-escaped-text" $text }}{{ end -}}
+  {{- end -}}
 {{- end -}}
 {{- define "cv-inline-text" -}}
   {{- template "cv-text" (replaceRE `\s*[\r\n]+\s*` " " (string .)) -}}
@@ -32,7 +39,7 @@
     {{- template "cv-work-period" . -}}
   {{- end -}}
   {{- with .summary }}{{ "\n\n" }}{{ template "cv-text" . }}{{ end -}}
-  {{- with .bullets }}{{ "\n" }}{{ range . }}{{ "\n- " }}{{ template "cv-text" . }}{{ end }}{{ end -}}
+  {{- with .bullets }}{{ "\n" }}{{ range . }}{{ "\n- " }}{{ template "cv-bullet" . }}{{ end }}{{ end -}}
   {{- with partial "util/experience-tags.html" .tags -}}
     {{- "\n\n" -}}
     {{- range $i, $tag := . }}{{ if $i }} · {{ end }}{{ template "cv-inline-text" $tag }}{{ end -}}

@@ -16,7 +16,7 @@ To offer a machine-readable download beside the Markdown version, enable the [JS
 
 ### Use the module in your own Hugo site
 
-SolidResume v0.9.4 requires Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is sufficient. If upgrading from v0.2.0, update Hugo first, replace `languageCode` with `locale` and rename each configured language’s `languageName` to `label`.
+SolidResume v0.9.5 requires Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is sufficient. If upgrading from v0.2.0, update Hugo first, replace `languageCode` with `locale` and rename each configured language’s `languageName` to `label`.
 
 1. Create a site and initialize its module. Use your site's repository path if you have one.
 
@@ -38,7 +38,7 @@ SolidResume v0.9.4 requires Hugo 0.158.0 or later and Go 1.25 or later. The stan
 3. Install the published release. To preview ModernResume, use the [local test site](#local-test-site-examplesite).
 
    ```bash
-   hugo mod get github.com/evensollid/SolidResume@v0.9.4
+   hugo mod get github.com/evensollid/SolidResume@v0.9.5
    hugo mod tidy
    ```
 
@@ -85,7 +85,7 @@ To customize the colors, copy the selected palette file into the same path in yo
 
 Mono was designed for SolidResume. The other palettes use colors from three MIT-licensed projects. Petrol uses Rosé Pine, Skog and Kobber use Radix Colors, and Lavendel uses Catppuccin. [Rosé Pine palette](https://rosepinetheme.com/palette/) and [license](static/licenses/rose-pine.txt) · [Radix Colors](https://www.radix-ui.com/colors) and [license](static/licenses/radix-colors.txt) · [Catppuccin palette](https://catppuccin.com/palette/) and [license](static/licenses/catppuccin.txt)
 
-All palettes use Inter for headings, dates and body text, and JetBrains Mono for tags. In light mode, primary text uses `#181818`. On screen, role descriptions have a maximum width of `52ch`. The type scale draws on [Lindsey Bieda’s résumé stylesheet](https://github.com/LindseyB/resume/blob/d9ea7f2559691546a898bf327cf93d69cf285500/resume.css).
+All palettes use Inter for headings, dates and body text, and JetBrains Mono for tags. In light mode, primary text uses `#181818`. On screen, role descriptions have a maximum width of `60ch`. The type scale draws on [Lindsey Bieda’s résumé stylesheet](https://github.com/LindseyB/resume/blob/d9ea7f2559691546a898bf327cf93d69cf285500/resume.css).
 
 Hugo publishes the variable WOFF2 fonts alongside your CV, so visitors load them from your own site. The bundled Latin and Latin Extended subsets cover languages such as English and Norwegian. For other scripts, including Japanese, the browser uses a system fallback. Both fonts use the SIL Open Font License 1.1. [Inter license](static/licenses/inter.txt) · [JetBrains Mono license](static/licenses/jetbrains-mono.txt)
 
@@ -274,6 +274,8 @@ Store CV data per language, e.g. `data/cv/en.yaml`, `data/cv/nb.yaml`.
 An `experience` list can mix single-role entries and employers with several roles. For a single role, put `role` beside `company`. Omitting `roles` or setting `roles: []` keeps this layout.
 
 To group roles, give the employer a `roles` list. The employer's optional `start`, `end` and `summary` describe the full employment period. Each role has its own title, dates, summary and bullets. Roles appear in the order you list them, and their dates can overlap.
+
+In experience bullets, wrap any phrase in double asterisks to make it bold, for example `"**Media relations:** Trained three spokespeople."`. Quote the YAML string when it starts with an asterisk or contains a colon followed by a space. The emphasis appears on screen, in print and in `resume.md`. JSON Resume exports the words as plain text.
 
 Add an optional `tags` list to an employer or an individual role to describe its main tasks, areas of responsibility or tools. Tags appear as small labels beneath the description, including when no summary or bullets are supplied. Employer tags appear once above the grouped roles; role tags stay with their role. For a single-role entry, put `tags` beside `role`.
 

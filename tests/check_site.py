@@ -914,6 +914,36 @@ class SiteTests(unittest.TestCase):
         og = {m["property"]: m["content"] for m in page.attributes("meta") if "property" in m}
         self.assertIn(profile["name"], og["og:title"])
 
+    def test_bold_spans_in_experience_bullets(self):
+        site = self.standalone()
+        with (site / "hugo.toml").open("a") as config:
+            config.write('[params]\njsonResume = true\n')
+        bullets = ["Coordinated **R&D <em>** with **two teams** on [SL18].",
+                   "Plain _text_ and an unmatched **marker.",
+                   "**New trams:** Led the rollout."]
+        cv = {"profile": {"name": "Alex"}, "experience": [
+            {"company": "Transit", "role": "Communications lead", "bullets": bullets},
+        ]}
+        (site / "data/cv/en.json").write_text(json.dumps(cv))
+        build = self.build(site)
+        self.assertEqual(build.returncode, 0, build.stdout)
+
+        html = self.output / "index.html"
+        page = Page(html, section_id="experience")
+        self.assertEqual(page.attributes("em"), [])
+        self.assertIn("<strong>New trams:</strong> Led the rollout.", html.read_text())
+        self.assertIn("Coordinated <strong>R&D <em></strong> with <strong>two teams</strong> on [SL18].",
+                      unescape(html.read_text()))
+        self.assertIn(bullets[1], page.content)
+        markdown = (self.output / "resume.md").read_text()
+        self.assertIn(r"- Coordinated **R&D \<em\>** with **two teams** on \[SL18\].", markdown)
+        self.assertIn(r"- Plain \_text\_ and an unmatched \*\*marker.", markdown)
+        self.assertIn("- **New trams:** Led the rollout.", markdown)
+        resume = json.loads((self.output / "resume.json").read_text())
+        self.assertEqual(resume["work"][0]["highlights"],
+                         ["Coordinated R&D <em> with two teams on [SL18].", bullets[1],
+                          "New trams: Led the rollout."])
+
     def test_grouped_and_single_roles(self):
         site = self.standalone()
         with (site / "hugo.toml").open("a") as config:

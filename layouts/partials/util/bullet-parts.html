@@ -1,0 +1,17 @@
+{{- /* Alternate plain text and strong text, starting and ending with plain text. */ -}}
+{{- $chunks := split (string .) "**" -}}
+{{- $parts := slice -}}
+{{- $plain := index $chunks 0 -}}
+{{- $next := 1 -}}
+{{- range $i, $chunk := $chunks -}}
+  {{- if lt $i $next }}{{ continue }}{{ end -}}
+  {{- $closing := add $i 1 -}}
+  {{- if and (lt $closing (len $chunks)) $chunk (eq $chunk (strings.TrimSpace $chunk)) -}}
+    {{- $parts = $parts | append $plain $chunk -}}
+    {{- $plain = index $chunks $closing -}}
+    {{- $next = add $closing 1 -}}
+  {{- else -}}
+    {{- $plain = print $plain "**" $chunk -}}
+  {{- end -}}
+{{- end -}}
+{{- return ($parts | append $plain) -}}

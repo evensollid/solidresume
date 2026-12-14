@@ -21,7 +21,7 @@
     {{- with $tags | uniq }}{{ $work = merge $work (dict "keywords" .) }}{{ end -}}
     {{- $highlights := slice -}}
     {{- range $role.bullets -}}
-      {{- with strings.TrimSpace (string .) }}{{ $highlights = $highlights | append . }}{{ end -}}
+      {{- with strings.TrimSpace (delimit (partial "util/bullet-parts.html" .) "") }}{{ $highlights = $highlights | append . }}{{ end -}}
     {{- end -}}
     {{- with $role.id -}}
       {{- range index $extra.highlights . }}{{ $highlights = $highlights | append . }}{{ end -}}

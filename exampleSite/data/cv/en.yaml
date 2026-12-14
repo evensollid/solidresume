@@ -23,7 +23,7 @@ experience:
         summary: "Maintained the reporting system during the transition to the year 2000."
         bullets:
           - "Replayed December transactions with January dates to catch year-end errors before payroll closed."
-          - "Moved a Saturday reconciliation job into the nightly batch."
+          - "Moved a Saturday reconciliation job into **the nightly batch**."
         tags: ["Perl", "SQL"]
       - role: "Chair, Anti-Printer-Jam Working Group"
         id: "initech-printers"

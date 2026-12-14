@@ -22,7 +22,7 @@ experience:
         summary: "Vedlikeholdt rapporteringssystemet under overgangen til år 2000."
         bullets:
           - "Kjørte desembertransaksjoner med januardatoer for å avdekke årsskiftefeil før lønnskjøringen."
-          - "Flyttet en avstemming fra lørdag til den ordinære nattkjøringen."
+          - "Flyttet en avstemming fra lørdag til **den ordinære nattkjøringen**."
         tags: ["Perl", "SQL"]
       - role: "Leder for arbeidsgruppen mot papirstopp"
         id: "initech-printers"
