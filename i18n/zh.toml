@@ -85,6 +85,9 @@ other = "返回简历"
 [pdf_preview]
 other = "预览"
 
+[pdf_page_count]
+other = "A4 页数"
+
 [pdf_no_script]
 other = "使用浏览器的打印功能可将完整简历保存为 PDF。"
 

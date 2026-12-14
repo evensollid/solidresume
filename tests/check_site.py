@@ -618,6 +618,8 @@ class SiteTests(unittest.TestCase):
         for label in ("Seksjoner", "Utseende", "Skjul emneknagger i arbeidserfaring",
                       "Skjul bunntekst", "Skriv ut / lagre PDF"):
             self.assertIn(label, export.content)
+        self.assertLess(export.content.index("Antall A4-sider"), export.content.index("Seksjoner"))
+        self.assertIn("pdf-page-count", [el.get("id") for el in export.attributes("output")])
         self.assertIn("javascript:window.print()", [a["href"] for a in home.attributes("a")])
 
         scripts = [s["src"] for s in export.attributes("script") if "src" in s]

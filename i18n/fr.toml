@@ -85,6 +85,9 @@ other = "Retour au CV"
 [pdf_preview]
 other = "Aperçu"
 
+[pdf_page_count]
+other = "Nombre de pages A4"
+
 [pdf_no_script]
 other = "Utilisez la fonction d’impression de votre navigateur pour enregistrer le CV complet au format PDF."
 

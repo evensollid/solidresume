@@ -85,6 +85,9 @@ other = "Voltar ao currículo"
 [pdf_preview]
 other = "Prévia"
 
+[pdf_page_count]
+other = "Número de páginas A4"
+
 [pdf_no_script]
 other = "Use a função de impressão do navegador para salvar o currículo completo como PDF."
 

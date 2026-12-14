@@ -85,6 +85,9 @@ other = "Tillbaka till CV"
 [pdf_preview]
 other = "Förhandsvisning"
 
+[pdf_page_count]
+other = "Antal A4-sidor"
+
 [pdf_no_script]
 other = "Använd webbläsarens utskriftsfunktion för att spara hela ditt CV som PDF."
 

@@ -85,6 +85,9 @@ other = "Aftur í ferilskrá"
 [pdf_preview]
 other = "Forskoðun"
 
+[pdf_page_count]
+other = "Fjöldi A4-síðna"
+
 [pdf_no_script]
 other = "Notaðu prentskipun vafrans til að vista alla ferilskrána sem PDF-skjal."
 

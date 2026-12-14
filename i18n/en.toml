@@ -78,6 +78,9 @@ other = "Back to CV"
 [pdf_preview]
 other = "Preview"
 
+[pdf_page_count]
+other = "A4 page count"
+
 [pdf_no_script]
 other = "Use your browser’s print command to save the full CV as a PDF."
 

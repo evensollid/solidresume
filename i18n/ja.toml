@@ -85,6 +85,9 @@ other = "履歴書に戻る"
 [pdf_preview]
 other = "プレビュー"
 
+[pdf_page_count]
+other = "A4のページ数"
+
 [pdf_no_script]
 other = "ブラウザーの印刷機能を使うと、履歴書全体をPDFとして保存できます。"
 

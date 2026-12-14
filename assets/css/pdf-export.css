@@ -1,10 +1,19 @@
 .pdf-export [hidden] { display: none !important; }
 .pdf-paper .cv-details:has(> h2[hidden]) { border: 0; padding: 0; }
 
+/* The preview and the measuring columns use the printable area inside @page. */
+:root {
+  --pdf-width: 210mm;
+  --pdf-height: 297mm;
+  --pdf-margin-block: 13mm;
+  --pdf-margin-inline: 15mm;
+}
+@page { size: A4; }
+
 @media screen {
   .pdf-export {
     display: grid;
-    grid-template-columns: minmax(15rem, 18rem) minmax(0, 210mm);
+    grid-template-columns: minmax(15rem, 18rem) minmax(0, var(--pdf-width));
     align-items: start;
     justify-content: center;
     gap: clamp(2rem, 4vw, 5rem);
@@ -30,6 +39,23 @@
   }
   .pdf-back:hover, .pdf-jump:hover { text-decoration: underline; }
   .pdf-options h1 { margin: 1.3rem 0 .9rem; font-size: 2rem; line-height: 1.15; letter-spacing: -.035em; }
+  .pdf-count {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-block-end: .9rem;
+    padding-block-start: .6rem;
+    border-block-start: 1px solid #c4cbce;
+  }
+  .pdf-count label { font-weight: 550; color: #3d515b; }
+  #pdf-page-count {
+    font-size: 3.5rem;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    letter-spacing: -.035em;
+  }
   #pdf-print {
     display: block;
     width: 100%;
@@ -57,7 +83,7 @@
     border-block-end: 1px solid #c4cbce;
     font-weight: 650;
   }
-  .pdf-options label {
+  .pdf-options fieldset label {
     display: flex;
     align-items: baseline;
     gap: .65rem;
@@ -85,11 +111,29 @@
   }
   .pdf-paper {
     box-sizing: border-box;
-    min-height: 297mm;
-    padding: 13mm 15mm;
+    min-height: var(--pdf-height);
+    padding: var(--pdf-margin-block) var(--pdf-margin-inline);
     background: white;
     box-shadow: 0 1px 5px rgb(16 31 36 / .14);
   }
+  .pdf-measure-frame {
+    position: fixed;
+    inset: 0 auto auto 0;
+    width: var(--pdf-width);
+    height: var(--pdf-height);
+    border: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .pdf-measure {
+    width: calc(var(--pdf-width) - 2 * var(--pdf-margin-inline));
+    height: calc(var(--pdf-height) - 2 * var(--pdf-margin-block));
+    column-count: 1;
+    column-fill: auto;
+    column-gap: 0;
+  }
+  .pdf-measure .pdf-paper { min-height: 0; padding: 0; box-shadow: none; }
+  .pdf-measure [hidden] { display: none !important; }
 }
 
 @media screen and (max-width: 52rem) {

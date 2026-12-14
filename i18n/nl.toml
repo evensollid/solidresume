@@ -85,6 +85,9 @@ other = "Terug naar cv"
 [pdf_preview]
 other = "Voorbeeld"
 
+[pdf_page_count]
+other = "Aantal A4-pagina’s"
+
 [pdf_no_script]
 other = "Gebruik de afdrukfunctie van je browser om het volledige cv als PDF op te slaan."
 

@@ -85,6 +85,9 @@ other = "Zurück zum Lebenslauf"
 [pdf_preview]
 other = "Vorschau"
 
+[pdf_page_count]
+other = "Anzahl der A4-Seiten"
+
 [pdf_no_script]
 other = "Nutzen Sie die Druckfunktion Ihres Browsers, um den vollständigen Lebenslauf als PDF zu speichern."
 

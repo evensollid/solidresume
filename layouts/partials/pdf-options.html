@@ -3,6 +3,10 @@
   <h1 id="pdf-title">{{ i18n "pdf_export" }}</h1>
   <noscript><p>{{ i18n "pdf_no_script" }}</p></noscript>
   <div id="pdf-options" hidden>
+    <div class="pdf-count">
+      <label for="pdf-page-count">{{ i18n "pdf_page_count" }}</label>
+      <output id="pdf-page-count" aria-live="polite" aria-atomic="true">–</output>
+    </div>
     <div class="pdf-actions">
       <button type="button" id="pdf-print">{{ i18n "pdf_print" }}</button>
       <a class="pdf-jump" href="#pdf-preview-title">{{ i18n "pdf_preview" }} <span aria-hidden="true">↓</span></a>

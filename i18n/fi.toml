@@ -85,6 +85,9 @@ other = "Takaisin ansioluetteloon"
 [pdf_preview]
 other = "Esikatselu"
 
+[pdf_page_count]
+other = "A4-sivujen määrä"
+
 [pdf_no_script]
 other = "Voit tallentaa koko ansioluettelon PDF-tiedostona selaimen tulostustoiminnolla."
 
