@@ -107,11 +107,29 @@ body {
 .cv-hero a { color: inherit; text-decoration-color: currentColor; text-underline-offset: .22em; }
 .cv-hero a:hover, .cv-hero a:focus-visible { color: var(--hero-fg); }
 
-.result-list > li::marker {
-  content: "★  " / "";
+.result-list { list-style: none; }
+.list.result-list { padding-inline: 1.2em 0; }
+.result-list > li { position: relative; }
+.result-list > li::before {
+  content: "";
+  position: absolute;
+  inset-block-start: .5lh;
+  inset-inline-end: calc(100% + .65em);
+  transform: translateY(-50%);
+  inline-size: .55em;
+  border-block-start: .15em solid currentColor;
   color: var(--result-marker);
 }
-.selected-results .result-list, .description .result-list { padding-inline-start: 1.4rem; }
+.selected-results .result-list { padding-inline-start: 1.65em; }
+.selected-results .result-list > li::before {
+  inset-inline-end: calc(100% + .82em);
+  box-sizing: border-box;
+  inline-size: .46em;
+  block-size: .46em;
+  border: solid currentColor;
+  border-width: 2px 2px 0 0;
+  transform: translateY(-50%) rotate(45deg);
+}
 .selected-results > .section-title { color: var(--result-heading); }
 .competency-list, .earlier-roles {
   margin: 0;

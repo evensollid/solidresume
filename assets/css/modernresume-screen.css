@@ -39,7 +39,7 @@
   .description p { margin-block-start: .3rem; }
   .description .result-list,
   .description:has(> .result-list) + .experience-tags { margin-block-start: 1rem; }
-  .description .result-list li + li { margin-block-start: .3rem; }
+  .list.result-list > li + li { margin-block-start: .45rem; }
   .tag-section .skills-list { gap: .4rem; margin: 0; }
   .tag-section .skills-list li, .experience-tags li {
     padding: .18rem .6rem;
