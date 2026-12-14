@@ -61,6 +61,33 @@ other = "Contact"
 [download_pdf]
 other = "Afdrukken of PDF downloaden"
 
+[pdf_export]
+other = "PDF exporteren"
+
+[pdf_sections]
+other = "Onderdelen"
+
+[pdf_appearance]
+other = "Weergave"
+
+[pdf_hide_tags]
+other = "Tags bij werkervaring verbergen"
+
+[pdf_hide_footer]
+other = "Voettekst verbergen"
+
+[pdf_print]
+other = "Afdrukken / opslaan als PDF"
+
+[pdf_back]
+other = "Terug naar cv"
+
+[pdf_preview]
+other = "Voorbeeld"
+
+[pdf_no_script]
+other = "Gebruik de afdrukfunctie van je browser om het volledige cv als PDF op te slaan."
+
 [generated_with]
 other = "Gegenereerd met"
 

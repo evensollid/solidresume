@@ -1,4 +1,13 @@
 {{ .EnableAllLanguages }}
+{{ if .Site.Params.pdfResume }}
+  {{ .AddPage (dict
+    "path" "solidresume-pdf"
+    "type" "solidresume-pdf"
+    "url" "pdf/"
+    "outputs" (slice "HTML")
+    "build" (dict "list" "never" "render" "always")
+  ) }}
+{{ end }}
 {{ if .Site.Params.markdownResume }}
   {{ .AddPage (dict
     "path" "solidresume-markdown"

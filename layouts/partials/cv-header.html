@@ -3,7 +3,7 @@
 {{- $translations := $page.Site.Home.AllTranslations -}}
 <header class="cv-hero">
   <div class="cv-hero-inner">
-    {{ if gt (len $translations) 1 }}
+    {{ if and $page.IsHome (gt (len $translations) 1) }}
     <nav class="lang-switcher" aria-label="{{ i18n "languages" }}">
       {{ range $i, $translation := $translations }}
         {{ $label := or $translation.Language.Label $translation.Language.Name }}

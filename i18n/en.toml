@@ -54,5 +54,32 @@ other = "Contact"
 [download_pdf]
 other = "Print or download PDF"
 
+[pdf_export]
+other = "PDF export"
+
+[pdf_sections]
+other = "Sections"
+
+[pdf_appearance]
+other = "Appearance"
+
+[pdf_hide_tags]
+other = "Hide experience tags"
+
+[pdf_hide_footer]
+other = "Hide footer"
+
+[pdf_print]
+other = "Print / save PDF"
+
+[pdf_back]
+other = "Back to CV"
+
+[pdf_preview]
+other = "Preview"
+
+[pdf_no_script]
+other = "Use your browser’s print command to save the full CV as a PDF."
+
 [generated_with]
 other = "Generated with"

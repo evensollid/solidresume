@@ -1,0 +1,6 @@
+{{- $href := strings.TrimSpace (string .) -}}
+{{- /* Relative data links are authored against the CV, including in its nested PDF view. */ -}}
+{{- if and $href (not (findRE `^([a-zA-Z][a-zA-Z0-9.+-]*:|/|#)` $href)) -}}
+  {{- $href = print site.Home.RelPermalink $href -}}
+{{- end -}}
+{{- return $href -}}

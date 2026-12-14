@@ -61,6 +61,33 @@ other = "Kontakt"
 [download_pdf]
 other = "Drucken oder PDF herunterladen"
 
+[pdf_export]
+other = "PDF-Export"
+
+[pdf_sections]
+other = "Abschnitte"
+
+[pdf_appearance]
+other = "Darstellung"
+
+[pdf_hide_tags]
+other = "Schlagwörter zur Berufserfahrung ausblenden"
+
+[pdf_hide_footer]
+other = "Fußzeile ausblenden"
+
+[pdf_print]
+other = "Drucken / als PDF speichern"
+
+[pdf_back]
+other = "Zurück zum Lebenslauf"
+
+[pdf_preview]
+other = "Vorschau"
+
+[pdf_no_script]
+other = "Nutzen Sie die Druckfunktion Ihres Browsers, um den vollständigen Lebenslauf als PDF zu speichern."
+
 [generated_with]
 other = "Erstellt mit"
 

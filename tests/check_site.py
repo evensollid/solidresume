@@ -107,8 +107,12 @@ class SiteTests(unittest.TestCase):
                 self.assertEqual(check.returncode, 0, check.stdout)
         return build
 
-    def check_export_links(self, directory, home_url, json_enabled, *, markdown_enabled=True):
+    def check_export_links(self, directory, home_url, json_enabled, *, markdown_enabled=True, pdf_enabled=True):
         page = Page(directory / "index.html")
+        pdf_pages = [urljoin(home_url, a["href"]) for a in page.footer_links
+                     if urlsplit(a["href"]).path.rstrip("/").rsplit("/", 1)[-1] == "pdf"]
+        self.assertEqual(pdf_pages, [urljoin(home_url, "pdf/")] if pdf_enabled else [])
+        self.assertEqual((directory / "pdf/index.html").is_file(), pdf_enabled)
         for filename, mime, enabled in [("resume.md", "text/markdown", markdown_enabled),
                                         ("resume.json", "application/json", json_enabled)]:
             with self.subTest(export=filename):
@@ -441,11 +445,15 @@ class SiteTests(unittest.TestCase):
                         if meta.get("name") == "theme-color"}
         self.assertEqual(theme_colors, {None: light, "(prefers-color-scheme: dark)": dark})
         sheets = [link for link in page.attributes("link") if link.get("rel") == "stylesheet"]
-        self.assertTrue(any(sheet.get("media") == "print" for sheet in sheets))
         css = []
+        print_css = []
         for sheet in sheets:
             relative = urlsplit(urljoin(BASE_URL, sheet["href"])).path.removeprefix(urlsplit(BASE_URL).path)
-            css.append((self.output / relative).read_text())
+            stylesheet = (self.output / relative).read_text()
+            if sheet.get("media") == "print":
+                print_css.append(stylesheet)
+            else:
+                css.append(stylesheet)
         styles = "\n".join(css)
         self.assertRegex(styles, rf":root\s*\{{[^}}]*--hero-bg:\s*{light}\b")
         self.assertRegex(styles, r":root\s*\{[^}]*--bg:\s*#fcfcfc\b")
@@ -453,7 +461,7 @@ class SiteTests(unittest.TestCase):
         self.assertRegex(styles, r":root\s*\{[^}]*--panel-bg:\s*#f2f2f2\b")
         self.assertRegex(styles, r"@media\s*screen\s+and\s*\(prefers-color-scheme:\s*dark\)\s*\{"
                                  rf"\s*:root\s*\{{[^}}]*--hero-bg:\s*{dark}\b")
-        self.assertRegex(styles, r"@media\s*print\s*\{\s*\.cv-hero\s*\{[^}]*--hero-bg:\s*transparent\b")
+        self.assertRegex("\n".join(print_css), r"\.cv-hero\s*\{[^}]*--hero-bg:\s*transparent\b")
         if palette == "mono":
             roles = {"bg", "fg", "muted", "accent", "border", "hero-bg", "hero-fg", "hero-muted",
                      "panel-bg", "result-heading", "result-marker"}
@@ -557,7 +565,8 @@ class SiteTests(unittest.TestCase):
                 '[languages.en]\nlocale = "en-GB"\nweight = 1\n'
                 '[languages.nb]\nweight = 2\n[languages.nb.params]\njsonResume = false\nsiteDescription = "Om meg"\n'
                 'markdownResume = true\n'
-                '[languages.de]\nweight = 3\n[languages.de.params]\nmarkdownResume = true\nsiteDescription = "  "\n'
+                '[languages.de]\nweight = 3\n[languages.de.params]\nmarkdownResume = true\n'
+                'pdfResume = false\nsiteDescription = "  "\n'
                 '[languages.sv]\nweight = 4\n[languages.sv.params]\njsonResume = false\n'
             )
         paths = {"en": "", "nb": "nb/", "de": "de/", "sv": "sv/"}
@@ -573,7 +582,7 @@ class SiteTests(unittest.TestCase):
                 directory = self.output / path
                 json_enabled = lang in ("en", "de")
                 self.check_export_links(directory, BASE_URL + path,
-                                        json_enabled, markdown_enabled=lang in ("nb", "de"))
+                                        json_enabled, markdown_enabled=lang in ("nb", "de"), pdf_enabled=lang != "de")
                 page = Page(directory / "index.html")
                 self.assertEqual(page.descriptions(), [descriptions[lang]] * 2)
                 self.assertEqual(page.structured_data()["inLanguage"], "en-GB" if lang == "en" else lang)
@@ -587,6 +596,37 @@ class SiteTests(unittest.TestCase):
                     self.assertEqual(meta["translations"], [
                         {"language": key, "url": url} for key, url in exports.items() if key != locale
                     ])
+
+    def test_localized_pdf_configurator(self):
+        build = self.build(ROOT / "exampleSite")
+        self.assertEqual(build.returncode, 0, build.stdout)
+        directory = self.output / "nb"
+        home_url = BASE_URL + "nb/"
+        export_url = home_url + "pdf/"
+        home = Page(directory / "index.html")
+        export = Page(directory / "pdf/index.html")
+        self.assertEqual(export.attributes("html")[0]["lang"], "nb")
+        self.assertIn(home_url, [urljoin(export_url, a["href"]) for a in export.attributes("a")])
+        self.assertFalse({export_url, home_url + "resume.md", home_url + "resume.json"} &
+                         {urljoin(export_url, a["href"]) for a in export.footer_links})
+        for text in ("Peter Gibbons", "Utvalgte resultater", "Tolv skrivere tilbake i bruk",
+                     "Foredrag og verksteder", "Verktøy", "Unix-skall", "Metoder", "Årsaksanalyse"):
+            self.assertIn(text, export.content)
+        self.assertEqual(Page(directory / "pdf/index.html", section_id="experience").content,
+                         Page(directory / "index.html", section_id="experience").content)
+        self.assertNotIn("employment-history", [s.get("id") for s in export.attributes("section")])
+        for label in ("Seksjoner", "Utseende", "Skjul emneknagger i arbeidserfaring",
+                      "Skjul bunntekst", "Skriv ut / lagre PDF"):
+            self.assertIn(label, export.content)
+        self.assertIn("javascript:window.print()", [a["href"] for a in home.attributes("a")])
+
+        scripts = [s["src"] for s in export.attributes("script") if "src" in s]
+        self.assertTrue(scripts)
+        resources = scripts + [link["href"] for link in export.attributes("link") if link["rel"] == "stylesheet"]
+        for resource in resources:
+            url = urljoin(export_url, resource)
+            self.assertTrue(url.startswith(BASE_URL), url)
+            self.assertTrue((self.output / url.removeprefix(BASE_URL)).is_file(), url)
 
     def test_project_links_and_skill_list(self):
         site = self.standalone()
@@ -621,6 +661,32 @@ class SiteTests(unittest.TestCase):
         self.assertIsNotNone(skills)
         text = unescape(re.sub(r'<[^>]+>', '', skills[1]))
         self.assertEqual(" ".join(text.split()), "Go C++ Service design")
+
+    def test_pdf_links_resolve_from_the_localized_cv(self):
+        site = self.standalone()
+        with (site / "hugo.toml").open("a") as config:
+            config.write('[languages.en]\nweight = 1\n[languages.nb]\nweight = 2\n')
+        (site / "data/cv/en.json").write_text(json.dumps({"profile": {"name": "Alex"}}))
+        cv = {
+            "profile": {"name": "Alex", "links": [{"label": "Portfolio", "url": "portfolio/"}]},
+            "projects": [{"name": "Notes", "url": "notes/?year=2024#talks"}],
+            "sections": [{"title": "Talks", "entries": [{"title": "Slides", "links": [
+                {"url": "../files/slides.pdf"}, {"url": "https://example.org/recording"},
+            ]}]}],
+        }
+        (site / "data/cv/nb.json").write_text(json.dumps(cv))
+        build = self.build(site)
+        self.assertEqual(build.returncode, 0, build.stdout)
+        home = BASE_URL + "nb/"
+        expected = {home + "portfolio/", home + "notes/?year=2024#talks",
+                    BASE_URL + "files/slides.pdf", "https://example.org/recording"}
+        for view in ("", "pdf/"):
+            with self.subTest(view=view):
+                page = Page(self.output / "nb" / view / "index.html")
+                urls = {urljoin(home + view, a["href"]) for a in page.attributes("a")}
+                self.assertTrue(expected.issubset(urls), expected - urls)
+                if view:
+                    self.assertIn(home + view + "#pdf-preview-title", urls)
 
     def test_markdown_in_default_language_subdirectory(self):
         site = self.standalone()

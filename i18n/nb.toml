@@ -54,5 +54,32 @@ other = "Kontakt"
 [download_pdf]
 other = "Skriv ut eller last ned PDF"
 
+[pdf_export]
+other = "Eksporter PDF"
+
+[pdf_sections]
+other = "Seksjoner"
+
+[pdf_appearance]
+other = "Utseende"
+
+[pdf_hide_tags]
+other = "Skjul emneknagger i arbeidserfaring"
+
+[pdf_hide_footer]
+other = "Skjul bunntekst"
+
+[pdf_print]
+other = "Skriv ut / lagre PDF"
+
+[pdf_back]
+other = "Tilbake til CV"
+
+[pdf_preview]
+other = "Forhåndsvisning"
+
+[pdf_no_script]
+other = "Bruk nettleserens utskriftsfunksjon for å lagre hele CV-en som PDF."
+
 [generated_with]
 other = "Generert med"

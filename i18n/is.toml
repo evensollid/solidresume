@@ -61,6 +61,33 @@ other = "Hafa samband"
 [download_pdf]
 other = "Prenta eða hlaða niður PDF"
 
+[pdf_export]
+other = "Flytja út PDF"
+
+[pdf_sections]
+other = "Kaflar"
+
+[pdf_appearance]
+other = "Útlit"
+
+[pdf_hide_tags]
+other = "Fela merki í starfsreynslu"
+
+[pdf_hide_footer]
+other = "Fela síðufót"
+
+[pdf_print]
+other = "Prenta / vista sem PDF"
+
+[pdf_back]
+other = "Aftur í ferilskrá"
+
+[pdf_preview]
+other = "Forskoðun"
+
+[pdf_no_script]
+other = "Notaðu prentskipun vafrans til að vista alla ferilskrána sem PDF-skjal."
+
 [generated_with]
 other = "Útbúið með"
 

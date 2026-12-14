@@ -61,6 +61,33 @@ other = "联系"
 [download_pdf]
 other = "打印或下载 PDF"
 
+[pdf_export]
+other = "导出 PDF"
+
+[pdf_sections]
+other = "章节"
+
+[pdf_appearance]
+other = "外观"
+
+[pdf_hide_tags]
+other = "隐藏工作经历标签"
+
+[pdf_hide_footer]
+other = "隐藏页脚"
+
+[pdf_print]
+other = "打印 / 保存为 PDF"
+
+[pdf_back]
+other = "返回简历"
+
+[pdf_preview]
+other = "预览"
+
+[pdf_no_script]
+other = "使用浏览器的打印功能可将完整简历保存为 PDF。"
+
 [generated_with]
 other = "生成："
 

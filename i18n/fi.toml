@@ -61,6 +61,33 @@ other = "Yhteystiedot"
 [download_pdf]
 other = "Tulosta tai lataa PDF"
 
+[pdf_export]
+other = "PDF-vienti"
+
+[pdf_sections]
+other = "Osiot"
+
+[pdf_appearance]
+other = "Ulkoasu"
+
+[pdf_hide_tags]
+other = "Piilota työkokemuksen avainsanat"
+
+[pdf_hide_footer]
+other = "Piilota alatunniste"
+
+[pdf_print]
+other = "Tulosta / tallenna PDF"
+
+[pdf_back]
+other = "Takaisin ansioluetteloon"
+
+[pdf_preview]
+other = "Esikatselu"
+
+[pdf_no_script]
+other = "Voit tallentaa koko ansioluettelon PDF-tiedostona selaimen tulostustoiminnolla."
+
 [generated_with]
 other = "Luotu käyttäen"
 

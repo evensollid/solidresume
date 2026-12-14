@@ -61,6 +61,33 @@ other = "連絡先"
 [download_pdf]
 other = "印刷またはPDFをダウンロード"
 
+[pdf_export]
+other = "PDF出力"
+
+[pdf_sections]
+other = "セクション"
+
+[pdf_appearance]
+other = "表示設定"
+
+[pdf_hide_tags]
+other = "職務経歴のタグを非表示"
+
+[pdf_hide_footer]
+other = "フッターを非表示"
+
+[pdf_print]
+other = "印刷 / PDFとして保存"
+
+[pdf_back]
+other = "履歴書に戻る"
+
+[pdf_preview]
+other = "プレビュー"
+
+[pdf_no_script]
+other = "ブラウザーの印刷機能を使うと、履歴書全体をPDFとして保存できます。"
+
 [generated_with]
 other = "生成:"
 

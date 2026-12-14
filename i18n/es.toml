@@ -61,6 +61,33 @@ other = "Contacto"
 [download_pdf]
 other = "Imprimir o descargar PDF"
 
+[pdf_export]
+other = "Exportar a PDF"
+
+[pdf_sections]
+other = "Secciones"
+
+[pdf_appearance]
+other = "Aspecto"
+
+[pdf_hide_tags]
+other = "Ocultar etiquetas de experiencia laboral"
+
+[pdf_hide_footer]
+other = "Ocultar pie de página"
+
+[pdf_print]
+other = "Imprimir / guardar como PDF"
+
+[pdf_back]
+other = "Volver al CV"
+
+[pdf_preview]
+other = "Vista previa"
+
+[pdf_no_script]
+other = "Usa la función de impresión del navegador para guardar el CV completo como PDF."
+
 [generated_with]
 other = "Generado con"
 

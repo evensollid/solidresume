@@ -20,7 +20,7 @@
   {{ if not .list }}{{ with $entry.summary }}<p>{{ . }}</p>{{ end }}{{ end }}
   {{ with $entry.links }}
     <p class="entry-links">
-      {{ range $i, $link := . }}{{ if $i }} · {{ end }}<a href="{{ $link.url }}">{{ or $link.label $link.url }}</a>{{ end }}
+      {{ range $i, $link := . }}{{ if $i }} · {{ end }}<a href="{{ partial "util/cv-link.html" $link.url }}">{{ or $link.label $link.url }}</a>{{ end }}
     </p>
   {{ end }}
   {{ with $role }}<p class="meta role-reference-print">{{ i18n "role_reference_text" . }}</p>{{ end }}

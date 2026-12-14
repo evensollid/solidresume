@@ -61,6 +61,33 @@ other = "Kontakt"
 [download_pdf]
 other = "Skriv ut eller ladda ner PDF"
 
+[pdf_export]
+other = "Exportera PDF"
+
+[pdf_sections]
+other = "Avsnitt"
+
+[pdf_appearance]
+other = "Utseende"
+
+[pdf_hide_tags]
+other = "Dölj taggar under arbetslivserfarenhet"
+
+[pdf_hide_footer]
+other = "Dölj sidfot"
+
+[pdf_print]
+other = "Skriv ut / spara PDF"
+
+[pdf_back]
+other = "Tillbaka till CV"
+
+[pdf_preview]
+other = "Förhandsvisning"
+
+[pdf_no_script]
+other = "Använd webbläsarens utskriftsfunktion för att spara hela ditt CV som PDF."
+
 [generated_with]
 other = "Genererad med"
 

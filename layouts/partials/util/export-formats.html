@@ -1,3 +1,7 @@
+{{- $pdf := false -}}
+{{- with .Site.GetPage "/solidresume-pdf" -}}
+  {{- $pdf = .OutputFormats.Get "HTML" -}}
+{{- end -}}
 {{- $markdown := false -}}
 {{- with .Site.GetPage "/solidresume-markdown" -}}
   {{- $markdown = .OutputFormats.Get "CVMarkdown" -}}
@@ -6,4 +10,4 @@
 {{- with .Site.GetPage "/solidresume-json" -}}
   {{- $resume = .OutputFormats.Get "JSONResume" -}}
 {{- end -}}
-{{- return (dict "markdown" $markdown "resume" $resume) -}}
+{{- return (dict "pdf" $pdf "markdown" $markdown "resume" $resume) -}}

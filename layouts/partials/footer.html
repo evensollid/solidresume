@@ -1,7 +1,8 @@
 {{- $formats := partial "util/export-formats.html" . -}}
 <footer class="section meta site-footer">
-  {{ if or $formats.markdown $formats.resume -}}
+  {{ if and (ne .Type "solidresume-pdf") (or $formats.pdf $formats.markdown $formats.resume) -}}
   <div class="no-print">
+    {{ with $formats.pdf }}<a href="{{ .RelPermalink }}">PDF</a>{{ end }}{{ if and $formats.pdf (or $formats.markdown $formats.resume) }} · {{ end }}
     {{ with $formats.markdown }}<a href="{{ .RelPermalink }}" type="text/markdown">{{ i18n "markdown_version" }}</a>{{ end }}{{ if and $formats.markdown $formats.resume }} · {{ end }}
     {{ with $formats.resume }}<a href="{{ .RelPermalink }}" type="application/json">JSON Resume</a>{{ end }}
   </div>

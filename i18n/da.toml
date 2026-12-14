@@ -61,6 +61,33 @@ other = "Kontakt"
 [download_pdf]
 other = "Udskriv eller download PDF"
 
+[pdf_export]
+other = "Eksportér PDF"
+
+[pdf_sections]
+other = "Afsnit"
+
+[pdf_appearance]
+other = "Udseende"
+
+[pdf_hide_tags]
+other = "Skjul tags under erhvervserfaring"
+
+[pdf_hide_footer]
+other = "Skjul sidefod"
+
+[pdf_print]
+other = "Udskriv / gem PDF"
+
+[pdf_back]
+other = "Tilbage til CV"
+
+[pdf_preview]
+other = "Forhåndsvisning"
+
+[pdf_no_script]
+other = "Brug browserens udskriftsfunktion til at gemme hele CV’et som PDF."
+
 [generated_with]
 other = "Genereret med"
 

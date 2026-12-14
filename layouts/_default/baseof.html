@@ -1,4 +1,5 @@
 {{- $lang := .Site.Language -}}
+{{- $isPDF := eq .Type "solidresume-pdf" -}}
 {{- $cv := partialCached "util/cv.html" $lang.Name $lang.Name -}}
 {{- $formats := partial "util/export-formats.html" . -}}
 {{- $translations := .Site.Home.AllTranslations -}}
@@ -17,7 +18,12 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="format-detection" content="telephone=no">
-  {{ partial "head/seo.html" . }}
+  {{ if $isPDF }}
+    <title>{{ $cv.profile.name }} – {{ i18n "pdf_export" }}</title>
+    <meta name="robots" content="noindex">
+  {{ else }}
+    {{ partial "head/seo.html" . }}
+  {{ end }}
   {{ with $palette.dark_tokens.hero_bg }}<meta name="theme-color" media="(prefers-color-scheme: dark)" content="{{ . }}">{{ end }}
   <meta name="theme-color" content="{{ $palette.tokens.hero_bg }}">
   <link rel="icon" href="{{ "favicon.svg" | relURL }}" type="image/svg+xml">
@@ -27,31 +33,47 @@
 
   {{ $fonts := resources.Get "css/modernresume-fonts.css" | resources.ExecuteAsTemplate "css/modernresume-fonts-local.css" . }}
   {{ $layout := resources.Get "css/modernresume.css" | resources.ExecuteAsTemplate (printf "css/modernresume-%s-layout.css" $paletteName) $palette }}
-  {{ $modernCSS := slice $fonts $layout | resources.Concat (printf "css/modernresume-%s.css" $paletteName) | minify | fingerprint }}
+  {{ $styles := slice $fonts $layout }}
+  {{ if not $isPDF }}{{ $styles = $styles | append (resources.Get "css/modernresume-screen.css") }}{{ end }}
+  {{ $modernCSS := $styles | resources.Concat (printf "css/modernresume-%s%s.css" $paletteName (cond $isPDF "-paper" "")) | minify | fingerprint }}
   <link rel="stylesheet" href="{{ $modernCSS.RelPermalink }}" integrity="{{ $modernCSS.Data.Integrity }}" />
   {{ $print := resources.Get "css/print.css" | minify | fingerprint }}
-  <link rel="stylesheet" href="{{ $print.RelPermalink }}" integrity="{{ $print.Data.Integrity }}" media="print" />
+  <link rel="stylesheet" href="{{ $print.RelPermalink }}" integrity="{{ $print.Data.Integrity }}"{{ if not $isPDF }} media="print"{{ end }} />
 
-  {{ if $cv._solidresume.hasRoleRefs }}
+  {{ if $isPDF }}
+    {{ $controls := resources.Get "css/pdf-export.css" | minify | fingerprint }}
+    <link rel="stylesheet" href="{{ $controls.RelPermalink }}" integrity="{{ $controls.Data.Integrity }}">
+    {{ $script := resources.Get "js/pdf-export.js" | minify | fingerprint }}
+    <script defer src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}"></script>
+  {{ else if $cv._solidresume.hasRoleRefs }}
     {{ $script := resources.Get "js/role-references.js" | minify | fingerprint }}
     <script defer src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}"></script>
   {{ end }}
 
-  {{ partial "head/ld-json.html" . }}
-  {{ with $formats.markdown }}<link rel="alternate" type="text/markdown" href="{{ .RelPermalink }}" />{{ end }}
-  {{ with $formats.resume }}<link rel="alternate" type="application/json" href="{{ .RelPermalink }}" />{{ end }}
-
-  {{- range $translations -}}
-    <link rel="alternate" hreflang="{{ .Language.Locale }}" href="{{ .Permalink }}" />
-  {{- end -}}
+  {{ if not $isPDF }}
+    {{ partial "head/ld-json.html" . }}
+    {{ with $formats.markdown }}<link rel="alternate" type="text/markdown" href="{{ .RelPermalink }}" />{{ end }}
+    {{ with $formats.resume }}<link rel="alternate" type="application/json" href="{{ .RelPermalink }}" />{{ end }}
+    {{ range $translations }}
+      <link rel="alternate" hreflang="{{ .Language.Locale }}" href="{{ .Permalink }}" />
+    {{ end }}
+  {{ end }}
 </head>
-<body>
-  {{ if templates.Exists "partials/palette-preview.html" }}{{ partial "palette-preview.html" $paletteName }}{{ end }}
+<body{{ if $isPDF }} class="pdf-export"{{ end }}>
+  {{ if $isPDF }}
+    {{ partial "pdf-options.html" . }}
+    <div class="pdf-preview" role="region" aria-labelledby="pdf-preview-title">
+      <h2 id="pdf-preview-title">{{ i18n "pdf_preview" }}</h2>
+      <div class="pdf-paper">
+  {{ else if templates.Exists "partials/palette-preview.html" }}
+    {{ partial "palette-preview.html" $paletteName }}
+  {{ end }}
   {{ partial "cv-header.html" (dict "cv" $cv "page" .) }}
   <main class="container">
     {{ block "main" . }}{{ end }}
 
     {{ partial "footer.html" . }}
   </main>
+  {{ if $isPDF }}</div></div>{{ end }}
 </body>
 </html>

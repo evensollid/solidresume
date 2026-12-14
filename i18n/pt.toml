@@ -61,6 +61,33 @@ other = "Contato"
 [download_pdf]
 other = "Imprimir ou baixar PDF"
 
+[pdf_export]
+other = "Exportar PDF"
+
+[pdf_sections]
+other = "Seções"
+
+[pdf_appearance]
+other = "Aparência"
+
+[pdf_hide_tags]
+other = "Ocultar etiquetas de experiência profissional"
+
+[pdf_hide_footer]
+other = "Ocultar rodapé"
+
+[pdf_print]
+other = "Imprimir / salvar como PDF"
+
+[pdf_back]
+other = "Voltar ao currículo"
+
+[pdf_preview]
+other = "Prévia"
+
+[pdf_no_script]
+other = "Use a função de impressão do navegador para salvar o currículo completo como PDF."
+
 [generated_with]
 other = "Gerado com"
 
