@@ -805,7 +805,7 @@ class SiteTests(unittest.TestCase):
             config.write('[params]\njsonResume = true\n')
         article = {
             "title": "Field notes", "context": "The Weekly", "date": "2022-06-03",
-            "summary": "A report from Oslo.", "role_ref": "editor",
+            "summary": "A report from Austin.", "role_ref": "editor",
             "links": [{"label": "Article", "url": "https://example.org/article"},
                       {"label": "Transcript", "url": "https://example.org/transcript"}],
         }
@@ -983,11 +983,11 @@ class SiteTests(unittest.TestCase):
         site = self.standalone()
         with (site / "hugo.toml").open("a") as config:
             config.write('[params]\njsonResume = true\n')
-        bullets = ["Coordinated **R&D <em>** with **two teams** on [SL18].",
+        bullets = ["Coordinated **R&D <em>** with **two teams** on [TPS].",
                    "Plain _text_ and an unmatched **marker.",
-                   "**New trams:** Led the rollout."]
-        cv = {"profile": {"name": "Alex"}, "experience": [
-            {"company": "Transit", "role": "Communications lead", "bullets": bullets},
+                   "**TPS reports:** Automated cover sheets."]
+        cv = {"profile": {"name": "Peter Gibbons"}, "experience": [
+            {"company": "Initech", "role": "Software Engineer", "bullets": bullets},
         ]}
         (site / "data/cv/en.json").write_text(json.dumps(cv))
         build = self.build(site)
@@ -996,18 +996,18 @@ class SiteTests(unittest.TestCase):
         html = self.output / "index.html"
         page = Page(html, section_id="experience")
         self.assertEqual(page.attributes("em"), [])
-        self.assertIn("<strong>New trams:</strong> Led the rollout.", html.read_text())
-        self.assertIn("Coordinated <strong>R&D <em></strong> with <strong>two teams</strong> on [SL18].",
+        self.assertIn("<strong>TPS reports:</strong> Automated cover sheets.", html.read_text())
+        self.assertIn("Coordinated <strong>R&D <em></strong> with <strong>two teams</strong> on [TPS].",
                       unescape(html.read_text()))
         self.assertIn(bullets[1], page.content)
         markdown = (self.output / "resume.md").read_text()
-        self.assertIn(r"- Coordinated **R&D \<em\>** with **two teams** on \[SL18\].", markdown)
+        self.assertIn(r"- Coordinated **R&D \<em\>** with **two teams** on \[TPS\].", markdown)
         self.assertIn(r"- Plain \_text\_ and an unmatched \*\*marker.", markdown)
-        self.assertIn("- **New trams:** Led the rollout.", markdown)
+        self.assertIn("- **TPS reports:** Automated cover sheets.", markdown)
         resume = json.loads((self.output / "resume.json").read_text())
         self.assertEqual(resume["work"][0]["highlights"],
-                         ["Coordinated R&D <em> with two teams on [SL18].", bullets[1],
-                          "New trams: Led the rollout."])
+                         ["Coordinated R&D <em> with two teams on [TPS].", bullets[1],
+                          "TPS reports: Automated cover sheets."])
 
     def test_grouped_and_single_roles(self):
         site = self.standalone()
@@ -1015,61 +1015,61 @@ class SiteTests(unittest.TestCase):
             config.write('[params]\njsonResume = true\n')
         experience = [
             {
-                "company": "Northstar", "start": "2016", "end": "Present",
-                "summary": "Led the press office.",
+                "company": "Initech", "start": "1997", "end": "Present",
+                "summary": "Maintained the reporting system.",
                 "roles": [
-                    {"role": "Press lead", "start": "2018", "end": "Present",
-                     "bullets": ["Handled press inquiries.", "Trained spokespeople."]},
-                    {"role": "Interim director", "start": "2019-02", "end": "2019-07",
-                     "summary": "Managed the regional team alongside the press office."},
-                    {"role": "Press officer", "start": "2016", "end": "2018"},
+                    {"role": "Software Engineer", "start": "1999", "end": "Present",
+                     "bullets": ["Tested year-end payroll.", "Automated cover sheets."]},
+                    {"role": "Printer working group chair", "start": "2000-01", "end": "2000-06",
+                     "summary": "Investigated paper jams alongside the engineering role."},
+                    {"role": "Support Engineer", "start": "1997", "end": "1999"},
                 ],
             },
-            {"company": "Studio", "role": "Writer", "start": "2015"},
-            {"company": "Agency", "role": "Editor", "roles": []},
+            {"company": "Initrode", "role": "Junior Developer", "start": "1996"},
+            {"company": "Computer lab", "role": "Lab assistant", "roles": []},
         ]
-        cv = {"profile": {"name": "Alex Rivera"}, "experience": experience}
+        cv = {"profile": {"name": "Peter Gibbons"}, "experience": experience}
         (site / "data/cv/en.json").write_text(json.dumps(cv))
         build = self.build(site)
         self.assertEqual(build.returncode, 0, build.stdout)
         jobs = json.loads((self.output / "resume.json").read_text())["work"]
         self.assertEqual(jobs, [
-            {"name": "Northstar", "position": "Press lead", "startDate": "2018",
-             "highlights": ["Handled press inquiries.", "Trained spokespeople."]},
-            {"name": "Northstar", "position": "Interim director", "startDate": "2019-02", "endDate": "2019-07",
-             "summary": "Managed the regional team alongside the press office."},
-            {"name": "Northstar", "position": "Press officer", "startDate": "2016", "endDate": "2018"},
-            {"name": "Studio", "position": "Writer", "startDate": "2015"},
-            {"name": "Agency", "position": "Editor"},
+            {"name": "Initech", "position": "Software Engineer", "startDate": "1999",
+             "highlights": ["Tested year-end payroll.", "Automated cover sheets."]},
+            {"name": "Initech", "position": "Printer working group chair", "startDate": "2000-01", "endDate": "2000-06",
+             "summary": "Investigated paper jams alongside the engineering role."},
+            {"name": "Initech", "position": "Support Engineer", "startDate": "1997", "endDate": "1999"},
+            {"name": "Initrode", "position": "Junior Developer", "startDate": "1996"},
+            {"name": "Computer lab", "position": "Lab assistant"},
         ])
 
         page = Page(self.output / "index.html", keep_tags=("h3", "h4", "p", "ul", "li"))
         content = page.content
-        self.assertEqual(content.count("Northstar"), 1)
+        self.assertEqual(content.count("Initech"), 1)
         start = content.index("<h3>")
-        end = content.index("Editor") + 1
+        end = content.index("Lab assistant") + 1
         self.assertEqual(content[start:end], [
-            "<h3>", "Northstar", "2016", "–", "Present", "<p>", "Led the press office.",
-            "<h4>", "Press lead", "2018", "–", "Present",
-            "<ul>", "<li>", "Handled press inquiries.", "<li>", "Trained spokespeople.",
-            "<h4>", "Interim director", "Feb 2019", "–", "Jul 2019",
-            "<p>", "Managed the regional team alongside the press office.",
-            "<h4>", "Press officer", "2016", "–", "2018",
-            "<h3>", "Studio", "<h4>", "Writer", "2015", "– Present",
-            "<h3>", "Agency", "<h4>", "Editor",
+            "<h3>", "Initech", "1997", "–", "Present", "<p>", "Maintained the reporting system.",
+            "<h4>", "Software Engineer", "1999", "–", "Present",
+            "<ul>", "<li>", "Tested year-end payroll.", "<li>", "Automated cover sheets.",
+            "<h4>", "Printer working group chair", "Jan 2000", "–", "Jun 2000",
+            "<p>", "Investigated paper jams alongside the engineering role.",
+            "<h4>", "Support Engineer", "1997", "–", "1999",
+            "<h3>", "Initrode", "<h4>", "Junior Developer", "1996", "– Present",
+            "<h3>", "Computer lab", "<h4>", "Lab assistant",
         ])
         self.assertEqual([attrs["datetime"] for attrs in page.attributes("time")],
-                         ["2016", "2018", "2019-02", "2019-07", "2016", "2018", "2015"])
+                         ["1997", "1999", "2000-01", "2000-06", "1997", "1999", "1996"])
 
     def test_optional_heading_above_grouped_roles(self):
         site = self.standalone()
         with (site / "hugo.toml").open("a") as config:
             config.write('[params]\njsonResume = true\n')
-        heading = "Positions <R&D> at Northstar"
+        heading = "Positions <R&D> at Initech"
         experience = [
-            {"company": "Northstar", "roles_heading": heading, "json_resume_group": "Two roles",
-             "summary": "Led communications.", "bullets": ["Established a press office."], "tags": ["Media"],
-             "roles": [{"role": "Press lead"}, {"role": "Press officer"}]},
+            {"company": "Initech", "roles_heading": heading, "json_resume_group": "Two roles",
+             "summary": "Maintained the reporting system.", "bullets": ["Automated the TPS cover sheet."], "tags": ["Automation"],
+             "roles": [{"role": "Software Engineer"}, {"role": "Printer Technician"}]},
             {"company": "Journal", "roles": [{"role": "Editor"}]},
             {"company": "Agency", "roles_heading": "  ", "roles": [{"role": "Adviser"}]},
             {"company": "Studio", "roles_heading": "Unused heading", "role": "Writer"},
@@ -1086,7 +1086,7 @@ class SiteTests(unittest.TestCase):
 
         cv["experience"] = experience
         data.write_text(json.dumps(cv))
-        levels = [(2, "Experience"), (3, "Northstar"), (4, heading), (5, "Press lead"), (5, "Press officer"),
+        levels = [(2, "Experience"), (3, "Initech"), (4, heading), (5, "Software Engineer"), (5, "Printer Technician"),
                   (3, "Journal"), (4, "Editor"), (3, "Agency"), (4, "Adviser"), (3, "Studio"), (4, "Writer"),
                   (3, "Library"), (4, "Archivist")]
         heading_tags = tuple(f"h{level}" for level in range(1, 7))
@@ -1100,13 +1100,13 @@ class SiteTests(unittest.TestCase):
 
         markdown = (self.output / "resume.md").read_text()
         experience_md = markdown[markdown.index("## Experience"):]
-        md_heading = r"Positions \<R&D\> at Northstar"
+        md_heading = r"Positions \<R&D\> at Initech"
         self.assertEqual(re.findall(r"^(#{2,6})[ \t]*(.*?)$", experience_md, re.MULTILINE),
                          [("#" * level, md_heading if title == heading else title) for level, title in levels])
         for unused in ("Unused heading", "Empty group"):
             self.assertNotIn(unused, page.content)
             self.assertNotIn(unused, experience_md)
-        for detail in ("Led communications.", "Established a press office.", "Media"):
+        for detail in ("Maintained the reporting system.", "Automated the TPS cover sheet.", "Automation"):
             self.assertLess(page.content.index(detail), page.content.index(heading))
             self.assertLess(experience_md.index(detail), experience_md.index(md_heading))
         self.assertEqual(json.loads((self.output / "resume.json").read_text()), baseline_json)
@@ -1116,22 +1116,23 @@ class SiteTests(unittest.TestCase):
         with (site / "hugo.toml").open("a") as config:
             config.write('[params]\njsonResume = true\n[languages.en]\nweight = 1\n[languages.nb]\nweight = 2\n')
         cv = {
-            "profile": {"name": "Alex Rivera"},
+            "profile": {"name": "Peter Gibbons"},
             "experience": [
-                {"company": "Northstar", "start": "2015", "json_resume_group": "Four newsroom roles",
-                 "summary": "Led the newsroom.", "bullets": ["Opened **three** desks."], "tags": ["Press"],
+                {"company": "Initech", "start": "1998", "json_resume_group": "Four technical roles",
+                 "summary": "Maintained the reporting system.",
+                 "bullets": ["Updated **three** servers."], "tags": ["Reporting"],
                  "roles": [
-                     {"role": "Editor", "start": "2020"},
-                     {"role": "Press officer", "start": "2016-01", "end": "2020", "id": "press-officer",
-                      "summary": "Handled inquiries.", "bullets": ["Trained **speakers**."], "tags": ["Training"]},
-                     {"role": "Interim R&D lead", "start": "2016-01", "end": "2017",
-                      "json_resume_note": "alongside Press officer"},
-                     {"role": "Reporter"},
+                     {"role": "Senior Engineer", "start": "2001"},
+                     {"role": "Software Engineer", "start": "1999-01", "end": "2001", "id": "software-engineer",
+                      "summary": "Maintained payroll.", "bullets": ["Tested **batch jobs**."], "tags": ["Testing"]},
+                     {"role": "Printer R&D lead", "start": "1999-01", "end": "2000",
+                      "json_resume_note": "alongside Software Engineer"},
+                     {"role": "Support Engineer"},
                  ]},
-                {"company": "City Press", "role": "Writer", "start": "2014", "end": "2015"},
+                {"company": "Initrode", "role": "Junior Developer", "start": "1997", "end": "1998"},
             ],
             "sections": [{"title": "Results", "kind": "work-highlight", "entries": [
-                {"title": "Opened a press office", "role_ref": "press-officer"},
+                {"title": "Automated cover sheets", "role_ref": "software-engineer"},
             ]}],
         }
         for lang in ("en", "nb"):
@@ -1140,31 +1141,31 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(build.returncode, 0, build.stdout)
 
         roles = [
-            {"position": "Editor", "startDate": "2020"},
-            {"id": "press-officer", "position": "Press officer", "startDate": "2016-01", "endDate": "2020",
-             "summary": "Handled inquiries.", "highlights": ["Trained speakers.", "Opened a press office"],
-             "keywords": ["Training"]},
-            {"position": "Interim R&D lead", "startDate": "2016-01", "endDate": "2017",
-             "note": "alongside Press officer"},
-            {"position": "Reporter"},
+            {"position": "Senior Engineer", "startDate": "2001"},
+            {"id": "software-engineer", "position": "Software Engineer", "startDate": "1999-01", "endDate": "2001",
+             "summary": "Maintained payroll.", "highlights": ["Tested batch jobs.", "Automated cover sheets"],
+             "keywords": ["Testing"]},
+            {"position": "Printer R&D lead", "startDate": "1999-01", "endDate": "2000",
+             "note": "alongside Software Engineer"},
+            {"position": "Support Engineer"},
         ]
         for directory, label, january, present in [
-            (self.output, "Role", "Jan 2016", "Present"),
-            (self.output / "nb", "Rolle", "jan. 2016", "nå"),
+            (self.output, "Role", "Jan 1999", "Present"),
+            (self.output / "nb", "Rolle", "jan. 1999", "nå"),
         ]:
             with self.subTest(language=directory):
                 work = json.loads((directory / "resume.json").read_text())["work"]
                 self.assertEqual(work, [
-                    {"name": "Northstar", "position": "Four newsroom roles", "startDate": "2015",
-                     "summary": "Led the newsroom.", "keywords": ["Press"],
+                    {"name": "Initech", "position": "Four technical roles", "startDate": "1998",
+                     "summary": "Maintained the reporting system.", "keywords": ["Reporting"],
                      "highlights": [
-                         "Opened three desks.",
-                         f"{label} · 2020 – {present} · Editor",
-                         f"{label} · {january} – 2020 · Press officer",
-                         f"{label} · {january} – 2017 · Interim R&D lead (alongside Press officer)",
-                         f"{label} · Reporter",
+                         "Updated three servers.",
+                         f"{label} · 2001 – {present} · Senior Engineer",
+                         f"{label} · {january} – 2001 · Software Engineer",
+                         f"{label} · {january} – 2000 · Printer R&D lead (alongside Software Engineer)",
+                         f"{label} · Support Engineer",
                      ], "custom": {"solidresume": {"roles": roles}}},
-                    {"name": "City Press", "position": "Writer", "startDate": "2014", "endDate": "2015"},
+                    {"name": "Initrode", "position": "Junior Developer", "startDate": "1997", "endDate": "1998"},
                 ])
 
     def test_json_resume_group_requires_readable_headings(self):
@@ -1192,13 +1193,13 @@ class SiteTests(unittest.TestCase):
             "profile": {"name": "Alex Rivera"},
             "experience": [
                 {
-                    "company": "Northstar", "summary": "Led the press office.",
-                    "tags": [" Communications ", "Strategy", "", "Communications"],
+                    "company": "Initech", "summary": "Maintained the reporting system.",
+                    "tags": [" Automation ", "SQL", "", "Automation"],
                     "roles": [
-                        {"role": "Press lead", "bullets": ["Trained spokespeople."],
-                         "tags": ["Media [relations]", "R&D <policy>", "Strategy", "Strategy"]},
-                        {"role": "Editor", "tags": ["Copy _editing_", " ", "Copy _editing_"]},
-                        {"role": "Planner", "tags": []},
+                        {"role": "Software Engineer", "bullets": ["Tested year-end payroll."],
+                         "tags": ["Perl [scripts]", "R&D <printers>", "SQL", "SQL"]},
+                        {"role": "Printer Technician", "tags": ["Fault _diagnosis_", " ", "Fault _diagnosis_"]},
+                        {"role": "Support Engineer", "tags": []},
                     ],
                 },
                 {"company": "Studio", "role": "Writer", "tags": ["Features", "Interviews"]},
@@ -1214,11 +1215,11 @@ class SiteTests(unittest.TestCase):
         page = Page(self.output / "index.html", keep_tags=("h3", "h4", "p", "ul", "li"))
         start, end = page.content.index("<h3>"), page.content.index("Research") + 1
         self.assertEqual(page.content[start:end], [
-            "<h3>", "Northstar", "<p>", "Led the press office.",
-            "<ul>", "<li>", "Communications", "<li>", "Strategy",
-            "<h4>", "Press lead", "<ul>", "<li>", "Trained spokespeople.",
-            "<ul>", "<li>", "Media [relations]", "<li>", "R&D <policy>", "<li>", "Strategy",
-            "<h4>", "Editor", "<ul>", "<li>", "Copy _editing_", "<h4>", "Planner",
+            "<h3>", "Initech", "<p>", "Maintained the reporting system.",
+            "<ul>", "<li>", "Automation", "<li>", "SQL",
+            "<h4>", "Software Engineer", "<ul>", "<li>", "Tested year-end payroll.",
+            "<ul>", "<li>", "Perl [scripts]", "<li>", "R&D <printers>", "<li>", "SQL",
+            "<h4>", "Printer Technician", "<ul>", "<li>", "Fault _diagnosis_", "<h4>", "Support Engineer",
             "<h3>", "Studio", "<h4>", "Writer", "<ul>", "<li>", "Features", "<li>", "Interviews",
             "<h3>", "Agency", "<h4>", "Producer", "<ul>", "<li>", "Podcasts",
             "<h3>", "Freelancer", "<ul>", "<li>", "Research",
@@ -1251,30 +1252,30 @@ class SiteTests(unittest.TestCase):
         lists = re.findall(r'<ul\b[^>]*\bexperience-tags\b[^>]*>(.*?)</ul>', html, re.S)
         plain_lists = [" ".join(unescape(re.sub(r'<[^>]+>', '', item)).split()) for item in lists]
         self.assertEqual(plain_lists, [
-            "Communications Strategy", "Media [relations] R&D <policy> Strategy", "Copy _editing_",
+            "Automation SQL", "Perl [scripts] R&D <printers> SQL", "Fault _diagnosis_",
             "Features Interviews", "Podcasts", "Research",
         ])
 
         markdown = (self.output / "resume.md").read_text()
         for snippet in (
-            "### Northstar\n\nLed the press office.\n\nCommunications · Strategy\n\n#### Press lead",
-            "- Trained spokespeople.\n\nMedia \\[relations\\] · R&D \\<policy\\> · Strategy\n\n#### Editor",
-            "#### Editor\n\nCopy \\_editing\\_\n\n#### Planner",
+            "### Initech\n\nMaintained the reporting system.\n\nAutomation · SQL\n\n#### Software Engineer",
+            "- Tested year-end payroll.\n\nPerl \\[scripts\\] · R&D \\<printers\\> · SQL\n\n#### Printer Technician",
+            "#### Printer Technician\n\nFault \\_diagnosis\\_\n\n#### Support Engineer",
             "#### Writer\n\nFeatures · Interviews",
             "#### Producer\n\nPodcasts",
             "### Freelancer\n\nResearch",
             "## Skills\n\n- Go",
         ):
             self.assertIn(snippet, markdown)
-        self.assertEqual(markdown.count("Communications"), 1)
+        self.assertEqual(markdown.count("Automation"), 1)
         self.assertEqual(markdown.count("Podcasts"), 1)
         resume = json.loads((self.output / "resume.json").read_text())
         self.assertEqual([job.get("keywords") for job in resume["work"]], [
-            ["Communications", "Strategy", "Media [relations]", "R&D <policy>"],
-            ["Communications", "Strategy", "Copy _editing_"],
-            ["Communications", "Strategy"], ["Features", "Interviews"], ["Podcasts"], ["Research"],
+            ["Automation", "SQL", "Perl [scripts]", "R&D <printers>"],
+            ["Automation", "SQL", "Fault _diagnosis_"],
+            ["Automation", "SQL"], ["Features", "Interviews"], ["Podcasts"], ["Research"],
         ])
-        self.assertEqual(resume["work"][0]["highlights"], ["Trained spokespeople."])
+        self.assertEqual(resume["work"][0]["highlights"], ["Tested year-end payroll."])
         self.assertEqual(resume["skills"], [{"name": "Go"}])
 
     def test_empty_experience_tags_are_omitted(self):
@@ -1440,7 +1441,7 @@ class SiteTests(unittest.TestCase):
             {"label": "Personal GitHub", "url": personal, "icon": "brand-github", "kind": "profile"},
             {"label": "Studio GitHub", "url": organization, "icon": "brand-github"},
             {"label": "Audio", "url": "https://radio.example/", "icon": "nonexistent-icon"},
-            {"label": "Oslo"},
+            {"label": "Austin"},
         ]
         contact_file = site / "data/contact.yaml"
         contact_file.write_text(json.dumps({"items": items}))

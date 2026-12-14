@@ -48,8 +48,8 @@ SolidResume v0.9.12 requires Hugo 0.158.0 or later and Go 1.25 or later. The sta
 
    ```yaml
    profile:
-     name: "Alex Rivera"
-     role: "Software developer"
+     name: "Peter Gibbons"
+     role: "Software Engineer"
    ```
 
    To show an email address or social profiles under your name, add a [shared contact list](#shared-contact-list).
@@ -242,24 +242,24 @@ Create `data/contact.yaml` in your Hugo site. Each language shows these items un
 
 ```yaml
 items:
-  - label: "alex@example.org"
-    url: "mailto:alex@example.org"
+  - label: "peter.gibbons@example.com"
+    url: "mailto:peter.gibbons@example.com"
     icon: mail
-  - label: "Portfolio"
+  - label: "Personal website"
     labels:
-      nb: "Portefølje"
-    url: "https://alex.example.org/"
+      nb: "Personlig nettside"
+    url: "https://initech.example.com/~pgibbons"
     icon: world
     kind: website
-  - label: "Mastodon · @alex"
-    url: "https://social.example.org/@alex"
+  - label: "Mastodon · @pgibbons"
+    url: "https://social.example.org/@pgibbons"
     icon: brand-mastodon
     kind: profile
-  - label: "Oslo, Norge"
+  - label: "Austin, TX"
     icon: map-pin
 ```
 
-- `label` is required. Each entry in `labels` overrides the text for one configured language code. In the example, the Norwegian CV displays “Portefølje” and every other language displays “Portfolio”.
+- `label` is required. Each entry in `labels` overrides the text for one configured language code. In the example, the Norwegian CV displays “Personlig nettside” and every other language displays “Personal website”.
 - Omit `url` for plain text such as a location. Use an absolute web address for a website or social profile, `mailto:` for email and `tel:` for a phone number. Give each account its own row, including multiple accounts on the same service.
 - Set `icon` to an Outline icon name from Tabler’s catalog. Hugo embeds the selected SVG from the version of Tabler Icons pinned by SolidResume. A missing or unknown name leaves the label and link usable. [Browse Tabler Icons](https://tabler.io/icons)
 - ModernResume uses `hero_muted` for contact links in the header. Printed CVs include the address beside a short web link label. Markdown uses ordinary links.
@@ -277,13 +277,13 @@ An `experience` list can mix single-role entries and employers with several role
 
 To group roles, give the employer a `roles` list. Use the employer's `start`, `end`, `summary` and `bullets` for the full employment period. Give each role its own title and dates. Add a role description or bullets for contributions specific to that role. Roles appear in the order you list them, and their dates can overlap. To keep shared contributions together in the JSON download, set `json_resume_group` on that employer. [Grouped employment in JSON Resume](#grouped-employment-in-json-resume)
 
-To introduce the individual positions, add an optional `roles_heading` beside `roles` in the employer's YAML. Write the heading in the CV’s language, such as `"Positions at Tesla"` in English or `"Stillinger i Tesla"` in Norwegian. When the employer has roles and the heading contains text, the website, print view and `resume.md` display it after the employer’s details and tags, directly above the roles. Use `json_resume_group` separately to choose a group title for the JSON Resume export.
+To introduce the individual positions, add an optional `roles_heading` beside `roles` in the employer's YAML. Write the heading in the CV’s language, such as `"Positions at Initech"` in English or `"Stillinger hos Initech"` in Norwegian. When the employer has roles and the heading contains text, the website, print view and `resume.md` display it after the employer’s details and tags, directly above the roles. Use `json_resume_group` separately to choose a group title for the JSON Resume export.
 
-In experience bullets, wrap any phrase in double asterisks to make it bold, for example `"**Media relations:** Trained three spokespeople."`. Quote the YAML string when it starts with an asterisk or contains a colon followed by a space. The emphasis appears on screen, in print and in `resume.md`. JSON Resume exports the words as plain text.
+In experience bullets, wrap any phrase in double asterisks to make it bold, for example `"Moved a Saturday reconciliation job into **the nightly batch**."`. Quote the YAML string when it starts with an asterisk or contains a colon followed by a space. The emphasis appears on screen, in print and in `resume.md`. JSON Resume exports the words as plain text.
 
 Add an optional `tags` list to an employer or an individual role to describe its main tasks, areas of responsibility or tools. Tags appear as small labels beneath the description, including when no summary or bullets are supplied. Employer tags appear once above the grouped roles; role tags stay with their role. For a single-role entry, put `tags` beside `role`.
 
-Use a few short labels, such as `"Media relations"`, `"Public affairs"` or `"Content strategy"`. Omit `tags` or use `tags: []` to leave them out. Blank tags and repeated labels within the same list are ignored. Tags are included in print and Markdown exports. The standalone top-level `skills` list remains supported; to move those skills into context, place them in the relevant `tags` lists and remove the top-level list.
+Use a few short labels, such as `"Perl"`, `"SQL"` or `"Fault diagnosis"`. Omit `tags` or use `tags: []` to leave them out. Blank tags and repeated labels within the same list are ignored. Tags are included in print and Markdown exports. The standalone top-level `skills` list remains supported; to move those skills into context, place them in the relevant `tags` lists and remove the top-level list.
 
 On wide screens, ModernResume aligns each role's dates to the right of its title. On narrow screens, dates appear below the title. If the employer's dates exactly match one of its roles, the page shows that period once, beside the role.
 
@@ -306,106 +306,105 @@ Use `profile.role` for the title and `profile.company` for the current employer.
 
 ```yaml
 profile:
-  name: "Alex Rivera"
-  role: "Software engineer"
-  intro: "I build the tools newsroom editors use to publish investigations."
-  summary: "I work alongside reporters and editors on the journey from source documents to a published story."
+  name: "Peter Gibbons"
+  role: "Software Engineer"
+  intro: "I build tools that get office work out of the way."
+  summary: "At Initech and Initrode I worked with the people who filed reports and repaired printers. Watching them work usually revealed which part of the process we could remove."
 sections:
   - title: "Selected results"
     placement: highlights
     kind: work-highlight
     entries:
-      - title: "Opened a searchable archive of 30 years of reporting"
-        role_ref: "newsroom-engineer"
+      - title: "Eight reminders down to one"
+        role_ref: "initrode-developer"
 core_competencies:
-  - "Building search tools for reporters"
-  - "Maintaining digital archives"
+  - "Automating reporting workflows"
+  - "Maintaining legacy applications"
+  - "Diagnosing recurring equipment faults"
 experience:
-  - company: "City Journal"
-    role: "Software engineer"
-    id: "newsroom-engineer"
-    start: "2018"
-    summary: "Maintains the newsroom’s research tools."
+  - company: "Initrode"
+    role: "Junior Developer"
+    id: "initrode-developer"
+    start: "1997-06"
+    end: "1998-12"
+    summary: "Maintained the forms that branches used to submit TPS reports."
     bullets:
-      - "Indexed scanned editions so reporters could search past coverage by name."
+      - "Built a cover sheet check into the submission form."
 earlier_experience:
-  - role: "Library assistant"
-    company: "East Branch Library"
-    start: "2015"
-    end: "2018"
+  - role: "Computer lab assistant"
+    company: "Southwest Texas State University"
+    start: "1994"
+    end: "1997-05"
 tag_sections:
-  - title: "Technical skills"
-    tags: ["SQL", "Python"]
+  - title: "Tools"
+    tags: ["Perl", "SQL", "Unix shell"]
   - title: "Methods"
-    tags: ["Usability testing", "Digitization"]
+    tags: ["Regression testing", "Root cause analysis"]
 ```
 
 `core_competencies` lists the areas of work you want readers to notice first. Use each role’s `summary` to explain its scope and `bullets` for specific contributions. Put older jobs that only need a title, employer and dates in `earlier_experience`. They appear together below the detailed job history. Use `tag_sections` for named groups of tools, methods or domains. All of these fields are optional. [English example CV](exampleSite/data/cv/en.yaml)
 
 ### Example data
 
+This example uses Peter Gibbons’s fictional work history from the [demo CV](exampleSite/data/cv/en.yaml).
+
 ```yaml
 profile:
-  name: "Your Name"           # required (used for the page title)
-  role: "Your Role"           # optional
-  company: "Current employer" # optional
-  location: "City, Country"   # optional
+  name: "Peter Gibbons"       # required (used for the page title)
+  role: "Software Engineer"   # optional
+  # company: "Initech"        # optional for a current employer
+  location: "Austin, TX"      # optional
   summary: |
-    One or two short paragraphs about you.
+    At Initech and Initrode I worked with the people who filed reports and repaired printers.
 
 experience:                    # optional list; omit to hide section
-  - company: "Company A"
-    role: "Senior Engineer"
-    start: "2022-01"          # recommend ISO-8601 (YYYY or YYYY-MM)
-    end: "2024-06"            # omit or remove for current role
-    summary: "Short blurb of impact and scope."
-    bullets:
-      - "Achievement or responsibility one"
-      - "Achievement two"
-    tags: ["Go", "Hugo", "Accessibility"]
-  - company: "Tesla"
-    start: "2016-01"
-    end: "2022-06"
-    summary: "Led communications in Norway as the number of Tesla vehicles on Norwegian roads grew more than sixfold."
-    tags: ["Communications", "Public affairs"]
-    roles_heading: "Positions at Tesla"
+  - company: "Initech"
+    start: "1999-01"          # use ISO dates (YYYY or YYYY-MM)
+    end: "2001-05"            # omit for a current role
+    summary: "Maintained office reporting tools and investigated printer faults."
+    tags: ["Process Simplification"]
+    roles_heading: "Positions at Initech"
     roles:
-      - role: "Senior Manager, Content and Programs, Norway and Iceland"
-        start: "2019-02"
-        end: "2022-06"
-        summary: "Helped launch Tesla in Iceland."
-        tags: ["Content strategy", "Market launches"]
-      - role: "Senior Communications Manager, Norway"
-        start: "2018-03"
-        end: "2019-02"
+      - role: "Software Engineer"
+        start: "1999-01"
+        end: "2001-05"
+        summary: "Maintained the reporting system during the transition to the year 2000."
         bullets:
-          - "Served as spokesperson on corporate and product matters."
-        tags: ["Media relations", "Spokesperson"]
-      - role: "Communications Manager, Norway"
-        start: "2016-01"
-        end: "2018-03"
-        summary: "Took on public affairs responsibilities in 2017."
-      - role: "Acting Communications Lead, Nordics"
-        start: "2016-01"
-        end: "2016-07"
-        summary: "Coordinated three PR agencies in Denmark, Sweden and Finland alongside the Norwegian role."
+          - "Replayed December transactions with January dates to catch year-end errors before payroll closed."
+          - "Moved a Saturday reconciliation job into **the nightly batch**."
+        tags: ["Perl", "SQL"]
+      - role: "Chair, Anti-Printer-Jam Working Group"
+        start: "2000-01"
+        end: "2000-06"
+        summary: "Led a six-month investigation into recurring paper jams alongside my engineering role."
+        bullets:
+          - "Compared service logs with test prints to trace breakdowns to worn feed rollers."
+        tags: ["Fault diagnosis"]
+  - company: "Initrode"
+    role: "Junior Developer"
+    start: "1997-06"
+    end: "1998-12"
+    summary: "Maintained the forms that branches used to submit TPS reports."
+    bullets:
+      - "Built a cover sheet check into the submission form."
+    tags: ["Form validation"]
 
 education:                     # optional list
-  - school: "University X"
-    degree: "B.Sc. in Y"
-    start: "2018"
-    end: "2021"
+  - school: "Southwest Texas State University"
+    degree: "B.Sc. in Computer Science"
+    start: "1993"
+    end: "1997"
 
 projects:                      # optional list
-  - name: "Project Name"
-    url: "https://project.example"
-    summary: "What it is and your role."
+  - name: "TPS Cover Sheet Generator"
+    url: "https://example.com/tps"
+    summary: "Generates a cover sheet from the report number and department."
 
 spoken_languages:              # optional list
   - name: "English"
     level: "Native"
-  - name: "German"
-    level: "Professional"
+  - name: "Norwegian"
+    level: "Basic"
 ```
 
 Notes:
@@ -425,17 +424,17 @@ experience:
   - company: "Initech"
     roles:
       - id: "initech-printers"
-        role: "Printer task force lead"
+        role: "Chair, Anti-Printer-Jam Working Group"
         start: "2000-01"
         end: "2000-06"
 
 sections:
   - title: "Talks and workshops"
     entries:
-      - title: "Why the printer jams on page two"
+      - title: "What does PC LOAD LETTER actually mean?"
         kind: talk
         date: "2000-04"
-        context: "Initech engineering lunch"
+        context: "Initech lunch talk"
         role_ref: "initech-printers"
       - title: "Repair your own office printer"
         context: "Austin repair café"
@@ -445,8 +444,8 @@ sections:
   - title: "Selected results"
     layout: list
     entries:
-      - title: "Eight hours saved each week"
-        summary: "Removed the second approval step for routine supply orders."
+      - title: "Twelve printers back in service"
+        summary: "Each repaired printer passed a ten-page test before it went back to its department."
 ```
 
 - A title is enough for an entry. Add `date` for a dated row, `context` for the venue or publication, `summary` for a description, and `links` for recordings or supporting material. Entry dates display the year, month or day precision supplied in the data. An undated entry uses the full text column.
@@ -486,26 +485,26 @@ Dates retain their original year, month or day precision. Omit `end` for an ongo
 
 ### Grouped employment in JSON Resume
 
-Use `json_resume_group` when several roles share a body of work that you want readers to see once. In each `data/cv/<language>.yaml`, set it on the employer to a nonblank heading in that CV’s language. The heading becomes the exported `position`. A label such as “Newsroom engineering (2 roles)” tells readers that the entry covers several positions. Omit the field for employers whose roles should import as separate jobs. Grouping requires a nonempty `roles` list.
+Use `json_resume_group` when several roles share a body of work that you want readers to see once. In each `data/cv/<language>.yaml`, set it on the employer to a nonblank heading in that CV’s language. The heading becomes the exported `position`. A label such as “Initech engineering (2 roles)” tells readers that the entry covers several positions. Omit the field for employers whose roles should import as separate jobs. Grouping requires a nonempty `roles` list.
 
 ```yaml
 experience:
-  - company: "City Journal"
-    start: "2019-01"
-    end: "2023-06"
-    json_resume_group: "Newsroom engineering (2 roles)"
-    summary: "Built and maintained the tools used by the reporting desk."
+  - company: "Initech"
+    start: "1999-01"
+    end: "2001-05"
+    json_resume_group: "Initech engineering (2 roles)"
+    summary: "Maintained office reporting tools and investigated printer faults."
     bullets:
-      - "Made 30 years of reporting searchable for editors."
-    tags: ["Newsroom tools"]
+      - "Used transaction records and printer service logs to trace recurring failures."
+    tags: ["Process Simplification"]
     roles:
-      - role: "Acting desk lead"
-        start: "2021-09"
-        end: "2022-02"
-        json_resume_note: "concurrent with the engineer role"
-      - role: "Newsroom engineer"
-        start: "2019-01"
-        end: "2023-06"
+      - role: "Software Engineer"
+        start: "1999-01"
+        end: "2001-05"
+      - role: "Chair, Anti-Printer-Jam Working Group"
+        start: "2000-01"
+        end: "2000-06"
+        json_resume_note: "concurrent with the software engineer role"
 ```
 
 Set the employer’s own dates for the whole period, including `end` when the employment has finished. The exporter reads these dates directly. Keep the actual dates on each role, including any overlap. Write each shared contribution once on the employer. Hugo generates the website, Markdown and JSON from these CV data files.
