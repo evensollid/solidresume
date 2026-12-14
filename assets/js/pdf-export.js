@@ -57,9 +57,10 @@
     });
     if (!(await Promise.all(styles)).every(Boolean) || !frame.isConnected) return;
     measurement = doc;
-    measureSelection();
     doc.fonts.addEventListener('loadingdone', readPageCount);
     doc.body.addEventListener('load', readPageCount, true);
+    measureSelection();
+    doc.fonts.ready.then(readPageCount);
   }
 
   // Build the choices from the localized, rendered CV, including custom sections.
