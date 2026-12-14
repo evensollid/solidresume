@@ -106,7 +106,7 @@ h1, h2, h3, .cv-entry-heading { margin: 1.25rem 0 .5rem; }
 }
 @media screen and (max-width: 40rem) {
   .role, .section-entry-dated { display: block; }
-  .role .period, .entry-date { margin-block-start: .125rem; }
+  .employer-header .period, .role .period, .entry-date { margin-block-start: .125rem; }
   .employment-history-head { display: none; }
   .employment-history-row { display: flex; flex-direction: column; gap: .125rem; align-items: stretch; }
   .employment-history-row:first-child { border-block-start: 0; padding-block-start: 0; }

@@ -2,16 +2,20 @@
 {{ $headingLevel := .headingLevel | default 3 }}
 {{ with $employer }}
 <div class="employer">
-  {{ with .company }}{{ printf "<h%d class=\"employer-title\">" $headingLevel | safeHTML }}{{ . }}{{ printf "</h%d>" $headingLevel | safeHTML }}{{ end }}
-  {{ if .roles }}
-    {{ $showPeriod := or .start .end }}
-    {{ range .roles }}
-      {{ if and (eq (string .start) (string $employer.start)) (eq (string .end) (string $employer.end)) }}
-        {{ $showPeriod = false }}
-        {{ break }}
-      {{ end }}
+  {{ $showPeriod := and .roles (or .start .end) }}
+  {{ range .roles }}
+    {{ if and (eq (string .start) (string $employer.start)) (eq (string .end) (string $employer.end)) }}
+      {{ $showPeriod = false }}
+      {{ break }}
     {{ end }}
-    {{ if $showPeriod }}{{ partial "experience-period.html" . }}{{ end }}
+  {{ end }}
+  {{ if or .company $showPeriod }}
+    <div class="employer-header">
+      {{ with .company }}{{ printf "<h%d class=\"employer-title\">" $headingLevel | safeHTML }}{{ . }}{{ printf "</h%d>" $headingLevel | safeHTML }}{{ end }}
+      {{ if $showPeriod }}{{ partial "experience-period.html" . }}{{ end }}
+    </div>
+  {{ end }}
+  {{ if .roles }}
     {{ partial "experience-details.html" . }}
     {{ partial "experience-tags.html" . }}
   {{ end }}

@@ -190,6 +190,11 @@ body {
   }
 }
 
+@media screen and (width > 40rem) {
+  .employer-header { display: flex; align-items: baseline; column-gap: 1.5rem; }
+  .employer-header .period { flex: none; margin-inline-start: auto; }
+}
+
 @media screen and (max-width: 32.5rem) {
   .cv-hero h1 { font-size: clamp(1.6875rem, 8.3vw, 2.25rem); }
   .profile-place { font-size: .9375rem; }
