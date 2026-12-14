@@ -91,7 +91,10 @@ other = "Back to CV"
 other = "Preview"
 
 [pdf_page_count]
-other = "A4 page count"
+other = "Estimated A4 pages"
+
+[pdf_page_count_hint]
+other = "The print dialog shows the final count for your margins and scale."
 
 [pdf_no_script]
 other = "Use your browser’s print command to save the full CV as a PDF."

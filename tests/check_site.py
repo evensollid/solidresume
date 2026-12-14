@@ -619,8 +619,10 @@ class SiteTests(unittest.TestCase):
                       "Skjul stillingshenvisninger i utvalgte resultater",
                       "Skjul emneknagger i arbeidserfaring", "Skjul bunntekst", "Skriv ut / lagre PDF"):
             self.assertIn(label, export.content)
-        self.assertLess(export.content.index("Antall A4-sider"), export.content.index("Seksjoner"))
-        self.assertIn("pdf-page-count", [el.get("id") for el in export.attributes("output")])
+        self.assertLess(export.content.index("Anslått antall A4-sider"), export.content.index("Seksjoner"))
+        self.assertIn("Utskriftsdialogen viser endelig sidetall med dine valg av marger og skalering.", export.content)
+        counter = next(el for el in export.attributes("output") if el.get("id") == "pdf-page-count")
+        self.assertIn(counter["aria-describedby"], [el.get("id") for el in export.attributes("p")])
         self.assertIn("javascript:window.print()", [a["href"] for a in home.attributes("a")])
 
         scripts = [s["src"] for s in export.attributes("script") if "src" in s]

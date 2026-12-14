@@ -98,7 +98,10 @@ other = "Retour au CV"
 other = "Aperçu"
 
 [pdf_page_count]
-other = "Nombre de pages A4"
+other = "Nombre estimé de pages A4"
+
+[pdf_page_count_hint]
+other = "La fenêtre d’impression indique le nombre final de pages selon les marges et l’échelle choisies."
 
 [pdf_no_script]
 other = "Utilisez la fonction d’impression de votre navigateur pour enregistrer le CV complet au format PDF."

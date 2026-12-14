@@ -7,8 +7,14 @@
   --pdf-height: 297mm;
   --pdf-margin-block: 13mm;
   --pdf-margin-inline: 15mm;
+  --pdf-content-width: calc(var(--pdf-width) - 2 * var(--pdf-margin-inline));
 }
 @page { size: A4; }
+
+.pdf-paper {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 
 @media screen {
   .pdf-export {
@@ -44,11 +50,11 @@
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    margin-block-end: .9rem;
     padding-block-start: .6rem;
     border-block-start: 1px solid #c4cbce;
   }
   .pdf-count label { font-weight: 550; color: #3d515b; }
+  .pdf-count-hint { margin: .4rem 0 1rem; font-size: 1rem; color: #46575f; }
   #pdf-page-count {
     font-size: 3.5rem;
     font-weight: 650;
@@ -126,7 +132,7 @@
     pointer-events: none;
   }
   .pdf-measure {
-    width: calc(var(--pdf-width) - 2 * var(--pdf-margin-inline));
+    width: var(--pdf-content-width);
     height: calc(var(--pdf-height) - 2 * var(--pdf-margin-block));
     column-count: 1;
     column-fill: auto;
@@ -147,4 +153,6 @@
 
 @media print {
   .pdf-options, #pdf-preview-title { display: none !important; }
+  /* Give WebKit the measured line width before it scales the document onto paper. */
+  .pdf-paper { width: var(--pdf-content-width); }
 }

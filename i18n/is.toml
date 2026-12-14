@@ -98,7 +98,10 @@ other = "Aftur í ferilskrá"
 other = "Forskoðun"
 
 [pdf_page_count]
-other = "Fjöldi A4-síðna"
+other = "Áætlaður fjöldi A4-síðna"
+
+[pdf_page_count_hint]
+other = "Prentglugginn sýnir endanlegan síðufjölda miðað við spássíur og prentstærð."
 
 [pdf_no_script]
 other = "Notaðu prentskipun vafrans til að vista alla ferilskrána sem PDF-skjal."

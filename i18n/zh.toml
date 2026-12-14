@@ -98,7 +98,10 @@ other = "返回简历"
 other = "预览"
 
 [pdf_page_count]
-other = "A4 页数"
+other = "预计 A4 页数"
+
+[pdf_page_count_hint]
+other = "打印对话框会根据所选页边距和缩放比例显示最终页数。"
 
 [pdf_no_script]
 other = "使用浏览器的打印功能可将完整简历保存为 PDF。"

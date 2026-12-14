@@ -98,7 +98,10 @@ other = "Terug naar cv"
 other = "Voorbeeld"
 
 [pdf_page_count]
-other = "Aantal A4-pagina’s"
+other = "Geschat aantal A4-pagina’s"
+
+[pdf_page_count_hint]
+other = "Het afdrukvenster toont het uiteindelijke aantal pagina’s bij de gekozen marges en schaal."
 
 [pdf_no_script]
 other = "Gebruik de afdrukfunctie van je browser om het volledige cv als PDF op te slaan."

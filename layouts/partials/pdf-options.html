@@ -5,8 +5,9 @@
   <div id="pdf-options" hidden>
     <div class="pdf-count">
       <label for="pdf-page-count">{{ i18n "pdf_page_count" }}</label>
-      <output id="pdf-page-count" aria-live="polite" aria-atomic="true">–</output>
+      <output id="pdf-page-count" aria-describedby="pdf-count-hint" aria-live="polite" aria-atomic="true">–</output>
     </div>
+    <p class="pdf-count-hint" id="pdf-count-hint">{{ i18n "pdf_page_count_hint" }}</p>
     <div class="pdf-actions">
       <button type="button" id="pdf-print">{{ i18n "pdf_print" }}</button>
       <a class="pdf-jump" href="#pdf-preview-title">{{ i18n "pdf_preview" }} <span aria-hidden="true">↓</span></a>

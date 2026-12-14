@@ -98,7 +98,10 @@ other = "Takaisin ansioluetteloon"
 other = "Esikatselu"
 
 [pdf_page_count]
-other = "A4-sivujen määrä"
+other = "Arvioitu A4-sivumäärä"
+
+[pdf_page_count_hint]
+other = "Tulostusikkuna näyttää lopullisen sivumäärän valitsemillasi marginaaleilla ja mittakaavalla."
 
 [pdf_no_script]
 other = "Voit tallentaa koko ansioluettelon PDF-tiedostona selaimen tulostustoiminnolla."

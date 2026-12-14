@@ -98,7 +98,10 @@ other = "Zurück zum Lebenslauf"
 other = "Vorschau"
 
 [pdf_page_count]
-other = "Anzahl der A4-Seiten"
+other = "Geschätzte Anzahl der A4-Seiten"
+
+[pdf_page_count_hint]
+other = "Der Druckdialog zeigt die endgültige Seitenzahl für die gewählten Ränder und die Skalierung."
 
 [pdf_no_script]
 other = "Nutzen Sie die Druckfunktion Ihres Browsers, um den vollständigen Lebenslauf als PDF zu speichern."

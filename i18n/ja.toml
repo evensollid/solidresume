@@ -98,7 +98,10 @@ other = "履歴書に戻る"
 other = "プレビュー"
 
 [pdf_page_count]
-other = "A4のページ数"
+other = "A4の推定ページ数"
+
+[pdf_page_count_hint]
+other = "余白と倍率を設定すると、印刷画面で最終的なページ数を確認できます。"
 
 [pdf_no_script]
 other = "ブラウザーの印刷機能を使うと、履歴書全体をPDFとして保存できます。"

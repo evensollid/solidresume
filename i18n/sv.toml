@@ -98,7 +98,10 @@ other = "Tillbaka till CV"
 other = "Förhandsvisning"
 
 [pdf_page_count]
-other = "Antal A4-sidor"
+other = "Uppskattat antal A4-sidor"
+
+[pdf_page_count_hint]
+other = "Utskriftsdialogen visar det slutliga sidantalet med valda marginaler och skala."
 
 [pdf_no_script]
 other = "Använd webbläsarens utskriftsfunktion för att spara hela ditt CV som PDF."

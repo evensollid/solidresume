@@ -98,7 +98,10 @@ other = "Voltar ao currículo"
 other = "Prévia"
 
 [pdf_page_count]
-other = "Número de páginas A4"
+other = "Estimativa de páginas A4"
+
+[pdf_page_count_hint]
+other = "A janela de impressão mostra o total de páginas com as margens e a escala escolhidas."
 
 [pdf_no_script]
 other = "Use a função de impressão do navegador para salvar o currículo completo como PDF."
