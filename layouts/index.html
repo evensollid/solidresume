@@ -46,7 +46,7 @@
   <section class="section" id="education">
     {{ $sectionOpen }}{{ i18n "education" }}{{ $sectionClose }}
     {{ range . }}
-      {{ $entryOpen }}{{ .degree }}{{ if and .degree .school }} — {{ end }}{{ .school }}{{ $entryClose }}
+      {{ $entryOpen }}{{ if .degree }}{{ .degree }}{{ with .school }} <span class="entry-detail">— {{ . }}</span>{{ end }}{{ else }}{{ .school }}{{ end }}{{ $entryClose }}
       <div class="meta">
         {{ with .start }}{{ partial "util/time.html" . }}{{ end }}{{ if and .start .end }} — {{ end }}{{ with .end }}{{ partial "util/time.html" . }}{{ end }}
       </div>
@@ -98,7 +98,7 @@
   <section class="section" id="languages">
     {{ $sectionOpen }}{{ i18n "languages" }}{{ $sectionClose }}
     <ul class="list">
-      {{ range . }}<li>{{ .name }}{{ with .level }} — {{ . }}{{ end }}</li>{{ end }}
+      {{ range . }}<li>{{ .name }}{{ with .level }} <span class="entry-detail">— {{ . }}</span>{{ end }}</li>{{ end }}
     </ul>
   </section>
   {{ end }}

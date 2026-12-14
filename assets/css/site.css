@@ -1,8 +1,6 @@
 html, body {
   margin: 0; padding: 0;
   background: var(--bg); color: var(--fg);
-  font-family: system-ui, sans-serif;
-  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -14,10 +12,7 @@ footer a { color: inherit; }
   max-width: 840px; margin: 2rem auto; padding: 0 1rem;
   overflow-wrap: anywhere;
 }
-h1 { line-height:1.25; margin: 1.25rem 0 .5rem; }
-.section-title { font-size: 1.5em; }
-.cv-entry-heading, :is(h3, h4).entry-title { font-size: 1.17em; line-height: 1.25; margin: 1.25rem 0 .5rem; }
-h2, h3 { line-height:1.25; margin: 1.25rem 0 .5rem; }
+h1, h2, h3, .cv-entry-heading { margin: 1.25rem 0 .5rem; }
 #experience > .section-title { margin-bottom: 1.5rem; }
 .cv-details { border-block-start: 1px solid var(--border); padding-block-start: 1rem; }
 .cv-details > h2 { margin-block-end: 0; }
@@ -51,7 +46,7 @@ h2, h3 { line-height:1.25; margin: 1.25rem 0 .5rem; }
   padding-block-start: 1.2rem;
   border-block-start: 1px solid var(--border);
 }
-.employer-title { margin: 0; font-size: 1.22rem; line-height: 1.25; }
+.employer-title { margin: 0; }
 .employer > p { margin: .25rem 0 0; max-width: 65ch; }
 .role, .section-entry-dated {
   display: grid;
@@ -61,7 +56,7 @@ h2, h3 { line-height:1.25; margin: 1.25rem 0 .5rem; }
   align-items: baseline;
   margin-block-start: 1rem;
 }
-.role-title, .section-entry-dated .entry-title { grid-area: title; margin: 0; font-size: 1.02rem; font-weight: 650; line-height: 1.4; }
+.role-title, .section-entry-dated .entry-title { grid-area: title; margin: 0; }
 .period { grid-area: period; font-variant-numeric: tabular-nums; }
 .period time { white-space: nowrap; }
 .description { grid-area: description; max-width: 62ch; }
@@ -74,7 +69,6 @@ h2, h3 { line-height:1.25; margin: 1.25rem 0 .5rem; }
   margin: .6rem 0 0;
   padding: 0;
   list-style: none;
-  font-size: .85rem;
   color: var(--muted);
 }
 .experience-tags li {
@@ -123,7 +117,7 @@ h2, h3 { line-height:1.25; margin: 1.25rem 0 .5rem; }
 }
 .section { padding: 1rem 0; border-top: 1px solid var(--border); }
 .section:first-of-type { border-top: 0; }
-.meta { color: var(--muted); font-size: .9rem; }
+.meta { color: var(--muted); }
 .contact-items {
   display: flex;
   flex-wrap: wrap;
@@ -131,7 +125,6 @@ h2, h3 { line-height:1.25; margin: 1.25rem 0 .5rem; }
   margin: .6rem 0 0;
   padding: 0;
   list-style: none;
-  font-size: .92rem;
 }
 .contact-items li, .contact-items a {
   display: inline-flex;
@@ -143,20 +136,7 @@ h2, h3 { line-height:1.25; margin: 1.25rem 0 .5rem; }
 .contact-items a:focus-visible { outline: 2px solid currentColor; outline-offset: .15em; }
 .list { margin: .5rem 0 0 0; padding-left: 1.25rem; }
 .skills-list { display: flex; flex-wrap: wrap; gap: .3rem; list-style: none; padding: 0; }
-.skills-list li { border: 1px solid var(--border); border-radius: .5rem; padding: .15rem .5rem; font-size: .85rem; }
+.skills-list li { border: 1px solid var(--border); border-radius: .5rem; padding: .15rem .5rem; }
 @media (max-width: 600px){
   .container { margin: 1rem auto; }
-}
-
-@media screen {
-  body { font-size: 1rem; line-height: 1.5; }
-  h3, .cv-entry-heading, .employer-title { font-size: 1.25rem; line-height: 1.4; letter-spacing: -.005em; }
-  h2, .section-title { font-size: 1.5rem; line-height: 1.25; letter-spacing: -.00625em; }
-  .role-title, .section-entry .entry-title {
-    font-size: 1rem;
-    line-height: 1.5;
-    letter-spacing: normal;
-    font-weight: 600;
-  }
-  .meta { font-size: .875rem; line-height: 1.43; }
 }

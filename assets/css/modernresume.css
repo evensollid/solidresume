@@ -8,10 +8,57 @@
   color-scheme: light dark;
   --cv-width: 53rem;
   --cv-gutter: clamp(1.1rem, 5vw, 2.25rem);
+  --name-size: 3.5rem;
+  --headline-size: 1.5rem;
+  --section-heading-size: 1.8rem;
 }
 @media screen and (prefers-color-scheme: dark) {
   :root {
     {{ template "modernresume-palette" .dark_tokens }}
+  }
+}
+
+body {
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.cv-identity h1 {
+  font-size: var(--name-size);
+  font-weight: 700;
+  letter-spacing: -.02em;
+}
+.cv-identity .meta { font-size: var(--headline-size); }
+.profile-intro, #about p { font-size: 1.1rem; }
+#about p { line-height: 1.7; }
+.contact-items, .lang-switcher { font-size: .95rem; }
+.section-title, #employment-history-heading, #cv-details-heading {
+  font-size: var(--section-heading-size);
+  font-weight: 600;
+}
+:where(#core-competencies, #education, #projects, #skills, #languages, .tag-section, .cv-section:not(.selected-results)) > .section-title {
+  font-size: 1.1rem;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.selected-results > .section-title { font-size: 1.1rem; font-weight: 700; }
+.employer-title, #earlier-experience > .section-title { font-size: 1.2rem; font-weight: 600; }
+.role-title { font-size: 1rem; font-weight: 500; }
+.role .description p { font-style: normal; }
+.cv-entry-heading, .section-entry .entry-title, #languages li { font-size: 1rem; font-weight: 600; }
+.meta, .entry-detail, #projects p, .cv-section:not(.selected-results) .entry-details { font-size: .9rem; }
+.entry-detail { font-weight: 400; }
+.period, .employment-history-period, .entry-date { font-weight: 500; }
+.skills-list, .experience-tags { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .8rem; }
+
+@media (max-width: 768px) {
+  :root { --name-size: 2.5rem; }
+}
+@media (max-width: 480px) {
+  :root {
+    --name-size: 2rem;
+    --headline-size: 1.2rem;
+    --section-heading-size: 1.5rem;
   }
 }
 
@@ -29,7 +76,6 @@
 .lang-switcher {
   margin: 0 0 1.375rem;
   color: var(--hero-muted);
-  font-size: .8125rem;
 }
 .lang-switcher .current-lang {
   cursor: default;
@@ -41,7 +87,6 @@
 .cv-hero .cv-identity .meta {
   margin-block-start: .35rem;
   color: var(--hero-fg);
-  font-weight: 550;
 }
 .profile-intro {
   max-width: 63ch;
@@ -67,7 +112,6 @@
 .result-list > li::marker {
   content: "★  " / "";
   color: var(--result-marker);
-  font-size: .84em;
 }
 .selected-results .result-list, .description .result-list { padding-inline-start: 1.4rem; }
 .selected-results > .section-title { color: var(--result-heading); }
@@ -104,22 +148,11 @@
     padding-inline: var(--cv-gutter);
   }
   .cv-hero-inner { padding-block: clamp(1.25rem, 3.5vw, 2.25rem) clamp(1.85rem, 4.2vw, 3rem); }
-  .cv-hero h1 {
-    font-size: clamp(2rem, calc(.9rem + 5.7vw), 3.5rem);
-    line-height: 1.06;
-    letter-spacing: -.035em;
-  }
-  .cv-identity .meta { font-size: clamp(1.0625rem, 2vw, 1.25rem); }
   .cv-profile .author-img { width: 9rem; }
   main.container { padding-block: clamp(1.8rem, 4vw, 3rem) 1.5rem; }
   main .section { border: 0; padding: 0; }
   main .section + .section { margin-block-start: clamp(1.65rem, 3.2vw, 2.5rem); }
-  .section > .section-title {
-    margin: 0 0 .85rem;
-    font-size: 1.48rem;
-    line-height: 1.22;
-    letter-spacing: -.025em;
-  }
+  .section > .section-title { margin: 0 0 .85rem; }
   #about p, #projects p { max-width: 70ch; margin-block: .4rem 0; }
   main .selected-results {
     padding: clamp(1rem, 2.9vw, 1.65rem) clamp(1.15rem, 3.4vw, 1.95rem);
@@ -147,7 +180,6 @@
     padding: .18rem .6rem;
     border-color: var(--border);
     border-radius: .35rem;
-    font-size: .875rem;
   }
   main .site-footer { padding-block: 1.15rem 0; border-block-start: 1px solid var(--border); }
 }

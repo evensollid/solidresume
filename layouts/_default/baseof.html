@@ -25,7 +25,9 @@
   {{ $site := resources.Get "css/site.css" | minify | fingerprint }}
   <link rel="stylesheet" href="{{ $site.RelPermalink }}" integrity="{{ $site.Data.Integrity }}" />
 
-  {{ $modernCSS := resources.Get "css/modernresume.css" | resources.ExecuteAsTemplate (printf "css/modernresume-%s.css" $paletteName) $palette | minify | fingerprint }}
+  {{ $fonts := resources.Get "css/modernresume-fonts.css" | resources.ExecuteAsTemplate "css/modernresume-fonts-local.css" . }}
+  {{ $layout := resources.Get "css/modernresume.css" | resources.ExecuteAsTemplate (printf "css/modernresume-%s-layout.css" $paletteName) $palette }}
+  {{ $modernCSS := slice $fonts $layout | resources.Concat (printf "css/modernresume-%s.css" $paletteName) | minify | fingerprint }}
   <link rel="stylesheet" href="{{ $modernCSS.RelPermalink }}" integrity="{{ $modernCSS.Data.Integrity }}" />
   {{ $print := resources.Get "css/print.css" | minify | fingerprint }}
   <link rel="stylesheet" href="{{ $print.RelPermalink }}" integrity="{{ $print.Data.Integrity }}" media="print" />

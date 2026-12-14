@@ -461,7 +461,29 @@ class SiteTests(unittest.TestCase):
                              for key in ("src", "href")))
         self.assertFalse(list(self.output.rglob("*palette-preview*")))
 
-        for filename in ("radix-themes.txt", "radix-colors.txt", "rose-pine.txt", "catppuccin.txt"):
+        sheet, = [link for link in page.attributes("link")
+                  if link.get("rel") == "stylesheet" and "modernresume-" in link["href"]]
+        sheet_url = urljoin(BASE_URL, sheet["href"])
+        stylesheet = (self.output / sheet_url.removeprefix(BASE_URL)).read_text()
+        faces = re.findall(r"@font-face\s*\{([^}]*)\}", stylesheet)
+        families = []
+        files = set()
+        for face in faces:
+            family = re.search(r"font-family:\s*([^;}]+)", face)
+            source = re.search(r"url\(\s*([^)]*)\)", face)
+            self.assertIsNotNone(family, face)
+            self.assertIsNotNone(source, face)
+            families.append(family[1].strip().strip("\"'").lower())
+            font_url = urljoin(sheet_url, source[1].strip().strip("\"'"))
+            self.assertTrue(font_url.startswith(BASE_URL), font_url)
+            path = self.output / font_url.removeprefix(BASE_URL)
+            self.assertEqual(path.read_bytes()[:4], b"wOF2", font_url)
+            files.add(path)
+        self.assertCountEqual(families, ["inter", "inter", "jetbrains mono", "jetbrains mono"])
+        self.assertEqual(len(files), 4)
+
+        for filename in ("radix-themes.txt", "radix-colors.txt", "rose-pine.txt", "catppuccin.txt",
+                         "inter.txt", "jetbrains-mono.txt"):
             with self.subTest(license=filename):
                 license_file = Path("licenses") / filename
                 self.assertEqual((self.output / license_file).read_bytes(),
