@@ -35,4 +35,4 @@ For GitHub Pages, follow the [fork instructions](../README.md#publish-from-a-git
 hugo --minify --baseURL "https://example.org/my-cv/"
 ```
 
-To use the example as a standalone site, remove the local `replace` directive from its `go.mod`, then run `hugo mod get github.com/evensollid/SolidResume@v0.9.3` and `hugo mod tidy`.
+To use the example as a standalone site, remove the local `replace` directive from its `go.mod`, then run `hugo mod get github.com/evensollid/SolidResume@v0.9.4` and `hugo mod tidy`.

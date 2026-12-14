@@ -181,6 +181,14 @@ body {
   main .site-footer { padding-block: 1.15rem 0; border-block-start: 1px solid var(--border); }
 }
 
+@media screen and (min-width: 40rem) {
+  :root { --headline-size: 1.25rem; }
+  .profile-role {
+    text-wrap: wrap;
+    text-wrap: pretty;
+  }
+}
+
 @media screen and (max-width: 32.5rem) {
   .cv-hero h1 { font-size: clamp(1.6875rem, 8.3vw, 2.25rem); }
   .profile-place { font-size: .9375rem; }
