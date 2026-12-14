@@ -1325,6 +1325,43 @@ class SiteTests(unittest.TestCase):
         self.assertFalse(any("keywords" in job for job in resume["work"]))
         self.assertNotIn("skills", resume)
 
+    def test_employment_date_format(self):
+        site = self.standalone()
+        config = site / "hugo.toml"
+        base = config.read_text() + '[params]\nemploymentHistory = true\njsonResume = true\n'
+        cv = {
+            "profile": {"name": "Alex"},
+            "experience": [{"company": "Northstar", "start": "2018-01", "json_resume_group": "Newsroom",
+                            "roles": [{"role": "Editor", "start": "2020-02-29", "end": "2022-05"}]}],
+            "earlier_experience": [{"role": "Writer", "start": "2015", "end": "2017-09"}],
+            "education": [{"degree": "BA", "end": "2014-06"}],
+        }
+        (site / "data/cv/en.json").write_text(json.dumps(cv))
+        for setting in (None, "month-year", "year"):
+            with self.subTest(setting=setting):
+                config.write_text(base + (f'employmentDateFormat = "{setting}"\n' if setting else ''))
+                build = self.build(site)
+                self.assertEqual(build.returncode, 0, build.stdout)
+                year_only = setting == "year"
+                employer = ("2018-01", "2018" if year_only else "Jan 2018")
+                role_dates = [("2020-02-29", "2020" if year_only else "Feb 2020"),
+                              ("2022-05", "2022" if year_only else "May 2022")]
+                earlier = [("2015", "2015"), ("2017-09", "2017" if year_only else "Sep 2017")]
+                for section, expected in [("experience", [employer, *role_dates]),
+                                          ("employment-history", role_dates), ("earlier-experience", earlier),
+                                          ("education", [("2014-06", "Jun 2014")])]:
+                    page = Page(self.output / "index.html", keep_tags=("time",), section_id=section)
+                    labels = [label for tag, label in zip(page.content, page.content[1:]) if tag == "<time>"]
+                    self.assertEqual(labels, [label for _, label in expected], section)
+                    self.assertEqual([t["datetime"] for t in page.attributes("time")],
+                                     [date for date, _ in expected], section)
+
+                markdown = (self.output / "resume.md").read_text()
+                self.assertIn("2020-02-29 – 2022-05", markdown)
+                group = json.loads((self.output / "resume.json").read_text())["work"][0]
+                self.assertEqual(group["custom"]["solidresume"]["roles"][0]["startDate"], "2020-02-29")
+                self.assertEqual(group["highlights"], ["Role · Feb 29, 2020 – May 2022 · Editor"])
+
     def test_partial_work_periods_in_html_and_markdown(self):
         site = self.standalone()
         with (site / "hugo.toml").open("a") as config:

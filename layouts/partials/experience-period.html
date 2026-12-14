@@ -1,6 +1,2 @@
-{{- if or .start .end -}}
-  <div class="meta period">
-    {{- with .start }}{{ partial "util/time.html" . }} – {{ else }}{{ i18n "work_period_until" }} {{ end -}}
-    {{- with .end }}{{ partial "util/time.html" . }}{{ else }}{{ i18n "work_period_present" }}{{ end -}}
-  </div>
-{{- end -}}
+{{- $format := site.Params.employmentDateFormat | default "month-year" -}}
+{{- partial "util/period.html" (dict "start" .start "end" .end "format" $format) -}}

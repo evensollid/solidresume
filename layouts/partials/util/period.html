@@ -1,0 +1,6 @@
+{{- if or .start .end -}}
+  <div class="meta period">
+    {{- with .start }}{{ partial "util/time.html" (dict "value" . "format" $.format) }} – {{ else }}{{ i18n "work_period_until" }} {{ end -}}
+    {{- with .end }}{{ partial "util/time.html" (dict "value" . "format" $.format) }}{{ else }}{{ i18n "work_period_present" }}{{ end -}}
+  </div>
+{{- end -}}

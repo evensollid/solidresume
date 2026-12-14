@@ -1,15 +1,22 @@
-{{- $value := string . -}}
-{{- if eq (printf "%T" .) "time.Time" -}}
-  {{- $value = .Format "2006-01-02" -}}
+{{- /* A bare date keeps its source precision. Pass {value, format} to change the visible label. */ -}}
+{{- $args := . -}}
+{{- if not (reflect.IsMap .) }}{{ $args = dict "value" . }}{{ end -}}
+{{- $value := string $args.value -}}
+{{- if eq (printf "%T" $args.value) "time.Time" -}}
+  {{- $value = $args.value.Format "2006-01-02" -}}
 {{- end -}}
 {{- $label := $value -}}
 {{- $valid := and (findRE `^[0-9]{4}$` $value) (ne $value "0000") -}}
 {{- $month := findRE `^[0-9]{4}-[0-9]{2}$` $value -}}
 {{- if or $month (findRE `^[0-9]{4}-[0-9]{2}-[0-9]{2}$` $value) -}}
   {{- $date := $value -}}
-  {{- $format := ":date_medium" -}}
   {{- if $month -}}
     {{- $date = printf "%s-01" $value -}}
+  {{- end -}}
+  {{- $format := ":date_medium" -}}
+  {{- if eq $args.format "year" -}}
+    {{- $format = "2006" -}}
+  {{- else if or $month (eq $args.format "month-year") -}}
     {{- $format = cond (findRE `^(ja|zh)(-|$)` site.Language.Locale) "2006年1月" "Jan 2006" -}}
   {{- end -}}
   {{- with try (time.AsTime $date) -}}

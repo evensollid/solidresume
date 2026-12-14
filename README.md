@@ -283,6 +283,17 @@ Use a few short labels, such as `"Media relations"`, `"Public affairs"` or `"Con
 
 On wide screens, ModernResume aligns each role's dates to the right of its title. On narrow screens, dates appear below the title. If the employer's dates exactly match one of its roles, the page shows that period once, beside the role.
 
+### Employment date format
+
+The HTML and printed CV show the month and year for employment dates by default (`employmentDateFormat = "month-year"`). For example, `2020-02-29` appears as “Feb 2020” on an English CV. To show “2020” instead, add this to your site's `hugo.toml`:
+
+```toml
+[params]
+employmentDateFormat = "year"
+```
+
+The setting applies to employer and role dates in the detailed history, earlier experience and the optional employment overview. A date supplied as just a year always displays as a year. You can override the format per language under `[languages.<lang>.params]`. HTML `datetime` attributes, Markdown and JSON Resume exports retain the precision of the dates in your CV data.
+
 ### Introduction, highlights and competencies
 
 Use `profile.role` for the title and `profile.company` for the current employer. The header shows the employer and location together beneath the role. All three fields are optional.
@@ -340,7 +351,7 @@ The HTML and printed CV then show **Overview** followed by **Details** (Norwegia
 
 About, selected results and core competencies introduce the CV before the overview. **Details** contains the detailed job history, education and subsequent sections.
 
-Grouped roles use their own dates, without inheriting the employer's overall period. A start without an end means “Present”; other missing dates appear as “—”. Date precision is preserved. An empty or absent `experience` list hides the overview; the remaining CV content still appears.
+Grouped roles use their own dates, without inheriting the employer's overall period. A start without an end means “Present”; other missing dates appear as “—”. The overview uses the same [employment date format](#employment-date-format) as the detailed history. An empty or absent `experience` list hides the overview; the remaining CV content still appears.
 
 This setting defaults to `false`, which keeps the original CV layout. Override it per language under `[languages.<lang>.params]` if needed. Markdown and JSON Resume exports are unchanged.
 
@@ -450,7 +461,7 @@ sections:
         summary: "Removed the second approval step for routine supply orders."
 ```
 
-- A title is enough for an entry. Add `date` for a dated row, `context` for the venue or publication, `summary` for a description, and `links` for recordings or supporting material. Dates use the same year, month or day precision as role dates. An undated entry uses the full text column.
+- A title is enough for an entry. Add `date` for a dated row, `context` for the venue or publication, `summary` for a description, and `links` for recordings or supporting material. Entry dates display the year, month or day precision supplied in the data. An undated entry uses the full text column.
 - Set `layout: list` for compact bullet points. A section with several dated or undated entries uses individual headings by default.
 - To link an entry to a role, put an `id` beside its `role` and copy that ID into the entry’s `role_ref`. This works for both a role under `roles` and a single role beside `company`. Use a unique string within each language file, such as `"initech-printers"`. Begin with a letter or digit. Subsequent characters may also include periods, underscores and hyphens. Hugo reports an error for a duplicate ID or an unresolved reference.
 - On screen, a chain icon beside an entry title jumps to the role and highlights its title. Clicking, tapping or scrolling elsewhere dismisses the highlight. Print, PDF and `resume.md` spell out the role and employer beneath the entry. An entry without a `role_ref` stands on its own.
