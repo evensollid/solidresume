@@ -72,9 +72,13 @@
 {{- end }}{{ end }}
 {{- end -}}
 # {{ template "cv-text" .profile.name }}
-{{- if or .profile.role .profile.location }}
+{{- $headline := slice -}}
+{{- range slice .profile.role .profile.company .profile.location -}}
+  {{- with . }}{{ $headline = $headline | append . }}{{ end -}}
+{{- end -}}
+{{- with $headline }}
 
-{{ with .profile.role }}{{ template "cv-text" . }}{{ end }}{{ if and .profile.role .profile.location }} · {{ end }}{{ with .profile.location }}{{ template "cv-text" . }}{{ end }}
+{{ range $i, $part := . }}{{ if $i }} · {{ end }}{{ template "cv-text" $part }}{{ end }}
 {{- end }}
 {{- with .profile.intro }}
 

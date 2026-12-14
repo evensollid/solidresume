@@ -1,10 +1,12 @@
 {{- $source := printf "data/cv/%s" .lang -}}
 {{- $fields := dict -}}
-{{- if ne .cv.profile.intro nil -}}
-  {{- if eq (printf "%T" .cv.profile.intro) "string" -}}
-    {{- $fields = dict "profile" (dict "intro" (strings.TrimSpace .cv.profile.intro)) -}}
-  {{- else -}}
-    {{- errorf "SolidResume: %s.profile.intro must be text." $source -}}
+{{- range $key, $value := dict "intro" .cv.profile.intro "company" .cv.profile.company -}}
+  {{- if ne $value nil -}}
+    {{- if eq (printf "%T" $value) "string" -}}
+      {{- $fields = merge $fields (dict "profile" (dict $key (strings.TrimSpace $value))) -}}
+    {{- else -}}
+      {{- errorf "SolidResume: %s.profile.%s must be text." $source $key -}}
+    {{- end -}}
   {{- end -}}
 {{- end -}}
 {{- if ne .cv.core_competencies nil -}}

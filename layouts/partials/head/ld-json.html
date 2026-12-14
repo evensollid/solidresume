@@ -6,6 +6,9 @@
 {{ with $cv.profile.role }}
   {{ $person = merge $person (dict "jobTitle" .) }}
 {{ end }}
+{{ with $cv.profile.company }}
+  {{ $person = merge $person (dict "worksFor" (dict "@type" "Organization" "name" .)) }}
+{{ end }}
 {{ with $cv.profile.location }}
   {{ $person = merge $person (dict "homeLocation" (dict "@type" "Place" "name" .)) }}
 {{ end }}

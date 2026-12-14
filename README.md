@@ -16,7 +16,7 @@ To offer a machine-readable download beside the Markdown version, enable the [JS
 
 ### Use the module in your own Hugo site
 
-SolidResume v0.9.2 requires Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is sufficient. If upgrading from v0.2.0, update Hugo first, replace `languageCode` with `locale` and rename each configured language’s `languageName` to `label`.
+SolidResume v0.9.3 requires Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is sufficient. If upgrading from v0.2.0, update Hugo first, replace `languageCode` with `locale` and rename each configured language’s `languageName` to `label`.
 
 1. Create a site and initialize its module. Use your site's repository path if you have one.
 
@@ -38,7 +38,7 @@ SolidResume v0.9.2 requires Hugo 0.158.0 or later and Go 1.25 or later. The stan
 3. Install the published release. To preview ModernResume, use the [local test site](#local-test-site-examplesite).
 
    ```bash
-   hugo mod get github.com/evensollid/SolidResume@v0.9.2
+   hugo mod get github.com/evensollid/SolidResume@v0.9.3
    hugo mod tidy
    ```
 
@@ -283,6 +283,8 @@ On wide screens, ModernResume aligns each role's dates to the right of its title
 
 ### Introduction, highlights and competencies
 
+Use `profile.role` for the title and `profile.company` for the current employer. The header shows the employer and location together beneath the role. All three fields are optional.
+
 `profile.intro` is a short statement accompanying the name and role. Use `profile.summary` for the optional About section. Separate paragraphs with a blank line. Set `placement: highlights` on a custom section to display its entries as a list before experience. Choose the results in the order you want them read. Their role references also work in that position. [Custom sections and role references](#custom-sections-and-role-references)
 
 ```yaml
@@ -346,6 +348,7 @@ This setting defaults to `false`, which keeps the original CV layout. Override i
 profile:
   name: "Your Name"           # required (used for the page title)
   role: "Your Role"           # optional
+  company: "Current employer" # optional
   location: "City, Country"   # optional
   summary: |
     One or two short paragraphs about you.
@@ -470,7 +473,7 @@ When turning off either download, deploy a fresh build directory or rebuild your
 
 | SolidResume data | JSON Resume output |
 | --- | --- |
-| Profile and contact | `basics` contains the name, headline, summary, author image and contacts. The About paragraph supplies `basics.summary`. With an introduction only, that line becomes the summary. With both present, the introduction is retained in `basics.custom.solidresume.intro`. With shared contact items, `mailto:` supplies email, `tel:` supplies phone, `kind: website` supplies the URL and `kind: profile` adds a profile. With per-language contacts, profile email and URL take precedence over the contact block. Free-text locations appear in HTML and Markdown. |
+| Profile and contact | `basics` contains the name, headline, summary, author image and contacts. The About paragraph supplies `basics.summary`. With an introduction only, that line becomes the summary. With both present, the introduction is retained in `basics.custom.solidresume.intro`. The current employer appears in `basics.custom.solidresume.company`. With shared contact items, `mailto:` supplies email, `tel:` supplies phone, `kind: website` supplies the URL and `kind: profile` adds a profile. With per-language contacts, profile email and URL take precedence over the contact block. Free-text locations appear in HTML and Markdown. |
 | Experience | Each detailed role becomes a `work` entry with its employer, position and dates. Its description goes in `summary` and its bullet points in `highlights`. Entries from `earlier_experience` follow the detailed roles. Grouped roles retain their order and may overlap. Employer-wide dates and summaries appear in the full CV. |
 | Experience tags | Each work entry's `keywords` contains the employer's tags followed by the role's tags, with duplicates removed. Tags stay associated with work and are not added to the standalone `skills` list. |
 | Education and projects | The school maps to `institution` and the full degree label to `studyType`. Projects use `name`, `url` and `summary`. |

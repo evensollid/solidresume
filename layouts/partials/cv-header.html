@@ -17,26 +17,23 @@
     </nav>
     {{ end }}
 
+    <h1>{{ $cv.profile.name }}</h1>
+    {{ if or $cv.profile.role $cv.profile.company $cv.profile.location $cv.profile.intro $cv._solidresume.contactItems }}
     <div class="cv-profile">
-      <div class="cv-identity">
-        <h1>{{ $cv.profile.name }}</h1>
-        {{ if or $cv.profile.role $cv.profile.location }}
-        <div class="meta">
-          {{ with $cv.profile.role }}{{ . }}{{ end }}{{ if and $cv.profile.role $cv.profile.location }} · {{ end }}
-          {{ with $cv.profile.location }}{{ . }}{{ end }}
-        </div>
-        {{ end }}
-        {{ with $cv.profile.intro }}<p class="profile-intro">{{ . }}</p>{{ end }}
-      </div>
-
-      {{ with $page.Site.Params.author.image }}
-        {{ $image := . }}
-        {{ if not (or (urls.Parse $image).Host (hasPrefix $image (relURL ""))) }}
-          {{ $image = strings.TrimPrefix "/" $image | relURL }}
-        {{ end }}
-        <img src="{{ $image }}" alt="{{ $cv.profile.name }}" class="author-img" />
+      {{ with $cv.profile.role }}<p class="profile-role">{{ . }}</p>{{ end }}
+      {{ if or $cv.profile.company $cv.profile.location }}
+        <p class="profile-place">{{ with $cv.profile.company }}{{ . }}{{ end }}{{ if and $cv.profile.company $cv.profile.location }} · {{ end }}{{ with $cv.profile.location }}{{ . }}{{ end }}</p>
       {{ end }}
+      {{ with $cv.profile.intro }}<p class="profile-intro">{{ . }}</p>{{ end }}
+      {{ with $cv._solidresume.contactItems }}{{ partial "contact-items.html" . }}{{ end }}
     </div>
-    {{ with $cv._solidresume.contactItems }}{{ partial "contact-items.html" . }}{{ end }}
+    {{ end }}
+    {{ with $page.Site.Params.author.image }}
+      {{ $image := . }}
+      {{ if not (or (urls.Parse $image).Host (hasPrefix $image (relURL ""))) }}
+        {{ $image = strings.TrimPrefix "/" $image | relURL }}
+      {{ end }}
+      <img src="{{ $image }}" alt="{{ $cv.profile.name }}" class="author-img" />
+    {{ end }}
   </div>
 </header>

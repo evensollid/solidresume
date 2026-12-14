@@ -301,6 +301,27 @@ class SiteTests(unittest.TestCase):
         self.assertNotIn("highlights", resume["work"][0])
         self.assertNotIn("skills", resume)
 
+    def test_profile_employer_in_header_and_exports(self):
+        site = self.standalone()
+        with (site / "hugo.toml").open("a") as config:
+            config.write("[params]\njsonResume = true\n")
+        profile = {"name": "Alex", "role": "Editor, Local News", "company": "  City Press  ",
+                   "location": "Bergen", "intro": "I report from the harbour.", "summary": "My work spans local news."}
+        (site / "data/cv/en.json").write_text(json.dumps({"profile": profile}))
+        build = self.build(site)
+        self.assertEqual(build.returncode, 0, build.stdout)
+        html = self.output / "index.html"
+        header = html.read_text().partition("<header")[2].partition("</header>")[0]
+        self.assertIn("Editor, Local News", header)
+        self.assertIn("City Press · Bergen", header)
+        person = Page(html).structured_data()["mainEntity"]
+        self.assertEqual(person["worksFor"], {"@type": "Organization", "name": "City Press"})
+        self.assertEqual(person["jobTitle"], profile["role"])
+        self.assertIn("Editor, Local News · City Press · Bergen", (self.output / "resume.md").read_text())
+        basics = json.loads((self.output / "resume.json").read_text())["basics"]
+        self.assertEqual(basics["label"], profile["role"])
+        self.assertEqual(basics["custom"]["solidresume"], {"company": "City Press", "intro": profile["intro"]})
+
     def test_multilingual_project_site(self):
         site = self.standalone()
         with (site / "hugo.toml").open("a") as config:
