@@ -8,8 +8,8 @@
   color-scheme: light dark;
   --cv-width: 53rem;
   --cv-gutter: clamp(1.1rem, 5vw, 2.25rem);
-  --name-size: 3.5rem;
-  --headline-size: 1.5rem;
+  --name-size: 2.75rem;
+  --headline-size: 1.25rem;
   --section-heading-size: 1.8rem;
 }
 @media screen and (prefers-color-scheme: dark) {
@@ -52,12 +52,12 @@ body {
 .skills-list, .experience-tags { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .8rem; }
 
 @media (max-width: 768px) {
-  :root { --name-size: 2.5rem; }
+  :root { --name-size: 2.25rem; }
 }
 @media (max-width: 480px) {
   :root {
-    --name-size: 2rem;
-    --headline-size: 1.2rem;
+    --name-size: 1.75rem;
+    --headline-size: 1.125rem;
     --section-heading-size: 1.5rem;
   }
 }
