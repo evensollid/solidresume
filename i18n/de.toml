@@ -73,6 +73,15 @@ other = "Darstellung"
 [pdf_hide_tags]
 other = "Schlagwörter zur Berufserfahrung ausblenden"
 
+[pdf_hide_result_roles]
+other = "Verweise auf Positionen in ausgewählten Erfolgen ausblenden"
+
+[pdf_hide_photo]
+other = "Profilfoto ausblenden"
+
+[pdf_hide_intro]
+other = "Kurzbeschreibung im Profil ausblenden"
+
 [pdf_hide_footer]
 other = "Fußzeile ausblenden"
 

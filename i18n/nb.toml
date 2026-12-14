@@ -66,6 +66,15 @@ other = "Utseende"
 [pdf_hide_tags]
 other = "Skjul emneknagger i arbeidserfaring"
 
+[pdf_hide_result_roles]
+other = "Skjul stillingshenvisninger i utvalgte resultater"
+
+[pdf_hide_photo]
+other = "Skjul profilbilde"
+
+[pdf_hide_intro]
+other = "Skjul tagline"
+
 [pdf_hide_footer]
 other = "Skjul bunntekst"
 

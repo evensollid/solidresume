@@ -73,6 +73,15 @@ other = "Útlit"
 [pdf_hide_tags]
 other = "Fela merki í starfsreynslu"
 
+[pdf_hide_result_roles]
+other = "Fela tilvísanir í störf í völdum árangursdæmum"
+
+[pdf_hide_photo]
+other = "Fela prófílmynd"
+
+[pdf_hide_intro]
+other = "Fela kynningarlínu"
+
 [pdf_hide_footer]
 other = "Fela síðufót"
 

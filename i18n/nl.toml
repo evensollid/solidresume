@@ -73,6 +73,15 @@ other = "Weergave"
 [pdf_hide_tags]
 other = "Tags bij werkervaring verbergen"
 
+[pdf_hide_result_roles]
+other = "Functieverwijzingen bij geselecteerde resultaten verbergen"
+
+[pdf_hide_photo]
+other = "Profielfoto verbergen"
+
+[pdf_hide_intro]
+other = "Introductieregel van het profiel verbergen"
+
 [pdf_hide_footer]
 other = "Voettekst verbergen"
 

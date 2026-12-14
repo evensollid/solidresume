@@ -73,6 +73,15 @@ other = "Apparence"
 [pdf_hide_tags]
 other = "Masquer les mots-clés des expériences"
 
+[pdf_hide_result_roles]
+other = "Masquer les renvois aux postes dans les résultats sélectionnés"
+
+[pdf_hide_photo]
+other = "Masquer la photo de profil"
+
+[pdf_hide_intro]
+other = "Masquer l’accroche du profil"
+
 [pdf_hide_footer]
 other = "Masquer le pied de page"
 

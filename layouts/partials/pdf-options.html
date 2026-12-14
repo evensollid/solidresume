@@ -16,8 +16,11 @@
     </fieldset>
     <fieldset>
       <legend>{{ i18n "pdf_appearance" }}</legend>
-      <label><input type="checkbox" id="pdf-hide-tags"> {{ i18n "pdf_hide_tags" }}</label>
-      <label><input type="checkbox" id="pdf-hide-footer"> {{ i18n "pdf_hide_footer" }}</label>
+      <label><input type="checkbox" id="pdf-hide-photo" data-hide=".cv-hero .author-img"> {{ i18n "pdf_hide_photo" }}</label>
+      <label><input type="checkbox" id="pdf-hide-intro" data-hide=".cv-profile .profile-intro"> {{ i18n "pdf_hide_intro" }}</label>
+      <label><input type="checkbox" id="pdf-hide-result-roles" data-hide=".selected-results .role-reference-print"> {{ i18n "pdf_hide_result_roles" }}</label>
+      <label><input type="checkbox" id="pdf-hide-tags" data-hide=".experience-tags"> {{ i18n "pdf_hide_tags" }}</label>
+      <label><input type="checkbox" id="pdf-hide-footer" data-hide=".site-footer"> {{ i18n "pdf_hide_footer" }}</label>
     </fieldset>
   </div>
 </aside>

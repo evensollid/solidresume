@@ -2,10 +2,11 @@
   const paper = document.querySelector('.pdf-paper');
   const options = document.getElementById('pdf-options');
   const sectionOptions = document.getElementById('pdf-sections');
-  const hideTags = document.getElementById('pdf-hide-tags');
-  const hideFooter = document.getElementById('pdf-hide-footer');
-  const tags = paper.querySelectorAll('.experience-tags');
-  const footer = paper.querySelector('.site-footer');
+  const appearance = Array.from(options.querySelectorAll('input[data-hide]'), input => {
+    const elements = paper.querySelectorAll(input.dataset.hide);
+    input.closest('label').hidden = elements.length === 0;
+    return { input, elements };
+  });
   const details = paper.querySelector('#cv-details');
   const pageCount = document.getElementById('pdf-page-count');
   let measurement;
@@ -79,14 +80,13 @@
       details.hidden = !details.querySelector('section.section:not([hidden])');
       details.querySelector('h2').hidden = paper.querySelector('#employment-history').hidden;
     }
-    for (const list of tags) list.hidden = hideTags.checked;
-    if (footer) footer.hidden = hideFooter.checked;
+    for (const { input, elements } of appearance) {
+      for (const element of elements) element.hidden = input.checked;
+    }
     measureSelection();
   }
 
   sectionOptions.hidden = sections.length === 0;
-  hideTags.parentElement.hidden = tags.length === 0;
-  hideFooter.parentElement.hidden = !footer;
   options.addEventListener('change', updatePreview);
   // Keep restored form controls and the document in sync after back navigation.
   window.addEventListener('pageshow', updatePreview);

@@ -73,6 +73,15 @@ other = "外观"
 [pdf_hide_tags]
 other = "隐藏工作经历标签"
 
+[pdf_hide_result_roles]
+other = "隐藏精选成果中的相关职位"
+
+[pdf_hide_photo]
+other = "隐藏个人照片"
+
+[pdf_hide_intro]
+other = "隐藏个人简介短句"
+
 [pdf_hide_footer]
 other = "隐藏页脚"
 

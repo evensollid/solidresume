@@ -73,6 +73,15 @@ other = "Utseende"
 [pdf_hide_tags]
 other = "Dölj taggar under arbetslivserfarenhet"
 
+[pdf_hide_result_roles]
+other = "Dölj hänvisningar till roller i utvalda resultat"
+
+[pdf_hide_photo]
+other = "Dölj profilbild"
+
+[pdf_hide_intro]
+other = "Dölj profilens inledningsrad"
+
 [pdf_hide_footer]
 other = "Dölj sidfot"
 

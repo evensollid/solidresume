@@ -73,6 +73,15 @@ other = "Ulkoasu"
 [pdf_hide_tags]
 other = "Piilota työkokemuksen avainsanat"
 
+[pdf_hide_result_roles]
+other = "Piilota tehtäväviittaukset valituista tuloksista"
+
+[pdf_hide_photo]
+other = "Piilota profiilikuva"
+
+[pdf_hide_intro]
+other = "Piilota profiilin esittelyrivi"
+
 [pdf_hide_footer]
 other = "Piilota alatunniste"
 

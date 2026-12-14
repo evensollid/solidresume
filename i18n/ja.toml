@@ -73,6 +73,15 @@ other = "表示設定"
 [pdf_hide_tags]
 other = "職務経歴のタグを非表示"
 
+[pdf_hide_result_roles]
+other = "主な実績の関連職務を非表示"
+
+[pdf_hide_photo]
+other = "プロフィール写真を非表示"
+
+[pdf_hide_intro]
+other = "プロフィールの紹介文を非表示"
+
 [pdf_hide_footer]
 other = "フッターを非表示"
 

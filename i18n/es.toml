@@ -73,6 +73,15 @@ other = "Aspecto"
 [pdf_hide_tags]
 other = "Ocultar etiquetas de experiencia laboral"
 
+[pdf_hide_result_roles]
+other = "Ocultar las referencias a puestos en los logros destacados"
+
+[pdf_hide_photo]
+other = "Ocultar la foto de perfil"
+
+[pdf_hide_intro]
+other = "Ocultar la frase de presentación"
+
 [pdf_hide_footer]
 other = "Ocultar pie de página"
 

@@ -73,6 +73,15 @@ other = "Udseende"
 [pdf_hide_tags]
 other = "Skjul tags under erhvervserfaring"
 
+[pdf_hide_result_roles]
+other = "Skjul henvisninger til stillinger i udvalgte resultater"
+
+[pdf_hide_photo]
+other = "Skjul profilbillede"
+
+[pdf_hide_intro]
+other = "Skjul profilens introlinje"
+
 [pdf_hide_footer]
 other = "Skjul sidefod"
 

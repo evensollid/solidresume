@@ -66,6 +66,15 @@ other = "Appearance"
 [pdf_hide_tags]
 other = "Hide experience tags"
 
+[pdf_hide_result_roles]
+other = "Hide role references in selected results"
+
+[pdf_hide_photo]
+other = "Hide profile photo"
+
+[pdf_hide_intro]
+other = "Hide profile tagline"
+
 [pdf_hide_footer]
 other = "Hide footer"
 
