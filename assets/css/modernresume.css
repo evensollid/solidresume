@@ -168,11 +168,12 @@ body {
     grid-template-areas: "title period" "description description" "tags tags";
     column-gap: 1.5rem;
   }
-  .role + .role { margin-block-start: 1.5rem; }
+  .role + .role { margin-block-start: 2rem; }
   .role .period { justify-self: end; }
   .description { max-width: 60ch; }
   .description p { margin-block-start: .3rem; }
-  .description .result-list { margin-block-start: .75rem; }
+  .description .result-list,
+  .description:has(> .result-list) + .experience-tags { margin-block-start: 1rem; }
   .description .result-list li + li { margin-block-start: .3rem; }
   .tag-section .skills-list { gap: .4rem; margin: 0; }
   .tag-section .skills-list li, .experience-tags li {
