@@ -1,8 +1,6 @@
 html, body {
   margin: 0; padding: 0;
   background: var(--bg); color: var(--fg);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 a { color: var(--accent); text-underline-offset: .15em; }
 footer a { color: inherit; }

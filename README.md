@@ -85,7 +85,7 @@ To customize the colors, copy the selected palette file into the same path in yo
 
 Mono was designed for SolidResume. The other palettes use colors from three MIT-licensed projects. Petrol uses Rosé Pine, Skog and Kobber use Radix Colors, and Lavendel uses Catppuccin. [Rosé Pine palette](https://rosepinetheme.com/palette/) and [license](static/licenses/rose-pine.txt) · [Radix Colors](https://www.radix-ui.com/colors) and [license](static/licenses/radix-colors.txt) · [Catppuccin palette](https://catppuccin.com/palette/) and [license](static/licenses/catppuccin.txt)
 
-All palettes use Inter for headings, dates and body text, and JetBrains Mono for tags. The type scale draws on [Lindsey Bieda’s résumé stylesheet](https://github.com/LindseyB/resume/blob/d9ea7f2559691546a898bf327cf93d69cf285500/resume.css).
+All palettes use Inter for headings, dates and body text, and JetBrains Mono for tags. In light mode, primary text uses `#181818`. On screen, role descriptions have a maximum width of `52ch`. The type scale draws on [Lindsey Bieda’s résumé stylesheet](https://github.com/LindseyB/resume/blob/d9ea7f2559691546a898bf327cf93d69cf285500/resume.css).
 
 Hugo publishes the variable WOFF2 fonts alongside your CV, so visitors load them from your own site. The bundled Latin and Latin Extended subsets cover languages such as English and Norwegian. For other scripts, including Japanese, the browser uses a system fallback. Both fonts use the SIL Open Font License 1.1. [Inter license](static/licenses/inter.txt) · [JetBrains Mono license](static/licenses/jetbrains-mono.txt)
 

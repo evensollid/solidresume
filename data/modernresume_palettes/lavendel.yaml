@@ -1,7 +1,7 @@
 # Lavendel palette adapted from Catppuccin Latte and Mocha (MIT), https://catppuccin.com/palette/
 tokens:
   bg: "#fcfcfc"
-  fg: "#4c4f69"
+  fg: "#181818"
   muted: "#5c5f77"
   accent: "#8839ef"
   border: "#ccd0da"

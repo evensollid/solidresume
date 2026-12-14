@@ -1,7 +1,7 @@
 # Petrol palette adapted from Rosé Pine Dawn and Rosé Pine (MIT), https://rosepinetheme.com/palette/
 tokens:
   bg: "#fcfcfc"
-  fg: "#464261"
+  fg: "#181818"
   muted: "#464261"
   accent: "#286983"
   border: "#dfdad9"

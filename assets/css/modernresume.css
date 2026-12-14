@@ -171,7 +171,7 @@ body {
     column-gap: 1.5rem;
   }
   .role .period { justify-self: end; }
-  .description { max-width: 70ch; }
+  .description { max-width: 52ch; }
   .description p { margin-block-start: .3rem; }
   .description .result-list { margin-block-start: .45rem; }
   .description .result-list li + li { margin-block-start: .3rem; }

@@ -1,7 +1,7 @@
 # Kobber palette adapted from Radix Colors (MIT), https://www.radix-ui.com/colors
 tokens:
   bg: "#fcfcfc"
-  fg: "#21201c"
+  fg: "#181818"
   muted: "#63635e"
   accent: "#815e46"
   border: "#dad9d6"

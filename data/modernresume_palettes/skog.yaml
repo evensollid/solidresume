@@ -1,7 +1,7 @@
 # Skog palette adapted from Radix Colors (MIT), https://www.radix-ui.com/colors
 tokens:
   bg: "#fcfcfc"
-  fg: "#1d211c"
+  fg: "#181818"
   muted: "#60655f"
   accent: "#2a7e3b"
   border: "#d7dad7"
