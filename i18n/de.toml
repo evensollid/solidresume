@@ -82,6 +82,9 @@ other = "Profilfoto ausblenden"
 [pdf_hide_intro]
 other = "Kurzbeschreibung im Profil ausblenden"
 
+[pdf_hide_contact]
+other = "Kontaktdaten ausblenden"
+
 [pdf_hide_footer]
 other = "Fußzeile ausblenden"
 

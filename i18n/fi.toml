@@ -82,6 +82,9 @@ other = "Piilota profiilikuva"
 [pdf_hide_intro]
 other = "Piilota profiilin esittelyrivi"
 
+[pdf_hide_contact]
+other = "Piilota yhteystiedot"
+
 [pdf_hide_footer]
 other = "Piilota alatunniste"
 

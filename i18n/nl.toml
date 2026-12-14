@@ -82,6 +82,9 @@ other = "Profielfoto verbergen"
 [pdf_hide_intro]
 other = "Introductieregel van het profiel verbergen"
 
+[pdf_hide_contact]
+other = "Contactgegevens verbergen"
+
 [pdf_hide_footer]
 other = "Voettekst verbergen"
 

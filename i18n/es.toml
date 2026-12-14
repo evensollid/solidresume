@@ -82,6 +82,9 @@ other = "Ocultar la foto de perfil"
 [pdf_hide_intro]
 other = "Ocultar la frase de presentación"
 
+[pdf_hide_contact]
+other = "Ocultar los datos de contacto"
+
 [pdf_hide_footer]
 other = "Ocultar pie de página"
 

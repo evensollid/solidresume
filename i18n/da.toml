@@ -82,6 +82,9 @@ other = "Skjul profilbillede"
 [pdf_hide_intro]
 other = "Skjul profilens introlinje"
 
+[pdf_hide_contact]
+other = "Skjul kontaktoplysninger"
+
 [pdf_hide_footer]
 other = "Skjul sidefod"
 

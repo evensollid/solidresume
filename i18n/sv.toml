@@ -82,6 +82,9 @@ other = "Dölj profilbild"
 [pdf_hide_intro]
 other = "Dölj profilens inledningsrad"
 
+[pdf_hide_contact]
+other = "Dölj kontaktuppgifter"
+
 [pdf_hide_footer]
 other = "Dölj sidfot"
 

@@ -75,6 +75,9 @@ other = "Skjul profilbilde"
 [pdf_hide_intro]
 other = "Skjul tagline"
 
+[pdf_hide_contact]
+other = "Skjul kontaktinfo"
+
 [pdf_hide_footer]
 other = "Skjul bunntekst"
 

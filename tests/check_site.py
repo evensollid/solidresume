@@ -615,7 +615,7 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(Page(directory / "pdf/index.html", section_id="experience").content,
                          Page(directory / "index.html", section_id="experience").content)
         self.assertNotIn("employment-history", [s.get("id") for s in export.attributes("section")])
-        for label in ("Seksjoner", "Utseende", "Skjul profilbilde", "Skjul tagline",
+        for label in ("Seksjoner", "Utseende", "Skjul profilbilde", "Skjul tagline", "Skjul kontaktinfo",
                       "Skjul stillingshenvisninger i utvalgte resultater",
                       "Skjul emneknagger i arbeidserfaring", "Skjul bunntekst", "Skriv ut / lagre PDF"):
             self.assertIn(label, export.content)

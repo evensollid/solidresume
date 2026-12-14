@@ -82,6 +82,9 @@ other = "Fela prófílmynd"
 [pdf_hide_intro]
 other = "Fela kynningarlínu"
 
+[pdf_hide_contact]
+other = "Fela tengiliðaupplýsingar"
+
 [pdf_hide_footer]
 other = "Fela síðufót"
 

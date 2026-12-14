@@ -75,6 +75,9 @@ other = "Hide profile photo"
 [pdf_hide_intro]
 other = "Hide profile tagline"
 
+[pdf_hide_contact]
+other = "Hide contact information"
+
 [pdf_hide_footer]
 other = "Hide footer"
 

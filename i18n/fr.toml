@@ -82,6 +82,9 @@ other = "Masquer la photo de profil"
 [pdf_hide_intro]
 other = "Masquer l’accroche du profil"
 
+[pdf_hide_contact]
+other = "Masquer les coordonnées"
+
 [pdf_hide_footer]
 other = "Masquer le pied de page"
 

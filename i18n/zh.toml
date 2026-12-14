@@ -82,6 +82,9 @@ other = "隐藏个人照片"
 [pdf_hide_intro]
 other = "隐藏个人简介短句"
 
+[pdf_hide_contact]
+other = "隐藏联系方式"
+
 [pdf_hide_footer]
 other = "隐藏页脚"
 

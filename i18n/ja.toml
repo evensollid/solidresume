@@ -82,6 +82,9 @@ other = "プロフィール写真を非表示"
 [pdf_hide_intro]
 other = "プロフィールの紹介文を非表示"
 
+[pdf_hide_contact]
+other = "連絡先を非表示"
+
 [pdf_hide_footer]
 other = "フッターを非表示"
 
