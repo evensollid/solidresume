@@ -996,6 +996,79 @@ class SiteTests(unittest.TestCase):
         self.assertEqual([attrs["datetime"] for attrs in page.attributes("time")],
                          ["2016", "2018", "2019-02", "2019-07", "2016", "2018", "2015"])
 
+    def test_json_resume_employer_group_preserves_shared_work_and_overlapping_roles(self):
+        site = self.standalone()
+        with (site / "hugo.toml").open("a") as config:
+            config.write('[params]\njsonResume = true\n[languages.en]\nweight = 1\n[languages.nb]\nweight = 2\n')
+        cv = {
+            "profile": {"name": "Alex Rivera"},
+            "experience": [
+                {"company": "Northstar", "start": "2015", "json_resume_group": "Four newsroom roles",
+                 "summary": "Led the newsroom.", "bullets": ["Opened **three** desks."], "tags": ["Press"],
+                 "roles": [
+                     {"role": "Editor", "start": "2020"},
+                     {"role": "Press officer", "start": "2016-01", "end": "2020", "id": "press-officer",
+                      "summary": "Handled inquiries.", "bullets": ["Trained **speakers**."], "tags": ["Training"]},
+                     {"role": "Interim R&D lead", "start": "2016-01", "end": "2017",
+                      "json_resume_note": "alongside Press officer"},
+                     {"role": "Reporter"},
+                 ]},
+                {"company": "City Press", "role": "Writer", "start": "2014", "end": "2015"},
+            ],
+            "sections": [{"title": "Results", "kind": "work-highlight", "entries": [
+                {"title": "Opened a press office", "role_ref": "press-officer"},
+            ]}],
+        }
+        for lang in ("en", "nb"):
+            (site / f"data/cv/{lang}.json").write_text(json.dumps(cv))
+        build = self.build(site)
+        self.assertEqual(build.returncode, 0, build.stdout)
+
+        roles = [
+            {"position": "Editor", "startDate": "2020"},
+            {"id": "press-officer", "position": "Press officer", "startDate": "2016-01", "endDate": "2020",
+             "summary": "Handled inquiries.", "highlights": ["Trained speakers.", "Opened a press office"],
+             "keywords": ["Training"]},
+            {"position": "Interim R&D lead", "startDate": "2016-01", "endDate": "2017",
+             "note": "alongside Press officer"},
+            {"position": "Reporter"},
+        ]
+        for directory, label, january, present in [
+            (self.output, "Role", "Jan 2016", "Present"),
+            (self.output / "nb", "Rolle", "jan. 2016", "nå"),
+        ]:
+            with self.subTest(language=directory):
+                work = json.loads((directory / "resume.json").read_text())["work"]
+                self.assertEqual(work, [
+                    {"name": "Northstar", "position": "Four newsroom roles", "startDate": "2015",
+                     "summary": "Led the newsroom.", "keywords": ["Press"],
+                     "highlights": [
+                         "Opened three desks.",
+                         f"{label} · 2020 – {present} · Editor",
+                         f"{label} · {january} – 2020 · Press officer",
+                         f"{label} · {january} – 2017 · Interim R&D lead (alongside Press officer)",
+                         f"{label} · Reporter",
+                     ], "custom": {"solidresume": {"roles": roles}}},
+                    {"name": "City Press", "position": "Writer", "startDate": "2014", "endDate": "2015"},
+                ])
+
+    def test_json_resume_group_requires_readable_headings(self):
+        site = self.standalone()
+        with (site / "hugo.toml").open("a") as config:
+            config.write('[params]\njsonResume = true\n')
+        for heading, title, invalid_field in [
+            ("  ", "Editor", "json_resume_group"),
+            (True, "Editor", "json_resume_group"),
+            ("Editorial roles", "  ", "roles[0].role"),
+        ]:
+            with self.subTest(heading=heading, title=title):
+                employer = {"company": "City Press", "json_resume_group": heading, "roles": [{"role": title}]}
+                cv = {"profile": {"name": "Alex Rivera"}, "experience": [employer]}
+                (site / "data/cv/en.json").write_text(json.dumps(cv))
+                build = self.build(site)
+                self.assertNotEqual(build.returncode, 0, build.stdout)
+                self.assertIn(f"data/cv/en.experience[0].{invalid_field}", build.stdout)
+
     def test_employment_history_uses_role_data_without_changing_exports(self):
         site = self.standalone()
         config_path = site / "hugo.toml"

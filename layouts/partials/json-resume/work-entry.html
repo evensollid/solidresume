@@ -1,0 +1,16 @@
+{{- $entry := .entry -}}
+{{- $work := partial "json-resume/text-fields.html" (dict "name" .name "position" .position "summary" $entry.summary) -}}
+{{- $work = merge $work (partial "json-resume/period.html" (dict "entry" $entry "field" .field)) -}}
+{{- $tags := .inheritedTags | default slice -}}
+{{- with $tags | append (partial "util/experience-tags.html" $entry.tags) | uniq -}}
+  {{- $work = merge $work (dict "keywords" .) -}}
+{{- end -}}
+{{- $highlights := slice -}}
+{{- range $entry.bullets -}}
+  {{- with strings.TrimSpace (delimit (partial "util/bullet-parts.html" .) "") -}}
+    {{- $highlights = $highlights | append . -}}
+  {{- end -}}
+{{- end -}}
+{{- with .extraHighlights }}{{ $highlights = $highlights | append . }}{{ end -}}
+{{- with $highlights }}{{ $work = merge $work (dict "highlights" .) }}{{ end -}}
+{{- return $work -}}

@@ -12,6 +12,8 @@ The three core competencies describe Peter’s main areas of work. Each recent r
 
 Print the page or open the Markdown version to see the role and employer written beneath a linked result. The JSON Resume download includes each selected result under the corresponding job and the lunchtime talk under publications. [Export configuration and field mappings](../README.md#json-resume-export)
 
+If your CV describes contributions shared across several roles at one employer, you can publish them once in the JSON download. The main README includes a YAML example with overlapping roles. [Grouped employment in JSON Resume](../README.md#grouped-employment-in-json-resume)
+
 ## Prerequisites
 
 Install Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is sufficient.
@@ -35,4 +37,4 @@ For GitHub Pages, follow the [fork instructions](../README.md#publish-from-a-git
 hugo --minify --baseURL "https://example.org/my-cv/"
 ```
 
-To use the example as a standalone site, remove the local `replace` directive from its `go.mod`, then run `hugo mod get github.com/evensollid/SolidResume@v0.9.5` and `hugo mod tidy`.
+To use the example as a standalone site, remove the local `replace` directive from its `go.mod`, then run `hugo mod get github.com/evensollid/SolidResume@v0.9.6` and `hugo mod tidy`.

@@ -1,0 +1,44 @@
+{{- $employer := .employer -}}
+{{- $groupTitle := "" -}}
+{{- if and $employer.roles (isset $employer "json_resume_group") -}}
+  {{- if eq (printf "%T" $employer.json_resume_group) "string" -}}
+    {{- $groupTitle = strings.TrimSpace $employer.json_resume_group -}}
+  {{- end -}}
+  {{- if not $groupTitle -}}
+    {{- errorf "SolidResume JSON Resume: %s.json_resume_group must be a non-empty text heading. Omit it to export separate roles." .field -}}
+  {{- end -}}
+{{- end -}}
+{{- $name := $employer.company -}}
+{{- $inheritedTags := slice -}}
+{{- if $groupTitle -}}
+  {{- $name = "" -}}
+{{- else if $employer.roles -}}
+  {{- $inheritedTags = partial "util/experience-tags.html" $employer.tags -}}
+{{- end -}}
+
+{{- $roles := slice -}}
+{{- $lines := slice -}}
+{{- range $j, $role := $employer.roles | default (slice $employer) -}}
+  {{- $field := $.field -}}
+  {{- if $employer.roles }}{{ $field = printf "%s.roles[%d]" $field $j }}{{ end -}}
+  {{- $linked := slice -}}
+  {{- with $role.id }}{{ $linked = index $.linkedHighlights . }}{{ end -}}
+  {{- $item := partial "json-resume/work-entry.html" (dict "entry" $role "field" $field
+      "name" $name "position" $role.role "inheritedTags" $inheritedTags "extraHighlights" $linked) -}}
+  {{- if $groupTitle -}}
+    {{- if not $item.position -}}
+      {{- errorf "SolidResume JSON Resume: %s.role needs a non-empty title for the grouped employment history." $field -}}
+    {{- end -}}
+    {{- $item = merge $item (partial "json-resume/text-fields.html" (dict "id" $role.id "note" $role.json_resume_note)) -}}
+    {{- $lines = $lines | append (partial "json-resume/role-line.html" $item) -}}
+  {{- end -}}
+  {{- with $item }}{{ $roles = $roles | append . }}{{ end -}}
+{{- end -}}
+
+{{- $work := $roles -}}
+{{- if $groupTitle -}}
+  {{- $group := partial "json-resume/work-entry.html" (dict "entry" $employer "field" .field
+      "name" $employer.company "position" $groupTitle "extraHighlights" $lines) -}}
+  {{- $work = slice (merge $group (dict "custom" (dict "solidresume" (dict "roles" $roles)))) -}}
+{{- end -}}
+{{- return $work -}}

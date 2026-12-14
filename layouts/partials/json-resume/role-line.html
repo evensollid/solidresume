@@ -1,0 +1,9 @@
+{{- /* Use the validated dates so ongoing roles and source precision match the structured history. */ -}}
+{{- $parts := slice (i18n "employment_history_role") -}}
+{{- with partial "experience-period.html" (dict "start" .startDate "end" .endDate) | plainify | strings.TrimSpace -}}
+  {{- $parts = $parts | append . -}}
+{{- end -}}
+{{- with .position }}{{ $parts = $parts | append . }}{{ end -}}
+{{- $line := string (delimit $parts " · ") -}}
+{{- with .note }}{{ $line = printf "%s (%s)" $line . }}{{ end -}}
+{{- return $line -}}

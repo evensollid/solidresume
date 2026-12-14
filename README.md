@@ -16,7 +16,7 @@ To offer a machine-readable download beside the Markdown version, enable the [JS
 
 ### Use the module in your own Hugo site
 
-SolidResume v0.9.5 requires Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is sufficient. If upgrading from v0.2.0, update Hugo first, replace `languageCode` with `locale` and rename each configured language’s `languageName` to `label`.
+SolidResume v0.9.6 requires Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is sufficient. If upgrading from v0.2.0, update Hugo first, replace `languageCode` with `locale` and rename each configured language’s `languageName` to `label`.
 
 1. Create a site and initialize its module. Use your site's repository path if you have one.
 
@@ -38,7 +38,7 @@ SolidResume v0.9.5 requires Hugo 0.158.0 or later and Go 1.25 or later. The stan
 3. Install the published release. To preview ModernResume, use the [local test site](#local-test-site-examplesite).
 
    ```bash
-   hugo mod get github.com/evensollid/SolidResume@v0.9.5
+   hugo mod get github.com/evensollid/SolidResume@v0.9.6
    hugo mod tidy
    ```
 
@@ -273,7 +273,7 @@ Store CV data per language, e.g. `data/cv/en.yaml`, `data/cv/nb.yaml`.
 
 An `experience` list can mix single-role entries and employers with several roles. For a single role, put `role` beside `company`. Omitting `roles` or setting `roles: []` keeps this layout.
 
-To group roles, give the employer a `roles` list. The employer's optional `start`, `end` and `summary` describe the full employment period. Each role has its own title, dates, summary and bullets. Roles appear in the order you list them, and their dates can overlap.
+To group roles, give the employer a `roles` list. Use the employer's `start`, `end`, `summary` and `bullets` for the full employment period. Give each role its own title and dates. Add a role description or bullets for contributions specific to that role. Roles appear in the order you list them, and their dates can overlap. To keep shared contributions together in the JSON download, set `json_resume_group` on that employer. [Grouped employment in JSON Resume](#grouped-employment-in-json-resume)
 
 In experience bullets, wrap any phrase in double asterisks to make it bold, for example `"**Media relations:** Trained three spokespeople."`. Quote the YAML string when it starts with an asterisk or contains a colon followed by a space. The emphasis appears on screen, in print and in `resume.md`. JSON Resume exports the words as plain text.
 
@@ -476,13 +476,45 @@ When turning off either download, deploy a fresh build directory or rebuild your
 | SolidResume data | JSON Resume output |
 | --- | --- |
 | Profile and contact | `basics` contains the name, headline, summary, author image and contacts. The About paragraph supplies `basics.summary`. With an introduction only, that line becomes the summary. With both present, the introduction is retained in `basics.custom.solidresume.intro`. The current employer appears in `basics.custom.solidresume.company`. With shared contact items, `mailto:` supplies email, `tel:` supplies phone, `kind: website` supplies the URL and `kind: profile` adds a profile. With per-language contacts, profile email and URL take precedence over the contact block. Free-text locations appear in HTML and Markdown. |
-| Experience | Each detailed role becomes a `work` entry with its employer, position and dates. Its description goes in `summary` and its bullet points in `highlights`. Entries from `earlier_experience` follow the detailed roles. Grouped roles retain their order and may overlap. Employer-wide dates and summaries appear in the full CV. |
-| Experience tags | Each work entry's `keywords` contains the employer's tags followed by the role's tags, with duplicates removed. Tags stay associated with work and are not added to the standalone `skills` list. |
+| Experience | By default, each detailed role becomes a `work` entry with its employer, position, dates, `summary` and bullet points in `highlights`. Employer-wide descriptions for a group appear in the full CV. Opt in with `json_resume_group` to export one entry for the whole employer as described below. Entries from `earlier_experience` follow the detailed history. |
+| Experience tags | By default, each work entry's `keywords` contains the employer's tags followed by the role's tags, with duplicates removed. A grouped work entry uses only the employer's tags, with each role's own tags under that role in the extension. |
 | Education and projects | The school maps to `institution` and the full degree label to `studyType`. Projects use `name`, `url` and `summary`. |
 | Skills and spoken languages | Each standalone skill and core competency becomes a named `skills` entry. Each tag section becomes a named skill whose `keywords` contain its tags. Language names and levels map to `language` and `fluency`. |
 | Selected results | Sections marked `placement: highlights` retain their titles and entries in `custom.solidresume.highlights`. A result with `kind: work-highlight` also appears under its linked job. |
 
 Dates retain their original year, month or day precision. Omit `end` for an ongoing role. If a populated end date is unrecognizable, the export reports the source field and stops, so a finished role cannot be published as current. Use absolute URLs for external profiles and project links.
+
+### Grouped employment in JSON Resume
+
+Use `json_resume_group` when several roles share a body of work that you want readers to see once. In each `data/cv/<language>.yaml`, set it on the employer to a nonblank heading in that CV’s language. The heading becomes the exported `position`. A label such as “Newsroom engineering (2 roles)” tells readers that the entry covers several positions. Omit the field for employers whose roles should import as separate jobs. Grouping requires a nonempty `roles` list.
+
+```yaml
+experience:
+  - company: "City Journal"
+    start: "2019-01"
+    end: "2023-06"
+    json_resume_group: "Newsroom engineering (2 roles)"
+    summary: "Built and maintained the tools used by the reporting desk."
+    bullets:
+      - "Made 30 years of reporting searchable for editors."
+    tags: ["Newsroom tools"]
+    roles:
+      - role: "Acting desk lead"
+        start: "2021-09"
+        end: "2022-02"
+        json_resume_note: "concurrent with the engineer role"
+      - role: "Newsroom engineer"
+        start: "2019-01"
+        end: "2023-06"
+```
+
+Set the employer’s own dates for the whole period, including `end` when the employment has finished. The exporter reads these dates directly. Keep the actual dates on each role, including any overlap. Write each shared contribution once on the employer. Hugo generates the website, Markdown and JSON from these CV data files.
+
+The exporter writes one `work` item with the company in `name`, the group heading in `position`, the employer’s dates in `startDate` and `endDate`, and its description in `summary`. The item’s `highlights` starts with the employer’s bullets, followed by one line per role in source order. Each line reads `Role · <period> · <title>` with the role label translated for the CV. An optional `json_resume_note` on the role appears in parentheses after its title. A reader that displays standard highlights can show all the titles and dates. A tool that counts `work` items counts one job for this employer.
+
+Consumers that need individual roles can read the same entry’s `custom.solidresume.roles` array. Each object carries its `position`, available `startDate` and `endDate`, and any `id`, `note`, role-specific `summary`, `highlights` or `keywords`. Role highlights include the role’s bullets and results linked to its `id` by `kind: work-highlight` and `role_ref`. Its keywords come from that role’s tags.
+
+Generic importers may ignore the extension. A renderer that uses it can draw the timeline from the role objects. For a group of N roles, the last N items in `work[].highlights` are the generated role lines. The preceding items are the shared contributions.
 
 ### Exporting selected section entries
 
