@@ -186,6 +186,7 @@
   .pdf-preview:not(.pdf-paged) .cv-profile { display: contents; }
   .pdf-preview:not(.pdf-paged) .cv-profile > * { grid-column: 1 / -1; margin-block-start: 0; }
   .pdf-preview:not(.pdf-paged) .cv-profile > :is(.profile-role, .profile-place) { grid-column: 1; }
+  .pdf-preview:not(.pdf-paged) .profile-intro { text-wrap: balance; }
 }
 @media screen and (20rem <= width <= 36rem) {
   .pdf-preview:not(.pdf-paged) .cv-profile:has(.profile-role + .profile-place) + .author-img {

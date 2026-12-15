@@ -95,6 +95,13 @@
 }
 
 @media screen and (pointer: coarse) {
+  .contact-items { row-gap: 0; }
+  .contact-items a {
+    box-sizing: border-box;
+    min-height: 44px;
+    /* Keep the icon aligned with the first line of a wrapped address. */
+    padding-block: max(0px, 22px - .5lh);
+  }
   .cv-exports > :not([hidden]), .lang-switcher a {
     display: inline-flex;
     align-items: center;

@@ -266,10 +266,24 @@ test('mobile contact links use the full width below the portrait and wrap long a
   const contact = await page.locator('#contact').boundingBox();
   assert.ok(contact.y >= photo.y + photo.height);
   assert.ok(contact.x + contact.width >= photo.x + photo.width - 1);
+  if (await page.evaluate(() => matchMedia('(pointer: coarse)').matches)) {
+    for (const link of await page.locator('#contact a').all()) {
+      assert.ok(await link.evaluate(el => {
+        const box = el.getBoundingClientRect();
+        const x = box.x + box.width / 2;
+        return box.height >= 44 && [box.top + 1, box.bottom - 1].every(y =>
+          el.contains(document.elementFromPoint(x, y)));
+      }), 'Both edges of each touch target belong to the right link');
+    }
+  }
   const lines = () => email.evaluate(el => Math.round(el.offsetHeight / parseFloat(getComputedStyle(el).lineHeight)));
   assert.equal(await lines(), 1);
   await email.evaluate(el => { el.textContent = 'verylongaddress'.repeat(5) + '@example.com'; });
-  assert.ok(await lines() > 1);
+  const lineCount = await lines();
+  assert.ok(lineCount > 1);
+  const icon = await page.locator('#contact a[href^="mailto:"] svg').boundingBox();
+  const address = await email.boundingBox();
+  assert.ok(icon.y >= address.y && icon.y + icon.height <= address.y + address.height / lineCount);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.locator('.author-img').evaluate(el => el.remove());
   assert.equal((await page.locator('#contact').boundingBox()).width, contact.width);
@@ -667,6 +681,23 @@ test('a failed measurement stylesheet can be retried by changing the selection',
   assert.equal(await page.locator('#pdf-page-count.error').count(), 0);
   assert.ok(await page.locator('#pdf-toggle').isVisible());
   assert.equal(await page.frameLocator('.pdf-measure-frame').locator('section[hidden]').count(), 1);
+});
+
+test('only the mobile PDF reading view balances the profile introduction', async t => {
+  const page = await openPage(t, { width: 390 });
+  await waitForCounter(page);
+  const wrap = root => root.locator('.profile-intro').evaluate(el => getComputedStyle(el).textWrap);
+  assert.equal(await wrap(page), 'balance');
+  const measured = await wrap(page.frameLocator('.pdf-measure-frame'));
+  assert.notEqual(measured, 'balance');
+  await page.locator('#pdf-toggle').click();
+  assert.equal(await wrap(page), measured);
+  await page.locator('#pdf-toggle').click();
+  await page.emulateMedia({ media: 'print' });
+  assert.equal(await wrap(page), measured);
+  await page.emulateMedia({ media: 'screen' });
+  await page.setViewportSize({ width: 800, height: 900 });
+  assert.equal(await wrap(page), measured);
 });
 
 test('reading views keep the school together without changing A4 line breaks', async t => {
