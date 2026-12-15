@@ -25,7 +25,7 @@ after(async () => {
   rmSync(work, { recursive: true, force: true });
 });
 
-async function openPage(t, { failStyle = false, width = 1360 } = {}) {
+async function openPage(t, { url = pdf, failStyle = false, width = 1360 } = {}) {
   const page = await browser.newPage({ viewport: { width, height: 900 } });
   page.setDefaultTimeout(10000);
   const errors = [];
@@ -55,9 +55,24 @@ async function openPage(t, { failStyle = false, width = 1360 } = {}) {
       window.dispatchEvent(new Event('afterprint'));
     };
   });
-  await page.goto(pdf);
+  await page.goto(url);
   return page;
 }
+
+test('a role highlight survives a one-pixel adjustment in either direction', async t => {
+  const page = await openPage(t, { url: home });
+  const highlights = await page.locator('a.role-reference').first().evaluate(link => {
+    link.click();
+    const heading = document.querySelector(link.hash);
+    const landing = window.scrollY;
+    return [-1, 1, 2].map(offset => {
+      window.scrollTo(0, landing + offset);
+      document.dispatchEvent(new Event('scroll'));
+      return heading.classList.contains('role-highlight');
+    });
+  });
+  assert.deepEqual(highlights, [true, true, false]);
+});
 
 async function waitForCounter(page) {
   await page.waitForFunction(() => {

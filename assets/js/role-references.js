@@ -29,9 +29,9 @@
     heading.classList.add("role-highlight");
   });
 
-  // The anchor jump also queues a scroll event. Keep the highlight at its landing position.
+  // Firefox can adjust the landing position by one pixel after scrollIntoView().
   document.addEventListener("scroll", event => {
-    if (highlighted && (event.target !== document || window.scrollY !== jumpY)) clearHighlight();
+    if (highlighted && (event.target !== document || Math.abs(window.scrollY - jumpY) > 1)) clearHighlight();
   }, { capture: true, passive: true });
   document.addEventListener("wheel", clearHighlight, { passive: true });
   window.addEventListener("popstate", clearHighlight);
