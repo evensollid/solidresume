@@ -1,7 +1,7 @@
 // Run with node --test tests/check_pdf.cjs after installing the Playwright browser.
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
-const { mkdtempSync, rmSync } = require('node:fs');
+const { existsSync, mkdtempSync, rmSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 const { before, after, test } = require('node:test');
@@ -14,9 +14,13 @@ const pdf = home + 'pdf/';
 const work = mkdtempSync(join(tmpdir(), 'solidresume-browser-'));
 let browser;
 
+function buildSite(source, directory) {
+  execFileSync('hugo', ['--source', join(__dirname, source), '--minify', '--panicOnWarning',
+    '--destination', join(work, directory), '--cacheDir', join(work, 'cache'), '--baseURL', base]);
+}
+
 before(async () => {
-  execFileSync('hugo', ['--source', join(__dirname, 'fixtures'), '--minify', '--panicOnWarning',
-    '--destination', join(work, 'public'), '--cacheDir', join(work, 'cache'), '--baseURL', base]);
+  buildSite('fixtures', 'public');
   browser = await playwright[engine].launch();
 });
 
@@ -25,7 +29,7 @@ after(async () => {
   rmSync(work, { recursive: true, force: true });
 });
 
-async function openPage(t, { url = pdf, failStyle = false, width = 1360, ...options } = {}) {
+async function openPage(t, { url = pdf, directory = 'public', failStyle = false, width = 1360, ...options } = {}) {
   const page = await browser.newPage({ viewport: { width, height: 900 }, ...options });
   page.setDefaultTimeout(10000);
   const errors = [];
@@ -35,7 +39,7 @@ async function openPage(t, { url = pdf, failStyle = false, width = 1360, ...opti
     assert.deepEqual(errors, []);
   });
 
-  // Serve only the local fixture. Fail a child frame request without breaking the main preview.
+  // Serve only the local build. Fail a child frame request without breaking the main preview.
   await page.route('**/*', route => {
     const request = route.request();
     if (!request.url().startsWith(base)) return route.abort();
@@ -43,9 +47,9 @@ async function openPage(t, { url = pdf, failStyle = false, width = 1360, ...opti
       failStyle = false;
       return route.abort();
     }
-    const file = request.url().slice(base.length).replace(/\/$/, '/index.html');
+    const file = request.url().slice(base.length).replace(/\/$/, '/index.html') || 'index.html';
     return route.fulfill({
-      path: join(work, 'public', file),
+      path: join(work, directory, file),
       headers: { 'content-security-policy': "script-src 'self'" },
     });
   });
@@ -62,6 +66,39 @@ async function openPage(t, { url = pdf, failStyle = false, width = 1360, ...opti
 function headerColor(page) {
   return page.locator('.cv-hero').evaluate(header => getComputedStyle(header).backgroundColor);
 }
+
+test('mobile demo shows the current palette in one row and keeps the choice on reload', async t => {
+  if (!existsSync(join(__dirname, '../exampleSite/layouts/partials/palette-preview.html'))) {
+    return t.skip('This site has opted out of the demo palette picker');
+  }
+  buildSite('../exampleSite', 'demo');
+  const page = await openPage(t, { url: base, directory: 'demo', width: 320, hasTouch: true });
+  const toggle = page.locator('#preview-toggle');
+  const group = page.locator('#preview-palette');
+  const current = page.locator('#preview-current');
+  assert.ok(await group.isHidden());
+  assert.ok((await toggle.boundingBox()).height >= 44);
+  assert.ok((await page.locator('#palette-preview').boundingBox()).height < 60);
+  await toggle.press('Enter');
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+  assert.ok(await group.isVisible());
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  const rows = await group.locator('label').evaluateAll(labels => labels.map(label => label.offsetTop));
+  assert.equal(rows[3], rows[4], 'Mono shares its row with Lavendel');
+  await group.locator('[value="lavendel"]').check();
+  assert.equal(await current.innerText(), 'Lavendel');
+  await page.keyboard.press('Escape');
+  assert.ok(await group.isHidden());
+  assert.ok(await toggle.evaluate(el => el === document.activeElement));
+  await page.reload();
+  assert.equal(await current.innerText(), 'Lavendel');
+  assert.equal(await page.locator('html').getAttribute('data-palette'), 'lavendel');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  assert.ok(await toggle.isHidden());
+  assert.ok(await group.isVisible());
+  await page.emulateMedia({ media: 'print' });
+  assert.ok(await group.isHidden());
+});
 
 test('color mode survives a language switch, returns to the system and keeps print light', async t => {
   const page = await openPage(t, { url: home, colorScheme: 'light', width: 320, hasTouch: true });
@@ -139,6 +176,56 @@ test('mobile contact links use the full width below the portrait and wrap long a
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.locator('.author-img').evaluate(el => el.remove());
   assert.equal((await page.locator('#contact').boundingBox()).width, contact.width);
+});
+
+test('result and talk titles link to roles with dismissible hints for mouse and keyboard', async t => {
+  const page = await openPage(t, { url: home, width: 320 });
+  const links = page.locator('.entry-title a.role-reference');
+  const result = links.first();
+  const hint = page.locator('.role-hint');
+  assert.equal((await result.textContent()).trim(), 'Færre påminnelser');
+  assert.match(await result.getAttribute('aria-label'), /^Færre påminnelser.*Juniorutvikler.*Initrode/);
+  await result.hover();
+  await hint.waitFor();
+  assert.equal(await hint.textContent(), 'Juniorutvikler hos Initrode');
+  await hint.hover();
+  await page.keyboard.press('Escape');
+  assert.ok(await hint.isHidden());
+  await page.mouse.move(0, 0);
+  await page.keyboard.press(engine === 'webkit' ? 'Alt+Tab' : 'Tab');
+  await links.last().focus();
+  await hint.waitFor();
+  assert.match(await hint.textContent(), /arbeidsgruppen mot papirstopp hos Initech/);
+  const box = await hint.boundingBox();
+  assert.ok(box.x >= 0 && box.x + box.width <= 320);
+  await page.keyboard.press('Escape');
+  assert.ok(await hint.isHidden());
+  assert.ok(await links.last().evaluate(link => document.activeElement === link));
+  await page.keyboard.press('Enter');
+  await page.locator('#role-initech-printers.role-highlight:focus').waitFor();
+});
+
+test('print and PDF retain titles without interactive role controls', async t => {
+  const page = await openPage(t, { url: home, width: 390 });
+  const title = page.locator('.selected-results .entry-title').first();
+  const reference = page.locator('.selected-results .role-reference-print').first();
+  await title.locator('a').focus();
+  await page.emulateMedia({ media: 'print' });
+  assert.equal((await title.innerText()).trim(), 'Færre påminnelser');
+  assert.equal(await title.locator('a').evaluate(el => getComputedStyle(el).outlineStyle), 'none');
+  assert.ok(await title.locator('svg').isHidden());
+  assert.ok(await page.locator('.role-hint').isHidden());
+  assert.ok(await reference.isVisible());
+  await page.emulateMedia({ media: 'screen' });
+  await page.goto(pdf);
+  await waitForCounter(page);
+  assert.equal(await page.locator('a.role-reference').count(), 0);
+  assert.ok(await reference.isVisible());
+  await page.locator('#pdf-details summary').click();
+  await page.locator('[data-include$=".role-reference-print"]').uncheck();
+  assert.ok(await reference.isHidden());
+  await page.locator('#pdf-toggle').click();
+  assert.equal((await title.innerText()).trim(), 'Færre påminnelser');
 });
 
 test('a role highlight survives a one-pixel adjustment in either direction', async t => {

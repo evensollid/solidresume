@@ -3,6 +3,11 @@
 {{- $styles := resources.Get "css/palette-preview.css" | resources.ExecuteAsTemplate "css/palette-preview.css" $palettes | minify | fingerprint -}}
 <link rel="stylesheet" media="screen" href="{{ partial "util/asset-path.html" $styles | relURL }}" integrity="{{ $styles.Data.Integrity }}">
 <form id="palette-preview" class="no-print" hidden>
+  <button type="button" id="preview-toggle" aria-expanded="false" aria-controls="preview-palette">
+    {{ i18n "preview_appearance" }}
+    <span id="preview-current"></span>
+    {{ partialCached "contact-icon.html" "chevron-down" "chevron-down" }}
+  </button>
   <fieldset id="preview-palette">
     <legend>{{ i18n "preview_palette" }}</legend>
     <div class="preview-palette-options">

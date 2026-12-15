@@ -10,6 +10,9 @@ other = "Tehtävä"
 [role_reference_link]
 other = "Siirry tehtävään {{ .Role }}{{ with .Company }} ({{ . }}){{ end }}"
 
+[role_reference_hint]
+other = "{{ .Role }}{{ with .Company }} ({{ . }}){{ end }}"
+
 [role_reference_text]
 other = "Tehtävässä {{ .Role }}{{ with .Company }} ({{ . }}){{ end }}"
 

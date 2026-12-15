@@ -10,6 +10,9 @@ other = "Rolle"
 [role_reference_link]
 other = "Gå til stillingen «{{ .Role }}»{{ with .Company }} hos {{ . }}{{ end }}"
 
+[role_reference_hint]
+other = "{{ .Role }}{{ with .Company }} hos {{ . }}{{ end }}"
+
 [role_reference_text]
 other = "I rollen «{{ .Role }}»{{ with .Company }} hos {{ . }}{{ end }}"
 

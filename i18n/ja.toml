@@ -10,6 +10,9 @@ other = "役職"
 [role_reference_link]
 other = "{{ with .Company }}{{ . }}の{{ end }}「{{ .Role }}」の職務経歴へ"
 
+[role_reference_hint]
+other = "{{ with .Company }}{{ . }}の{{ end }}{{ .Role }}"
+
 [role_reference_text]
 other = "{{ with .Company }}{{ . }}の{{ end }}{{ .Role }}として"
 

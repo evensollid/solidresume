@@ -10,6 +10,9 @@ other = "Starf"
 [role_reference_link]
 other = "Skoða starf {{ .Role }}{{ with .Company }} ({{ . }}){{ end }}"
 
+[role_reference_hint]
+other = "{{ .Role }}{{ with .Company }} ({{ . }}){{ end }}"
+
 [role_reference_text]
 other = "Starf · {{ .Role }}{{ with .Company }} ({{ . }}){{ end }}"
 

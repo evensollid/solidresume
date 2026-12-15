@@ -4,6 +4,45 @@
   let highlighted = null;
   let jumpY = 0;
 
+  // The accessible name already includes the destination. Share one visual hint.
+  const hint = document.createElement("span");
+  hint.className = "role-hint no-print";
+  hint.setAttribute("aria-hidden", "true");
+
+  function positionHint() {
+    if (!hint.isConnected) return;
+    const rect = hint.parentElement.getBoundingClientRect();
+    const left = Math.min(rect.left, document.documentElement.clientWidth - hint.offsetWidth - 8);
+    const above = rect.top - hint.offsetHeight - 6;
+    hint.style.left = Math.max(8, left) + "px";
+    hint.style.top = (above >= 0 ? above : rect.bottom + 6) + "px";
+  }
+
+  for (const link of links) {
+    function showHint() {
+      hint.textContent = link.dataset.roleHint;
+      link.append(hint);
+      positionHint();
+    }
+    link.addEventListener("pointerenter", event => {
+      if (event.pointerType === "mouse") showHint();
+    });
+    link.addEventListener("focus", () => {
+      if (link.matches(":focus-visible")) showHint();
+    });
+    link.addEventListener("pointerleave", () => {
+      if (link.contains(hint) && !link.matches(":focus-visible")) hint.remove();
+    });
+    link.addEventListener("blur", () => {
+      if (link.contains(hint)) hint.remove();
+    });
+  }
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") hint.remove();
+  });
+  window.addEventListener("resize", positionHint);
+  window.addEventListener("scroll", positionHint, { passive: true });
+
   function clearHighlight() {
     highlighted?.classList.remove("role-highlight");
     highlighted = null;
@@ -29,6 +68,7 @@
   document.addEventListener("click", event => {
     clearOutside(event);
     const link = event.target.closest?.("a.role-reference");
+    hint.remove();
     if (!link || event.defaultPrevented || event.button !== 0 ||
         event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 

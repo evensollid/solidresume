@@ -10,6 +10,9 @@ other = "Functie"
 [role_reference_link]
 other = "Ga naar de functie {{ .Role }}{{ with .Company }} bij {{ . }}{{ end }}"
 
+[role_reference_hint]
+other = "{{ .Role }}{{ with .Company }} bij {{ . }}{{ end }}"
+
 [role_reference_text]
 other = "Als {{ .Role }}{{ with .Company }} bij {{ . }}{{ end }}"
 

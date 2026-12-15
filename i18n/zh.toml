@@ -10,6 +10,9 @@ other = "职位"
 [role_reference_link]
 other = "跳转至{{ with .Company }}{{ . }}的{{ end }}{{ .Role }}岗位"
 
+[role_reference_hint]
+other = "{{ with .Company }}{{ . }} · {{ end }}{{ .Role }}"
+
 [role_reference_text]
 other = "担任{{ with .Company }}{{ . }}的{{ end }}{{ .Role }}期间"
 

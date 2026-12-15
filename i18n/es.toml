@@ -10,6 +10,9 @@ other = "Puesto"
 [role_reference_link]
 other = "Ir al puesto de {{ .Role }}{{ with .Company }} en {{ . }}{{ end }}"
 
+[role_reference_hint]
+other = "{{ .Role }}{{ with .Company }} en {{ . }}{{ end }}"
+
 [role_reference_text]
 other = "Como {{ .Role }}{{ with .Company }} en {{ . }}{{ end }}"
 

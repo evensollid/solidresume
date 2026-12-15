@@ -53,9 +53,9 @@ a { color: inherit; text-decoration: none; }
 .section-entry-list, .skills-list, #languages .list { margin-block: 0; }
 .section-entry, .section-entry-list .section-entry { margin-block-start: .2rem; }
 .section-entry { break-inside: avoid; }
-.role-reference { display: none; }
+.role-icon { display: none; }
 .role-reference-print { display: block; }
-.role-title[id] { outline: none; }
+.role-title[id], .role-reference { outline: none; }
 
 /* Use the printable width for prose and let long roles flow across pages. */
 .entry-details, .section-entry-list,
