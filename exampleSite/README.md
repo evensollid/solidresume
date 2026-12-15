@@ -1,6 +1,8 @@
 # SolidResume example site
 
-This is the site published by the repository’s GitHub Pages workflow. Its English, Norwegian and Japanese CVs live in `data/cv/`. Edit the shared contact list once to change links on all three CVs. You can translate any label in the same file. [Shared contact data](data/contact.yaml)
+**Live demos on GitHub Pages** · [English](https://evensollid.github.io/solidresume/) · [Norsk](https://evensollid.github.io/solidresume/nb/) · [日本語](https://evensollid.github.io/solidresume/ja/) · [Customize a PDF](https://evensollid.github.io/solidresume/pdf/)
+
+The three CVs live in [`data/cv/`](data/cv/). Edit the [shared contact list](data/contact.yaml) once to update links on all three CVs. You can translate any label in the same file.
 
 The example imports the module from the parent checkout through a local `replace` in `go.mod`.
 
@@ -39,4 +41,9 @@ For GitHub Pages, follow the [fork instructions](../README.md#publish-from-a-git
 hugo --minify --cleanDestinationDir --baseURL "https://example.org/my-cv/"
 ```
 
-To use the example as a standalone site, remove the local `replace` directive from its `go.mod`, then run `hugo mod get github.com/evensollid/SolidResume@v0.12.0` and `hugo mod tidy`.
+To use a standalone copy of `exampleSite/`, remove the `require` and `replace` lines for SolidResume from the copy’s `go.mod`. From that directory, install the published module.
+
+```sh
+hugo mod get github.com/evensollid/SolidResume@latest
+hugo mod tidy
+```
