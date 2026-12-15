@@ -4,7 +4,7 @@ const { execFileSync } = require('node:child_process');
 const { existsSync, mkdtempSync, rmSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
-const { before, after, test } = require('node:test');
+const { before, after, describe, test } = require('node:test');
 const playwright = require('playwright');
 
 const engine = process.env.PDF_BROWSER || 'chromium';
@@ -12,6 +12,7 @@ const base = 'https://cv.example/portfolio/';
 const home = base + 'nb/';
 const pdf = home + 'pdf/';
 const work = mkdtempSync(join(tmpdir(), 'solidresume-browser-'));
+const hasDemo = existsSync(join(__dirname, '../exampleSite/layouts/partials/palette-preview.html'));
 let browser;
 
 function buildSite(source, directory) {
@@ -21,6 +22,7 @@ function buildSite(source, directory) {
 
 before(async () => {
   buildSite('fixtures', 'public');
+  if (hasDemo) buildSite('../exampleSite', 'demo');
   browser = await playwright[engine].launch();
 });
 
@@ -29,8 +31,10 @@ after(async () => {
   rmSync(work, { recursive: true, force: true });
 });
 
-async function openPage(t, { url = pdf, directory = 'public', failStyle = false, width = 1360, ...options } = {}) {
-  const page = await browser.newPage({ viewport: { width, height: 900 }, ...options });
+async function openPage(t, {
+  url = pdf, directory = 'public', failStyle = false, width = 1360, instance = browser, ...options
+} = {}) {
+  const page = await instance.newPage({ viewport: { width, height: 900 }, ...options });
   page.setDefaultTimeout(10000);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -68,10 +72,7 @@ function headerColor(page) {
 }
 
 test('mobile demo shows the current palette in one row and keeps the choice on reload', async t => {
-  if (!existsSync(join(__dirname, '../exampleSite/layouts/partials/palette-preview.html'))) {
-    return t.skip('This site has opted out of the demo palette picker');
-  }
-  buildSite('../exampleSite', 'demo');
+  if (!hasDemo) return t.skip('This site has opted out of the demo palette picker');
   const page = await openPage(t, { url: base, directory: 'demo', width: 320, hasTouch: true });
   const toggle = page.locator('#preview-toggle');
   const group = page.locator('#preview-palette');
@@ -98,6 +99,70 @@ test('mobile demo shows the current palette in one row and keeps the choice on r
   assert.ok(await group.isVisible());
   await page.emulateMedia({ media: 'print' });
   assert.ok(await group.isHidden());
+});
+
+// Changing the root style would not exercise the user's default font in media queries.
+for (const size of [24, 32]) describe(`Firefox with a ${size}px default font`, { skip: engine !== 'firefox' }, () => {
+  let instance;
+  before(async () => {
+    instance = await playwright.firefox.launch({ firefoxUserPrefs: { 'font.size.variable.x-western': size } });
+  });
+  after(async () => { await instance?.close(); });
+
+  test('all five demo palettes fit with the longest name selected', { skip: !hasDemo }, async t => {
+    const page = await openPage(t, { instance, url: base, directory: 'demo', width: 320, hasTouch: true });
+    await page.locator('#preview-toggle').click();
+    await page.locator('#preview-palette [value="lavendel"]').check();
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      assert.equal(await page.locator('#preview-palette label:visible').count(), 5);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
+  });
+
+  test('the portrait leaves room for whole words in the profile title', async t => {
+    const page = await openPage(t, { instance, url: home, width: 320, hasTouch: true });
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      assert.ok(await page.locator('.author-img').isVisible());
+      assert.ok(await page.locator('.profile-role').evaluate(el =>
+        el.offsetHeight <= 2 * parseFloat(getComputedStyle(el).lineHeight) + 1), 'Software Engineer fits in two lines');
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
+  });
+
+  test('PDF controls scale independently of A4 layout, measurement and print', async t => {
+    const normal = await openPage(t, { width: 320 });
+    const large = await openPage(t, { instance, width: 320 });
+    const font = (root, selector) => root.locator(selector).evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+    await waitForCounter(normal);
+    await waitForCounter(large);
+    for (const panel of ['.pdf-workspace', '.pdf-actions']) {
+      assert.ok(await large.locator(panel).evaluate(el => el.scrollWidth <= el.clientWidth), panel);
+    }
+    const paper = root => font(root, '#about p');
+    assert.ok(await paper(large) > await paper(normal), 'The reading view follows the default font');
+    for (const page of [normal, large]) {
+      await page.locator('#pdf-toggle').click();
+    }
+    for (const selector of ['#pdf-sections summary', '#pdf-print', '#pdf-print-hint']) {
+      assert.ok(await font(large, selector) > await font(normal, selector), selector);
+    }
+    const count = page => page.locator('#pdf-page-count').textContent();
+    assert.equal(await count(large), await count(normal));
+    const expected = await paper(normal);
+    assert.equal(await paper(large), expected);
+    const frame = large.frameLocator('.pdf-measure-frame');
+    assert.equal(await paper(frame), expected);
+    for (const root of [large, frame]) {
+      assert.equal(await root.locator('.section-entry-dated').first().evaluate(el =>
+        el.ownerDocument.defaultView.getComputedStyle(el).display), 'grid');
+    }
+    await large.emulateMedia({ media: 'print' });
+    assert.equal(await paper(large), expected);
+  });
 });
 
 test('languages and color mode align with opposite header edges on mobile and desktop', async t => {

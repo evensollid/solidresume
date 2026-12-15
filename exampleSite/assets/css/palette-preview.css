@@ -85,7 +85,10 @@
 }
 
 @media screen and (max-width: 36rem) {
-  #palette-preview:not([hidden]) { padding-block: .25rem; }
+  #palette-preview:not([hidden]) {
+    container: palette / inline-size;
+    padding-block: .25rem;
+  }
   #preview-toggle {
     display: flex;
     align-items: center;
@@ -133,6 +136,21 @@
     padding-block: .25rem .5rem;
   }
   .preview-palette-option { padding-inline: .25rem; min-height: 44px; }
+
+  /* Keep three choices across at normal sizes. Allow room for the longest label as text grows. */
+  @container palette (width < 17.5rem) {
+    .preview-palette-options { grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr)); }
+  }
+  @container palette (width < 13rem) {
+    #preview-toggle {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      row-gap: 0;
+      text-align: start;
+    }
+    #preview-current { grid-row: 2; margin-inline-start: 0; }
+    #preview-toggle svg { grid-area: 1 / 2 / 3; }
+  }
 }
 
 @media (forced-colors: active) {
@@ -140,5 +158,5 @@
 }
 
 @media (pointer: coarse) {
-  .preview-palette-option { min-height: 2.75rem; }
+  .preview-palette-option { min-height: 44px; }
 }

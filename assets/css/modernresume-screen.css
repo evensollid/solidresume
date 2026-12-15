@@ -124,9 +124,17 @@
   .cv-hero h1 { font-size: clamp(1.6875rem, 8.3vw, 2.25rem); }
   .profile-place { font-size: .9375rem; }
   .cv-hero .author-img {
-    width: clamp(5.375rem, 26vw, 7.25rem);
+    width: clamp(86px, 26vw, 7.25rem);
     margin-inline-start: clamp(.75rem, 3.5vw, 1.125rem);
   }
+}
+
+/* When the headline needs the whole row, pair the portrait with the location alone. */
+@media screen and (width < 16rem) {
+  .cv-profile > :is(.profile-role, .profile-intro) { grid-column: 1 / -1; }
+  .cv-profile > .profile-place { align-self: center; }
+  .cv-hero .cv-profile + .author-img { grid-row: auto; }
+  .cv-profile:not(:has(.profile-place)) + .author-img { grid-column: 1 / -1; margin-inline-start: 0; }
 }
 
 @media screen and (max-width: 40rem) {
