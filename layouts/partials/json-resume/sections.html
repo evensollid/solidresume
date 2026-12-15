@@ -8,15 +8,15 @@
 {{- $sections := newScratch -}}
 {{- $highlights := newScratch -}}
 {{- $selected := slice -}}
+{{- $settings := partialCached "util/boolean-params.html" site .lang -}}
 {{- range $section := .cv.sections -}}
   {{- $omitted := slice -}}
-  {{- $isSelected := and (eq $section.placement "highlights") $section.entries -}}
-  {{- if $isSelected -}}
-    {{- $group := dict "title" $section.title "entries" $section.entries -}}
-    {{- with $section.kind }}{{ $group = merge $group (dict "kind" .) }}{{ end -}}
-    {{- $selected = $selected | append $group -}}
-  {{- end -}}
+  {{- $isSelected := eq $section.placement "highlights" -}}
+  {{- $entries := slice -}}
   {{- range $entry := $section.entries -}}
+    {{- if $isSelected -}}
+      {{- $entries = $entries | append (partial "json-resume/highlight.html" $entry) -}}
+    {{- end -}}
     {{- $kind := or $entry.kind $section.kind "free" -}}
     {{- $source := printf "data/cv/%s, section %q, entry %q" $.lang $section.title $entry.title -}}
     {{- if eq $kind "free" -}}
@@ -50,7 +50,11 @@
       {{- end -}}
     {{- end -}}
   {{- end -}}
-  {{- if and $omitted site.Params.jsonResumeReport -}}
+  {{- with $entries -}}
+    {{- $group := partial "json-resume/text-fields.html" (dict "title" $section.title "kind" $section.kind) -}}
+    {{- $selected = $selected | append (merge $group (dict "entries" .)) -}}
+  {{- end -}}
+  {{- if and $omitted $settings.jsonResumeReport -}}
     {{- warnf "SolidResume JSON Resume: data/cv/%s, section %q: omitted free entries: %s" $.lang $section.title (delimit $omitted ", ") -}}
   {{- end -}}
 {{- end -}}

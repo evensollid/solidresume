@@ -1,5 +1,6 @@
 {{ .EnableAllLanguages }}
-{{ if .Site.Params.pdfResume }}
+{{ $settings := partialCached "util/boolean-params.html" .Site .Site.Language.Name }}
+{{ if $settings.pdfResume }}
   {{ .AddPage (dict
     "path" "solidresume-pdf"
     "type" "solidresume-pdf"
@@ -8,7 +9,7 @@
     "build" (dict "list" "never" "render" "always")
   ) }}
 {{ end }}
-{{ if .Site.Params.markdownResume }}
+{{ if $settings.markdownResume }}
   {{ .AddPage (dict
     "path" "solidresume-markdown"
     "type" "solidresume-markdown"
@@ -17,7 +18,7 @@
     "build" (dict "list" "never" "render" "always")
   ) }}
 {{ end }}
-{{ if .Site.Params.jsonResume }}
+{{ if $settings.jsonResume }}
   {{ .AddPage (dict
     "path" "solidresume-json"
     "type" "solidresume-json"

@@ -34,7 +34,7 @@ Visit the local address printed by Hugo. Each language enabled in `config/_defau
 For GitHub Pages, follow the [fork instructions](../README.md#publish-from-a-github-fork). To build for another static host, run this from `exampleSite/` with your own production address, then upload the contents of `public/`.
 
 ```bash
-hugo --minify --baseURL "https://example.org/my-cv/"
+hugo --minify --cleanDestinationDir --baseURL "https://example.org/my-cv/"
 ```
 
 To use the example as a standalone site, remove the local `replace` directive from its `go.mod`, then run `hugo mod get github.com/evensollid/SolidResume@v0.9.16` and `hugo mod tidy`.

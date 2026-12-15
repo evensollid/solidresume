@@ -12,7 +12,8 @@
 {{- if and (reflect.IsMap hugo.Data.contact) (isset hugo.Data.contact "items") -}}
   {{- $relations = merge $relations (partial "util/shared-contact.html" (dict "items" hugo.Data.contact.items "lang" .)) -}}
 {{- end -}}
-{{- $contact := partial "util/contact-metadata.html" (dict "cv" $cv "shared" $relations "lang" . "warn" site.Params.jsonResume) -}}
+{{- $settings := partialCached "util/boolean-params.html" site . -}}
+{{- $contact := partial "util/contact-metadata.html" (dict "cv" $cv "shared" $relations "lang" . "warn" $settings.jsonResume) -}}
 {{- $relations = merge $relations (dict "contact" $contact) -}}
 {{- if not $relations.hasSharedContact -}}
   {{- $items := partial "util/legacy-contact.html" (dict "cv" $cv "primaryEmail" $contact.email) -}}

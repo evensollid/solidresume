@@ -66,15 +66,17 @@ SolidResume v0.9.16 requires Hugo 0.158.0 or later and Go 1.25 or later. The sta
 
    Open http://localhost:1313 in your browser.
 
-6. Set `baseURL` in `hugo.toml` to your production URL, including any project subdirectory (for example `https://username.github.io/my-cv/`). Run `hugo --minify` and publish the contents of `public/` to that address with your static host. For automated builds of a standalone site on GitHub Pages, follow [Hugo’s deployment guide](https://gohugo.io/host-and-deploy/deploy-to-github-pages/).
+6. Set `baseURL` in `hugo.toml` to your production URL, including any project subdirectory (for example `https://username.github.io/my-cv/`). Run `hugo --minify --cleanDestinationDir` and publish the contents of `public/` to that address with your static host. For automated builds of a standalone site on GitHub Pages, follow [Hugo’s deployment guide](https://gohugo.io/host-and-deploy/deploy-to-github-pages/).
 
 ### Local test site (exampleSite)
 
-The example site builds the module from the current checkout. To preview the sample CVs locally or build a static copy, see the [example site guide](exampleSite/README.md). To run the integration tests, install Node.js 20 or later, run `npm ci --prefix tests --ignore-scripts` once, then run `python3 tests/check_site.py` from the repository root. The suite builds the example and an independent consumer site and validates their JSON exports. It also checks that contact icons render when a site installs the theme from a Go module archive.
+The example site builds the module from the current checkout. To preview the sample CVs locally or build a static copy, see the [example site guide](exampleSite/README.md). To run the integration tests, install Node.js 20 or later, run `npm ci --prefix tests --ignore-scripts` once, then run `python3 tests/check_site.py` from the repository root. The suite builds your example site and validates its JSON exports. Tests for specific CV content use fixed data in `tests/fixtures/`, so you can change the example profile and languages in a fork. It also checks that contact icons render when a site installs the theme from a Go module archive.
 
 ## Configuration Boundary
 
 Your site owns its address, content, languages and preferences. The module supplies the ModernResume layout and styles, translations, a favicon and an archetype. The example configuration shows how to set the language labels, author image and print control. [Example configuration](exampleSite/config/_default/hugo.toml)
+
+Use boolean values for `pdfResume`, `markdownResume`, `jsonResume`, `jsonResumeReport` and `printVersion`. The module also accepts the exact strings `"true"` and `"false"` for environment overrides. Other values stop the build with the setting and language.
 
 ## ModernResume
 
@@ -474,7 +476,7 @@ markdownResume = false
 
 Each file describes one language. Its `meta.canonical` points to the JSON file itself, and `meta.translations` links to the other published JSON versions. Only enable the export for CVs whose contact details and work history you want to make available for download.
 
-When turning off either download, deploy a fresh build directory or rebuild your Hugo output directory with `hugo --cleanDestinationDir` to remove any previously generated `resume.md` or `resume.json`.
+When you disable an export or remove a language, publish from a fresh output directory or use `hugo --cleanDestinationDir` in a directory reserved for Hugo. Make sure your host also removes obsolete files. Otherwise old copies of `pdf/`, `resume.md` and `resume.json` can remain accessible by URL after their links disappear.
 
 | SolidResume data | JSON Resume output |
 | --- | --- |
@@ -486,6 +488,8 @@ When turning off either download, deploy a fresh build directory or rebuild your
 | Selected results | Sections marked `placement: highlights` retain their titles and entries in `custom.solidresume.highlights`. A result with `kind: work-highlight` also appears under its linked job. |
 
 Dates retain their original year, month or day precision. Omit `end` for an ongoing role. If a populated end date is unrecognizable, the export reports the source field and stops, so a finished role cannot be published as current. Use absolute URLs for external profiles and project links.
+
+Each group in `custom.solidresume.highlights` contains its title, optional kind and ordered entries. Entries include only `title`, `kind`, `date`, `context`, `summary`, `role_ref` and `links`. Each link includes only its label and URL. Extra fields such as editorial notes are omitted.
 
 ### Grouped employment in JSON Resume
 

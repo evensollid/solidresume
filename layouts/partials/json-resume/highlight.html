@@ -1,0 +1,17 @@
+{{- /* Project public fields explicitly. Source entries and links can contain private notes. */ -}}
+{{- $item := partial "json-resume/text-fields.html" (dict
+  "title" .title "kind" .kind "context" .context "summary" .summary "role_ref" .role_ref) -}}
+{{- /* Preserve the original date precision, including numeric years and native TOML dates. */ -}}
+{{- with .date -}}
+  {{- if not (or (reflect.IsMap .) (reflect.IsSlice .)) -}}
+    {{- $item = merge $item (dict "date" .) -}}
+  {{- end -}}
+{{- end -}}
+{{- $links := slice -}}
+{{- range .links -}}
+  {{- with partial "json-resume/text-fields.html" (dict "label" .label "url" .url) -}}
+    {{- $links = $links | append . -}}
+  {{- end -}}
+{{- end -}}
+{{- with $links }}{{ $item = merge $item (dict "links" .) }}{{ end -}}
+{{- return $item -}}

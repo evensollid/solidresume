@@ -15,6 +15,7 @@ from xml.etree import ElementTree
 
 
 ROOT = Path(__file__).resolve().parents[1]
+FIXTURE = ROOT / "tests/fixtures"
 BASE_URL = "https://cv.example/portfolio/"
 MODULE = "github.com/evensollid/SolidResume"
 MODULE_VERSION = re.search(
@@ -94,7 +95,7 @@ class SiteTests(unittest.TestCase):
         command = [
             "hugo", "--source", str(source), "--destination", str(self.output),
             "--cacheDir", str(self.work / "cache"), "--baseURL", BASE_URL,
-            "--minify",
+            "--minify", "--cleanDestinationDir",
         ]
         env = dict(os.environ, GOMODCACHE=str(self.work / "hugo-modcache"), GOWORK="off")
         if report:
@@ -166,8 +167,8 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(person["@id"], person_home + "#person")
         self.assertEqual(person["name"], name)
 
-    def test_checked_out_example(self):
-        build = self.build(ROOT / "exampleSite")
+    def test_multilingual_fixture(self):
+        build = self.build(FIXTURE)
         self.assertEqual(build.returncode, 0, build.stdout)
         self.assertTrue((self.output / "index.html").is_file())
         markdown = (self.output / "nb/resume.md").read_text(encoding="utf-8")
@@ -240,7 +241,7 @@ class SiteTests(unittest.TestCase):
         version = json.loads((ROOT / "tests/package.json").read_text())["devDependencies"]["@jsonresume/schema"]
         self.assertEqual(en["$schema"], f"https://cdn.jsdelivr.net/npm/@jsonresume/schema@{version}/schema.json")
         self.assertEqual(en["basics"]["label"], "Software Engineer")
-        self.assertEqual(en["basics"]["image"], BASE_URL + "img/pgibbons.jpg")
+        self.assertEqual(en["basics"]["image"], BASE_URL + "favicon.svg")
         self.assertNotIn("location", en["basics"])
         self.assertEqual(en["education"], [{
             "institution": "Southwest Texas State University", "studyType": "B.Sc. in Computer Science",
@@ -259,41 +260,54 @@ class SiteTests(unittest.TestCase):
         self.assertIn({"name": "Automating reporting workflows"}, en["skills"])
         self.assertIn({"name": "Tools", "keywords": ["Perl", "SQL", "Unix shell"]}, en["skills"])
 
-    def test_example_palette_preview(self):
+    def test_checked_out_example(self):
+        # The published example can be replaced with a fork's own CV and languages.
         build = self.build(ROOT / "exampleSite")
         self.assertEqual(build.returncode, 0, build.stdout)
+        homes = []
+        for path in self.output.rglob("index.html"):
+            page = Page(path)
+            if any(script.get("type") == "application/ld+json" for script in page.attributes("script")):
+                homes.append((path, page))
+        self.assertTrue(homes, "Expected a CV home page")
+        for path, page in homes:
+            with self.subTest(path=path.relative_to(self.output)):
+                self.assertTrue(page.structured_data()["mainEntity"]["name"].strip())
+                if (ROOT / "exampleSite/layouts/partials/palette-preview.html").is_file():
+                    self.check_palette_preview(page)
+
+    def check_palette_preview(self, page):
         labels = {
-            "": ("Palette", "Appearance", "System", "Light", "Dark"),
+            "en": ("Palette", "Appearance", "System", "Light", "Dark"),
             "nb": ("Palett", "Visning", "System", "Lys", "Mørk"),
             "ja": ("配色", "表示", "システム", "ライト", "ダーク"),
         }
-        for path, captions in labels.items():
-            with self.subTest(language=path or "en"):
-                page = Page(self.output / path / "index.html")
-                self.assertIn("palette-preview", [attrs.get("id") for _, attrs in page.elements])
-                self.assertIn("preview-palette", [field.get("id") for field in page.attributes("fieldset")])
-                self.assertIn("preview-mode", [select.get("id") for select in page.attributes("select")])
-                radios = [radio.get("value") for radio in page.attributes("input")
-                          if radio.get("type") == "radio" and radio.get("name") == "palette"]
-                self.assertCountEqual(radios, ("petrol", "skog", "kobber", "lavendel", "mono"))
-                self.assertIn("Mono", page.content)
-                self.assertCountEqual([opt.get("value") for opt in page.attributes("option")],
-                                      ("auto", "light", "dark"))
-                for caption in captions:
-                    self.assertIn(caption, page.content)
+        lang = page.attributes("html")[0]["lang"]
+        captions = labels.get(lang, ())
+        self.assertIn("palette-preview", [attrs.get("id") for _, attrs in page.elements])
+        self.assertIn("preview-palette", [field.get("id") for field in page.attributes("fieldset")])
+        self.assertIn("preview-mode", [select.get("id") for select in page.attributes("select")])
+        radios = [radio.get("value") for radio in page.attributes("input")
+                  if radio.get("type") == "radio" and radio.get("name") == "palette"]
+        self.assertCountEqual(radios, ("petrol", "skog", "kobber", "lavendel", "mono"))
+        self.assertIn("Mono", page.content)
+        self.assertCountEqual([opt.get("value") for opt in page.attributes("option")],
+                              ("auto", "light", "dark"))
+        for caption in captions:
+            self.assertIn(caption, page.content)
 
-                styles = [link["href"] for link in page.attributes("link")
-                          if link.get("rel") == "stylesheet" and "palette-preview" in link["href"]]
-                scripts = [script["src"] for script in page.attributes("script")
-                           if "palette-preview" in script.get("src", "")]
-                self.assertTrue(styles, "Missing palette preview stylesheet")
-                self.assertTrue(scripts, "Missing palette preview script")
-                home = BASE_URL + (path + "/" if path else "")
-                for resource in styles + scripts:
-                    url = urljoin(home, resource)
-                    self.assertTrue(url.startswith(BASE_URL), url)
-                    relative = urlsplit(url).path.removeprefix(urlsplit(BASE_URL).path)
-                    self.assertTrue((self.output / relative).is_file(), url)
+        styles = [link["href"] for link in page.attributes("link")
+                  if link.get("rel") == "stylesheet" and "palette-preview" in link["href"]]
+        scripts = [script["src"] for script in page.attributes("script")
+                   if "palette-preview" in script.get("src", "")]
+        self.assertTrue(styles, "Missing palette preview stylesheet")
+        self.assertTrue(scripts, "Missing palette preview script")
+        home = page.structured_data()["url"]
+        for resource in styles + scripts:
+            url = urljoin(home, resource)
+            self.assertTrue(url.startswith(BASE_URL), url)
+            relative = urlsplit(url).path.removeprefix(urlsplit(BASE_URL).path)
+            self.assertTrue((self.output / relative).is_file(), url)
 
     def test_intro_and_selected_results_without_summary(self):
         site = self.standalone()
@@ -583,6 +597,69 @@ class SiteTests(unittest.TestCase):
         self.assertIn("palette", build.stdout.lower())
         self.assertIn("wrong-name", build.stdout)
 
+    def test_text_export_flags_respect_language_overrides(self):
+        site = self.standalone()
+        with (site / "hugo.toml").open("a") as config:
+            config.write(
+                '[params]\npdfResume = "false"\nmarkdownResume = "false"\njsonResume = "false"\n'
+                'printVersion = "false"\njsonResumeReport = "false"\n'
+                '[languages.en]\nweight = 1\n[languages.nb]\nweight = 2\n[languages.nb.params]\n'
+                'pdfResume = "true"\nmarkdownResume = "true"\njsonResume = "true"\nprintVersion = "true"\n'
+            )
+        # JSON-only warnings must stay off when the corresponding setting is "false".
+        (site / "data/cv/en.json").write_text(json.dumps({"profile": {"name": "Alex", "email": "invalid"}}))
+        (site / "data/cv/nb.json").write_text(json.dumps({
+            "profile": {"name": "Alex"},
+            "sections": [{"title": "Extras", "entries": [{"title": "Unmapped"}]}],
+        }))
+        build = self.build(site)
+        self.assertEqual(build.returncode, 0, build.stdout)
+        self.check_export_links(self.output, BASE_URL, False, markdown_enabled=False, pdf_enabled=False)
+        self.check_export_links(self.output / "nb", BASE_URL + "nb/", True, print_enabled=True)
+        self.assertNotIn("cv-exports", (self.output / "index.html").read_text())
+
+    def test_export_flags_from_environment(self):
+        from unittest.mock import patch
+
+        site = self.standalone()
+        (site / "data/cv/en.yaml").write_text("profile:\n  name: Alex\n")
+        with patch.dict(os.environ, {
+            "HUGO_PARAMS_PDFRESUME": "false", "HUGO_PARAMS_MARKDOWNRESUME": "false",
+            "HUGO_PARAMS_JSONRESUME": "true", "HUGO_PARAMS_PRINTVERSION": "true",
+        }):
+            build = self.build(site)
+        self.assertEqual(build.returncode, 0, build.stdout)
+        self.check_export_links(self.output, BASE_URL, True, markdown_enabled=False, pdf_enabled=False,
+                                print_enabled=True)
+
+    def test_invalid_export_flags_identify_parameter_and_language(self):
+        site = self.standalone()
+        for lang in ("en", "nb"):
+            (site / f"data/cv/{lang}.yaml").write_text("profile:\n  name: Alex\n")
+        config = site / "hugo.toml"
+        base = config.read_text() + "[languages.en]\nweight = 1\n[languages.nb]\nweight = 2\n[languages.nb.params]\n"
+        for name, value in (("pdfResume", '"no"'), ("markdownResume", '""'), ("jsonResume", 1),
+                            ("printVersion", 0), ("jsonResumeReport", '["true"]')):
+            with self.subTest(parameter=name):
+                config.write_text(base + f"{name} = {value}\n")
+                build = self.build(site)
+                self.assertNotEqual(build.returncode, 0, build.stdout)
+                self.assertIn(f'params.{name} for language "nb" must be true or false', build.stdout)
+
+    def test_rebuild_removes_disabled_exports(self):
+        site = self.standalone()
+        config = site / "hugo.toml"
+        base = config.read_text() + "[params]\n"
+        (site / "data/cv/en.yaml").write_text("profile:\n  name: Alex\n")
+        config.write_text(base + "jsonResume = true\n")
+        build = self.build(site)
+        self.assertEqual(build.returncode, 0, build.stdout)
+        self.check_export_links(self.output, BASE_URL, True)
+        config.write_text(base + "pdfResume = false\nmarkdownResume = false\njsonResume = false\n")
+        build = self.build(site)
+        self.assertEqual(build.returncode, 0, build.stdout)
+        self.check_export_links(self.output, BASE_URL, False, markdown_enabled=False, pdf_enabled=False)
+
     def test_export_formats_are_enabled_independently_per_language(self):
         site = self.standalone()
         with (site / "hugo.toml").open("a") as config:
@@ -625,7 +702,7 @@ class SiteTests(unittest.TestCase):
                     ])
 
     def test_localized_pdf_configurator(self):
-        build = self.build(ROOT / "exampleSite")
+        build = self.build(FIXTURE)
         self.assertEqual(build.returncode, 0, build.stdout)
         directory = self.output / "nb"
         home_url = BASE_URL + "nb/"
@@ -847,6 +924,39 @@ class SiteTests(unittest.TestCase):
                 self.assertNotEqual(build.returncode, 0, build.stdout)
                 self.assertIn("data/cv/en", build.stdout)
                 self.assertIn(ref, build.stdout)
+
+    def test_json_resume_highlights_only_export_public_fields(self):
+        site = self.standalone()
+        with (site / "hugo.toml").open("a") as config:
+            config.write('[params]\njsonResume = true\n')
+        links = [{"label": "Recording", "url": "https://example.org/talk"},
+                 {"url": "https://example.org/slides"}]
+        talk = {"title": "Open archives", "kind": "talk", "date": "2024-06", "context": "City Library",
+                "summary": "Opening the collection to readers.", "role_ref": "editor", "links": links}
+        result = {"title": "Digitized the archive", "role_ref": "editor"}
+        cv = {
+            "profile": {"name": "Alex"},
+            "experience": [{"role": "Editor", "id": "editor"}],
+            "sections": [{
+                "title": "Selected results", "kind": "work-highlight", "placement": "highlights",
+                "internal_note": "Private section notes",
+                "entries": [
+                    {**talk, "internal_note": "Private speaker notes",
+                     "links": [{**link, "source": {"note": "Private link notes"}} for link in links]},
+                    {**result, "reviewer": "Private reviewer"},
+                ],
+            }],
+        }
+        (site / "data/cv/en.json").write_text(json.dumps(cv))
+        build = self.build(site)
+        self.assertEqual(build.returncode, 0, build.stdout)
+        resume = json.loads((self.output / "resume.json").read_text())
+        self.assertEqual(resume["custom"]["solidresume"]["highlights"], [
+            {"title": "Selected results", "kind": "work-highlight", "entries": [talk, result]},
+        ])
+        self.assertNotIn("Private", json.dumps(resume))
+        self.assertEqual(resume["publications"][0]["url"], links[0]["url"])
+        self.assertEqual(resume["work"][0]["highlights"], [result["title"]])
 
     def test_json_resume_section_kinds(self):
         site = self.standalone()

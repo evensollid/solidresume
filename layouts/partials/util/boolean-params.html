@@ -1,0 +1,15 @@
+{{- /* Environment overrides may arrive as strings. A nonempty "false" is truthy in templates. */ -}}
+{{- $settings := newScratch -}}
+{{- range $name := slice "pdfResume" "markdownResume" "jsonResume" "jsonResumeReport" "printVersion" -}}
+  {{- $value := index $.Params (lower $name) -}}
+  {{- $enabled := false -}}
+  {{- if eq (printf "%T" $value) "bool" -}}
+    {{- $enabled = $value -}}
+  {{- else if and (eq (printf "%T" $value) "string") (in (slice "true" "false") $value) -}}
+    {{- $enabled = eq $value "true" -}}
+  {{- else if ne $value nil -}}
+    {{- errorf "SolidResume: params.%s for language %q must be true or false, got %#v." $name $.Language.Name $value -}}
+  {{- end -}}
+  {{- $settings.Set $name $enabled -}}
+{{- end -}}
+{{- return $settings.Values -}}

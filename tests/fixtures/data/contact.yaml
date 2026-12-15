@@ -1,0 +1,4 @@
+items:
+  - label: peter.gibbons@example.com
+    url: mailto:peter.gibbons@example.com
+    icon: mail

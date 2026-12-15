@@ -1,0 +1,18 @@
+baseURL = "https://cv.example/portfolio/"
+disableKinds = ["taxonomy", "term", "section"]
+
+[params]
+printVersion = true
+jsonResume = true
+[params.author]
+image = "favicon.svg"
+
+[languages.en]
+weight = 1
+[languages.nb]
+weight = 2
+[languages.ja]
+weight = 3
+
+[[module.imports]]
+path = "github.com/evensollid/SolidResume"

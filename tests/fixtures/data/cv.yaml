@@ -1,0 +1,118 @@
+# Fixed inputs for the cross-format tests, independent of a fork's own CV.
+en: &cv
+  profile: &profile
+    name: Peter Gibbons
+    role: Software Engineer
+    location: Austin
+    intro: I automate reporting.
+    summary: I maintain systems for branch offices.
+  core_competencies: [Automating reporting workflows]
+  experience:
+    - &employer
+      company: Initech
+      start: "1999-01"
+      end: "2001-05"
+      tags: [Process Simplification]
+      roles:
+        - &developer
+          role: Software Engineer
+          start: "1999-01"
+          end: "2001-05"
+          summary: Maintained the reporting system.
+          bullets: [Moved reconciliation to the nightly batch.]
+          tags: [Perl, SQL]
+        - &chair
+          role: Chair, Anti-Printer-Jam Working Group
+          id: initech-printers
+          start: "2000-01"
+          end: "2000-06"
+          summary: Investigated recurring paper jams.
+          bullets: [Traced breakdowns to worn feed rollers.]
+          tags: [Fault diagnosis]
+    - &junior
+      company: Initrode
+      role: Junior Developer
+      id: initrode-developer
+      summary: Maintained forms for branch offices.
+      bullets: [Added a cover sheet check.]
+  earlier_experience:
+    - role: Computer lab assistant
+      company: Southwest Texas State University
+      start: "1994"
+      end: "1997-05"
+  tag_sections:
+    - title: Tools
+      tags: [Perl, SQL, Unix shell]
+  education:
+    - school: Southwest Texas State University
+      degree: B.Sc. in Computer Science
+      start: "1993"
+      end: "1997"
+  projects:
+    - name: TPS Cover Sheet Generator
+      url: https://example.com/tps
+      summary: Generates a cover sheet from the report number and department.
+  sections:
+    - &talks
+      title: Talks and workshops
+      entries:
+        - title: Diagnosing printer faults
+          role_ref: initech-printers
+          kind: talk
+          date: "2000-04"
+    - &results
+      title: Selected results
+      placement: highlights
+      kind: work-highlight
+      entries:
+        - title: Fewer reminders
+          role_ref: initrode-developer
+        - title: Twelve printers back in service
+          role_ref: initech-printers
+  spoken_languages: [{name: English, level: Native}]
+
+nb:
+  <<: *cv
+  experience:
+    - <<: *employer
+      tags: [Prosessforenkling]
+      roles:
+        - *developer
+        - <<: *chair
+          role: Leder for arbeidsgruppen mot papirstopp
+          tags: [Feilsøking]
+    - <<: *junior
+      role: Juniorutvikler
+  tag_sections:
+    - title: Verktøy
+      tags: [Perl, SQL, Unix-skall]
+    - title: Metoder
+      tags: [Årsaksanalyse]
+  sections:
+    - <<: *talks
+      title: Foredrag og verksteder
+    - <<: *results
+      title: Utvalgte resultater
+      entries:
+        - title: Færre påminnelser
+          role_ref: initrode-developer
+        - title: Tolv skrivere tilbake i bruk
+          role_ref: initech-printers
+  spoken_languages: [{name: Engelsk, level: Morsmål}]
+
+ja:
+  <<: *cv
+  profile:
+    <<: *profile
+    name: ピーター・ギボンズ
+  experience:
+    - <<: *employer
+      roles:
+        - *developer
+        - <<: *chair
+          role: プリンタ紙詰まり対策ワーキンググループ座長
+    - *junior
+  sections:
+    - <<: *talks
+      title: 講演・ワークショップ
+    - *results
