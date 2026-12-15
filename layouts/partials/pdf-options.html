@@ -1,28 +1,31 @@
 <aside class="pdf-options" aria-labelledby="pdf-title">
-  <a class="pdf-back" href="{{ .Site.Home.RelPermalink }}" aria-keyshortcuts="Escape"><span aria-hidden="true">←</span> {{ i18n "pdf_back" }}</a>
-  <h1 id="pdf-title">{{ i18n "pdf_export" }}</h1>
-  <noscript><p>{{ i18n "pdf_no_script" }}</p></noscript>
+  <a class="pdf-back" href="{{ .Site.Home.RelPermalink }}" aria-keyshortcuts="Escape">
+    {{ partialCached "contact-icon.html" "arrow-left" "arrow-left" }} {{ i18n "pdf_back" }}
+  </a>
+  <h1 id="pdf-title" tabindex="-1">{{ i18n "pdf_export" }}</h1>
+  <p id="pdf-fallback">{{ i18n "pdf_no_script" }}</p>
   <div id="pdf-options" hidden>
-    <div class="pdf-count">
-      <label for="pdf-page-count">{{ i18n "pdf_page_count" }}</label>
-      <output id="pdf-page-count" aria-describedby="pdf-count-hint" aria-live="polite" aria-atomic="true">–</output>
+    <div class="pdf-group-heading">
+      <h2>{{ i18n "pdf_include" }}</h2>
+      <button type="button" id="pdf-reset">{{ i18n "pdf_reset" }}</button>
     </div>
-    <p class="pdf-count-hint" id="pdf-count-hint">{{ i18n "pdf_page_count_hint" }}</p>
-    <div class="pdf-actions">
-      <button type="button" id="pdf-print">{{ i18n "pdf_print" }}</button>
-      <a class="pdf-jump" href="#pdf-preview-title">{{ i18n "pdf_preview" }} <span aria-hidden="true">↓</span></a>
-    </div>
-    <fieldset id="pdf-sections" hidden>
-      <legend>{{ i18n "pdf_sections" }}</legend>
-    </fieldset>
-    <fieldset>
-      <legend>{{ i18n "pdf_appearance" }}</legend>
-      <label><input type="checkbox" id="pdf-hide-photo" data-hide=".cv-hero .author-img"> {{ i18n "pdf_hide_photo" }}</label>
-      <label><input type="checkbox" id="pdf-hide-intro" data-hide=".cv-profile .profile-intro"> {{ i18n "pdf_hide_intro" }}</label>
-      <label><input type="checkbox" id="pdf-hide-contact" data-hide=".cv-profile .contact-items"> {{ i18n "pdf_hide_contact" }}</label>
-      <label><input type="checkbox" id="pdf-hide-result-roles" data-hide=".selected-results .role-reference-print"> {{ i18n "pdf_hide_result_roles" }}</label>
-      <label><input type="checkbox" id="pdf-hide-tags" data-hide=".experience-tags"> {{ i18n "pdf_hide_tags" }}</label>
-      <label><input type="checkbox" id="pdf-hide-footer" data-hide=".site-footer"> {{ i18n "pdf_hide_footer" }}</label>
-    </fieldset>
+    <a class="pdf-jump" href="#pdf-preview-title">{{ i18n "pdf_preview" }} {{ partialCached "contact-icon.html" "arrow-down" "arrow-down" }}</a>
+    {{ range slice "sections" "details" }}
+    <details id="pdf-{{ . }}">
+      <summary>
+        {{ i18n (printf "pdf_%s" .) }}
+        <span class="pdf-selected"></span>
+        {{ partialCached "contact-icon.html" "chevron-down" "chevron-down" }}
+      </summary>
+      {{ if eq . "details" }}
+      <label><input type="checkbox" checked data-include=".cv-hero .author-img"> {{ i18n "pdf_include_photo" }}</label>
+      <label><input type="checkbox" checked data-include=".cv-profile .profile-intro"> {{ i18n "pdf_include_intro" }}</label>
+      <label><input type="checkbox" checked data-include=".cv-profile .contact-items"> {{ i18n "pdf_include_contact" }}</label>
+      <label><input type="checkbox" checked data-include=".selected-results .role-reference-print"> {{ i18n "pdf_include_result_roles" }}</label>
+      <label><input type="checkbox" checked data-include=".experience-tags"> {{ i18n "pdf_include_tags" }}</label>
+      <label><input type="checkbox" checked data-include=".site-footer"> {{ i18n "pdf_include_footer" }}</label>
+      {{ end }}
+    </details>
+    {{ end }}
   </div>
 </aside>

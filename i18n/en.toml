@@ -36,50 +36,80 @@ other = "Skills"
 other = "Languages"
 [contact]
 other = "Contact"
-[download_pdf]
-other = "Print or download PDF"
+[print_cv]
+other = "Print full CV"
+
+[pdf_customize]
+other = "Customize PDF"
 
 [pdf_export]
 other = "PDF export"
 
+[pdf_include]
+other = "Include in PDF"
+
+[pdf_reset]
+other = "Reset"
+
 [pdf_sections]
 other = "Sections"
 
-[pdf_appearance]
-other = "Appearance"
+[pdf_details]
+other = "Additional details"
 
-[pdf_hide_tags]
-other = "Hide experience tags"
+[pdf_include_photo]
+other = "Profile photo"
 
-[pdf_hide_result_roles]
-other = "Hide role references in selected results"
+[pdf_include_intro]
+other = "Short introduction below the name"
 
-[pdf_hide_photo]
-other = "Hide profile photo"
+[pdf_include_contact]
+other = "Contact information"
 
-[pdf_hide_intro]
-other = "Hide profile tagline"
+[pdf_include_result_roles]
+other = "Role references in selected results"
 
-[pdf_hide_contact]
-other = "Hide contact information"
+[pdf_include_tags]
+other = "Work experience tags"
 
-[pdf_hide_footer]
-other = "Hide footer"
+[pdf_include_footer]
+other = "Footer"
 
 [pdf_print]
 other = "Print / save PDF"
 
+[pdf_print_hint]
+other = "Choose “Save as PDF” in the print dialog to save a copy."
+
 [pdf_back]
 other = "Back to CV"
 
+[pdf_back_options]
+other = "Back to settings"
+
 [pdf_preview]
 other = "Preview"
+
+[pdf_show_pages]
+other = "Show A4 pages"
+
+[pdf_show_content]
+other = "Show content"
+
+[pdf_content]
+other = "PDF content"
+
+[pdf_page]
+other = "Page"
 
 [pdf_page_count]
 other = "Estimated A4 pages"
 
 [pdf_page_count_hint]
-other = "The print dialog shows the final count for your margins and scale."
+other = "Final page breaks depend on margins and scale."
+
+[pdf_count_error]
+other = "Check the page count in the print dialog."
 
 [pdf_no_script]
 other = "Use your browser’s print command to save the full CV as a PDF."

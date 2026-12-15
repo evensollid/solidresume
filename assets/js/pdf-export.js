@@ -2,22 +2,158 @@
   const paper = document.querySelector('.pdf-paper');
   const options = document.getElementById('pdf-options');
   const sectionOptions = document.getElementById('pdf-sections');
-  const appearance = Array.from(options.querySelectorAll('input[data-hide]'), input => {
-    const elements = paper.querySelectorAll(input.dataset.hide);
-    input.closest('label').hidden = elements.length === 0;
-    return { input, elements };
-  });
+  const detailOptions = document.getElementById('pdf-details');
+  const reset = document.getElementById('pdf-reset');
   const pageCount = document.getElementById('pdf-page-count');
+  const desktop = matchMedia('(min-width: 65rem) and (min-height: 33rem)');
+  const numbers = new Intl.NumberFormat(document.documentElement.lang);
+  const storageKey = 'solidresume.pdf:' + location.pathname;
+
+  // Build choices from the localized CV, including repeated or custom sections.
+  const sections = [];
+  for (const section of paper.querySelectorAll('section.section')) {
+    const heading = section.querySelector(':scope > h2');
+    if (!heading) continue;
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.defaultChecked = true;
+    const label = document.createElement('label');
+    label.append(input, ' ', heading.textContent.trim());
+    sectionOptions.append(label);
+    sections.push({ section, input });
+  }
+  const details = [];
+  for (const input of detailOptions.querySelectorAll('input')) {
+    const elements = [...paper.querySelectorAll(input.dataset.include)];
+    if (elements.length) details.push({ input, elements });
+    else input.closest('label').remove();
+  }
+  sectionOptions.hidden = !sections.length;
+  detailOptions.hidden = !details.length;
+  sectionOptions.open = desktop.matches;
+  const inputs = [...options.querySelectorAll('input')];
+  // Persist only omitted options in the current tab, never the CV content.
+  try {
+    const omitted = JSON.parse(sessionStorage.getItem(storageKey));
+    if (Array.isArray(omitted)) {
+      inputs.forEach((input, index) => {
+        input.checked = !omitted.includes(input.dataset.include || index);
+      });
+    }
+  } catch { /* The browser may disallow storage. */ }
+
+  function showSelection(group) {
+    const available = group.querySelectorAll('input:enabled');
+    const selected = group.querySelectorAll('input:enabled:checked');
+    group.querySelector('.pdf-selected').textContent =
+      numbers.format(selected.length) + ' / ' + numbers.format(available.length);
+  }
+
+  function updatePreview() {
+    for (const { section, input } of sections) section.hidden = !input.checked;
+    for (const { input, elements } of details) {
+      input.disabled = elements.every(element => element.closest('section[hidden]'));
+      for (const element of elements) element.hidden = !input.checked;
+    }
+    showSelection(sectionOptions);
+    showSelection(detailOptions);
+    reset.disabled = inputs.every(input => input.checked);
+    measureSelection();
+  }
+
+  options.addEventListener('change', () => {
+    updatePreview();
+    const omitted = inputs.flatMap((input, index) => input.checked ? [] : [input.dataset.include || index]);
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify(omitted));
+    } catch { /* The current selection still applies to the print job. */ }
+  });
+  reset.addEventListener('click', () => {
+    for (const input of inputs) input.checked = true;
+    try { sessionStorage.removeItem(storageKey); } catch { /* Storage is optional. */ }
+    updatePreview();
+    options.querySelector('details:not([hidden]) summary')?.focus();
+  });
+
+  const preview = document.querySelector('.pdf-preview');
+  const viewport = preview.querySelector('.pdf-viewport');
+  const stack = preview.querySelector('.pdf-stack');
+  const sheets = preview.querySelector('.pdf-sheets');
+  const pagination = preview.querySelector('.pdf-pagination');
+  const title = document.getElementById('pdf-preview-title');
+  const toggle = document.getElementById('pdf-toggle');
+  const contentTitle = title.textContent;
+  const showPages = toggle.textContent;
+  const wrap = CSS.supports('column-wrap: wrap') && CSS.supports('column-height: 1px');
   let measurement;
+  let pages = 0;
+
+  function fitSheets() {
+    if (!preview.classList.contains('pdf-paged')) return;
+    // Scale the finished sheet, never the type used to compute page breaks.
+    const scale = Math.min(1, viewport.clientWidth / stack.offsetWidth);
+    stack.style.setProperty('--scale', scale);
+    viewport.style.setProperty('--stack-height', Math.ceil(stack.offsetHeight * scale) + 'px');
+  }
+
+  function showPage(index) {
+    // Browsers without vertically wrapping columns show one sheet at a time.
+    for (const button of pagination.children) button.removeAttribute('aria-current');
+    pagination.children[index]?.setAttribute('aria-current', 'page');
+    stack.style.setProperty('--page-offset', -index);
+  }
+
+  // Tab can move between links in different columns of the single-page view.
+  paper.addEventListener('focusin', event => {
+    if (pagination.hidden) return;
+    const origin = paper.parentElement.getBoundingClientRect().left;
+    const rect = event.target.getClientRects()[0];
+    const offset = rect.left + rect.width / 2 - origin;
+    showPage(Math.floor(offset / stack.getBoundingClientRect().width));
+  });
+
+  function renderSheets() {
+    if (sheets.childElementCount !== pages) {
+      sheets.replaceChildren();
+      pagination.replaceChildren();
+      for (let index = 0; index < pages; index++) {
+        const label = sheets.dataset.page + ' ' + numbers.format(index + 1);
+        const sheet = document.createElement('div');
+        sheet.dataset.label = label;
+        sheets.append(sheet);
+        if (!wrap && pages > 1) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = label;
+          button.addEventListener('click', () => showPage(index));
+          pagination.append(button);
+        }
+      }
+      showPage(0);
+    }
+    pagination.hidden = wrap || pages < 2 || !preview.classList.contains('pdf-paged');
+    fitSheets();
+  }
+
+  function setMode(paged) {
+    preview.classList.toggle('pdf-paged', paged);
+    title.textContent = paged ? title.dataset.pages : contentTitle;
+    toggle.textContent = paged ? toggle.dataset.content : showPages;
+    renderSheets();
+  }
 
   function readPageCount() {
-    if (!measurement) return;
-    // Each fragment of the paper occupies one printable A4 column.
-    const pages = measurement.body.firstElementChild.getClientRects().length;
-    if (pages && measurement.fonts.status === 'loaded') {
-      const value = pages.toLocaleString(document.documentElement.lang);
-      if (pageCount.value !== value) pageCount.value = value;
-    }
+    if (!measurement || measurement.fonts.status !== 'loaded') return;
+    // One fragment per printable column, including for the reflowed mobile view.
+    const count = measurement.body.firstElementChild.getClientRects().length;
+    if (!count || count === pages) return;
+    const first = !pages;
+    pages = count;
+    pageCount.classList.remove('error');
+    pageCount.value = numbers.format(pages);
+    toggle.hidden = false;
+    if (first) setMode(desktop.matches);
+    else renderSheets();
   }
 
   function measureSelection() {
@@ -30,7 +166,7 @@
   }
 
   async function startPageCounter() {
-    // A separate viewport keeps mobile layout rules and duplicate CV IDs out of the measurement.
+    // Keep narrow-screen styles and duplicate CV IDs out of the measurement.
     const frame = document.createElement('iframe');
     frame.className = 'pdf-measure-frame';
     frame.inert = true;
@@ -55,7 +191,16 @@
       doc.head.append(link);
       return loaded;
     });
-    if (!(await Promise.all(styles)).every(Boolean) || !frame.isConnected) return;
+    const loaded = await Promise.all(styles);
+    if (!frame.isConnected) return;
+    if (loaded.includes(false)) {
+      pages = 0;
+      setMode(false);
+      toggle.hidden = true;
+      pageCount.classList.add('error');
+      pageCount.value = pageCount.dataset.error;
+      return;
+    }
     measurement = doc;
     doc.fonts.addEventListener('loadingdone', readPageCount);
     doc.body.addEventListener('load', readPageCount, true);
@@ -63,32 +208,12 @@
     doc.fonts.ready.then(readPageCount);
   }
 
-  // Build the choices from the localized, rendered CV, including custom sections.
-  const sections = [];
-  for (const section of paper.querySelectorAll('section.section')) {
-    const heading = section.querySelector(':scope > h2');
-    if (!heading) continue;
-    const input = document.createElement('input');
-    input.type = 'checkbox';
-    input.defaultChecked = true;
-    const label = document.createElement('label');
-    label.append(input, ' ', heading.textContent.trim());
-    sectionOptions.append(label);
-    sections.push({ section, input });
-  }
-
-  function updatePreview() {
-    for (const { section, input } of sections) {
-      section.hidden = !input.checked;
-    }
-    for (const { input, elements } of appearance) {
-      for (const element of elements) element.hidden = input.checked;
-    }
-    measureSelection();
-  }
-
-  sectionOptions.hidden = sections.length === 0;
-  options.addEventListener('change', updatePreview);
+  toggle.addEventListener('click', () => setMode(!preview.classList.contains('pdf-paged')));
+  desktop.addEventListener('change', () => {
+    sectionOptions.open = desktop.matches;
+    if (pages) setMode(desktop.matches);
+  });
+  new ResizeObserver(() => requestAnimationFrame(fitSheets)).observe(viewport);
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing ||
         event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -104,6 +229,9 @@
     window.addEventListener('afterprint', measureSelection, { once: true });
     window.print();
   });
+  document.getElementById('pdf-fallback').hidden = true;
+  document.querySelector('.pdf-return').hidden = false;
+  document.querySelector('.pdf-actions').hidden = false;
   options.hidden = false;
   updatePreview();
 })();

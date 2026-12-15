@@ -43,50 +43,80 @@ other = "Tungumál"
 [contact]
 other = "Hafa samband"
 
-[download_pdf]
-other = "Prenta eða hlaða niður PDF"
+[print_cv]
+other = "Prenta alla ferilskrána"
+
+[pdf_customize]
+other = "Sérsníða PDF"
 
 [pdf_export]
 other = "Flytja út PDF"
 
+[pdf_include]
+other = "Taka með í PDF"
+
+[pdf_reset]
+other = "Endurstilla"
+
 [pdf_sections]
 other = "Kaflar"
 
-[pdf_appearance]
-other = "Útlit"
+[pdf_details]
+other = "Aðrar upplýsingar"
 
-[pdf_hide_tags]
-other = "Fela merki í starfsreynslu"
+[pdf_include_photo]
+other = "Prófílmynd"
 
-[pdf_hide_result_roles]
-other = "Fela tilvísanir í störf í völdum árangursdæmum"
+[pdf_include_intro]
+other = "Stutt kynning undir nafni"
 
-[pdf_hide_photo]
-other = "Fela prófílmynd"
+[pdf_include_contact]
+other = "Tengiliðaupplýsingar"
 
-[pdf_hide_intro]
-other = "Fela kynningarlínu"
+[pdf_include_result_roles]
+other = "Tilvísanir í störf í völdum árangursdæmum"
 
-[pdf_hide_contact]
-other = "Fela tengiliðaupplýsingar"
+[pdf_include_tags]
+other = "Merki í starfsreynslu"
 
-[pdf_hide_footer]
-other = "Fela síðufót"
+[pdf_include_footer]
+other = "Síðufótur"
 
 [pdf_print]
 other = "Prenta / vista sem PDF"
 
+[pdf_print_hint]
+other = "Veldu „Vista sem PDF“ í prentglugganum til að vista afrit."
+
 [pdf_back]
 other = "Aftur í ferilskrá"
 
+[pdf_back_options]
+other = "Til baka í stillingar"
+
 [pdf_preview]
 other = "Forskoðun"
+
+[pdf_show_pages]
+other = "Sýna A4-síður"
+
+[pdf_show_content]
+other = "Sýna efni"
+
+[pdf_content]
+other = "Efni PDF-skjals"
+
+[pdf_page]
+other = "Síða"
 
 [pdf_page_count]
 other = "Áætlaður fjöldi A4-síðna"
 
 [pdf_page_count_hint]
-other = "Prentglugginn sýnir endanlegan síðufjölda miðað við spássíur og prentstærð."
+other = "Endanleg síðuskil ráðast af spássíum og prentstærð."
+
+[pdf_count_error]
+other = "Athugaðu síðufjöldann í prentglugganum."
 
 [pdf_no_script]
 other = "Notaðu prentskipun vafrans til að vista alla ferilskrána sem PDF-skjal."

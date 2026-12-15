@@ -36,50 +36,80 @@ other = "Ferdigheter"
 other = "Språk"
 [contact]
 other = "Kontakt"
-[download_pdf]
-other = "Skriv ut eller last ned PDF"
+[print_cv]
+other = "Skriv ut hele CV-en"
+
+[pdf_customize]
+other = "Tilpass PDF"
 
 [pdf_export]
 other = "Eksporter PDF"
 
+[pdf_include]
+other = "Ta med i PDF"
+
+[pdf_reset]
+other = "Tilbakestill"
+
 [pdf_sections]
 other = "Seksjoner"
 
-[pdf_appearance]
-other = "Utseende"
+[pdf_details]
+other = "Andre detaljer"
 
-[pdf_hide_tags]
-other = "Skjul emneknagger i arbeidserfaring"
+[pdf_include_photo]
+other = "Profilbilde"
 
-[pdf_hide_result_roles]
-other = "Skjul stillingshenvisninger i utvalgte resultater"
+[pdf_include_intro]
+other = "Kort introduksjon under navnet"
 
-[pdf_hide_photo]
-other = "Skjul profilbilde"
+[pdf_include_contact]
+other = "Kontaktinformasjon"
 
-[pdf_hide_intro]
-other = "Skjul tagline"
+[pdf_include_result_roles]
+other = "Stillingshenvisninger i utvalgte resultater"
 
-[pdf_hide_contact]
-other = "Skjul kontaktinfo"
+[pdf_include_tags]
+other = "Emneknagger i arbeidserfaring"
 
-[pdf_hide_footer]
-other = "Skjul bunntekst"
+[pdf_include_footer]
+other = "Bunntekst"
 
 [pdf_print]
 other = "Skriv ut / lagre PDF"
 
+[pdf_print_hint]
+other = "Velg «Lagre som PDF» i utskriftsdialogen for å lagre en kopi."
+
 [pdf_back]
 other = "Tilbake til CV"
 
+[pdf_back_options]
+other = "Tilbake til valg"
+
 [pdf_preview]
 other = "Forhåndsvisning"
+
+[pdf_show_pages]
+other = "Vis A4-sider"
+
+[pdf_show_content]
+other = "Vis innhold"
+
+[pdf_content]
+other = "Innhold i PDF"
+
+[pdf_page]
+other = "Side"
 
 [pdf_page_count]
 other = "Anslått antall A4-sider"
 
 [pdf_page_count_hint]
-other = "Utskriftsdialogen viser endelig sidetall med dine valg av marger og skalering."
+other = "Endelige sideskift avhenger av marger og skalering."
+
+[pdf_count_error]
+other = "Sjekk sidetallet i utskriftsdialogen."
 
 [pdf_no_script]
 other = "Bruk nettleserens utskriftsfunksjon for å lagre hele CV-en som PDF."

@@ -43,50 +43,80 @@ other = "Idiomas"
 [contact]
 other = "Contato"
 
-[download_pdf]
-other = "Imprimir ou baixar PDF"
+[print_cv]
+other = "Imprimir currículo completo"
+
+[pdf_customize]
+other = "Personalizar PDF"
 
 [pdf_export]
 other = "Exportar PDF"
 
+[pdf_include]
+other = "Incluir no PDF"
+
+[pdf_reset]
+other = "Redefinir"
+
 [pdf_sections]
 other = "Seções"
 
-[pdf_appearance]
-other = "Aparência"
+[pdf_details]
+other = "Detalhes adicionais"
 
-[pdf_hide_tags]
-other = "Ocultar etiquetas de experiência profissional"
+[pdf_include_photo]
+other = "Foto de perfil"
 
-[pdf_hide_result_roles]
-other = "Ocultar referências a cargos nos resultados em destaque"
+[pdf_include_intro]
+other = "Breve apresentação abaixo do nome"
 
-[pdf_hide_photo]
-other = "Ocultar foto de perfil"
+[pdf_include_contact]
+other = "Dados de contato"
 
-[pdf_hide_intro]
-other = "Ocultar a frase de apresentação"
+[pdf_include_result_roles]
+other = "Referências a cargos nos resultados em destaque"
 
-[pdf_hide_contact]
-other = "Ocultar dados de contato"
+[pdf_include_tags]
+other = "Etiquetas de experiência profissional"
 
-[pdf_hide_footer]
-other = "Ocultar rodapé"
+[pdf_include_footer]
+other = "Rodapé"
 
 [pdf_print]
 other = "Imprimir / salvar como PDF"
 
+[pdf_print_hint]
+other = "Escolha “Salvar como PDF” na janela de impressão para salvar uma cópia."
+
 [pdf_back]
 other = "Voltar ao currículo"
 
+[pdf_back_options]
+other = "Voltar às configurações"
+
 [pdf_preview]
 other = "Prévia"
+
+[pdf_show_pages]
+other = "Mostrar páginas A4"
+
+[pdf_show_content]
+other = "Mostrar conteúdo"
+
+[pdf_content]
+other = "Conteúdo do PDF"
+
+[pdf_page]
+other = "Página"
 
 [pdf_page_count]
 other = "Estimativa de páginas A4"
 
 [pdf_page_count_hint]
-other = "A janela de impressão mostra o total de páginas com as margens e a escala escolhidas."
+other = "As quebras de página finais dependem das margens e da escala."
+
+[pdf_count_error]
+other = "Confira o número de páginas na janela de impressão."
 
 [pdf_no_script]
 other = "Use a função de impressão do navegador para salvar o currículo completo como PDF."

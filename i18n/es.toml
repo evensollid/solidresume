@@ -43,50 +43,80 @@ other = "Idiomas"
 [contact]
 other = "Contacto"
 
-[download_pdf]
-other = "Imprimir o descargar PDF"
+[print_cv]
+other = "Imprimir el CV completo"
+
+[pdf_customize]
+other = "Personalizar PDF"
 
 [pdf_export]
 other = "Exportar a PDF"
 
+[pdf_include]
+other = "Incluir en el PDF"
+
+[pdf_reset]
+other = "Restablecer"
+
 [pdf_sections]
 other = "Secciones"
 
-[pdf_appearance]
-other = "Aspecto"
+[pdf_details]
+other = "Detalles adicionales"
 
-[pdf_hide_tags]
-other = "Ocultar etiquetas de experiencia laboral"
+[pdf_include_photo]
+other = "Foto de perfil"
 
-[pdf_hide_result_roles]
-other = "Ocultar las referencias a puestos en los logros destacados"
+[pdf_include_intro]
+other = "Breve presentación bajo el nombre"
 
-[pdf_hide_photo]
-other = "Ocultar la foto de perfil"
+[pdf_include_contact]
+other = "Datos de contacto"
 
-[pdf_hide_intro]
-other = "Ocultar la frase de presentación"
+[pdf_include_result_roles]
+other = "Referencias a puestos en los logros destacados"
 
-[pdf_hide_contact]
-other = "Ocultar los datos de contacto"
+[pdf_include_tags]
+other = "Etiquetas de experiencia laboral"
 
-[pdf_hide_footer]
-other = "Ocultar pie de página"
+[pdf_include_footer]
+other = "Pie de página"
 
 [pdf_print]
 other = "Imprimir / guardar como PDF"
 
+[pdf_print_hint]
+other = "Elige «Guardar como PDF» en el cuadro de impresión para guardar una copia."
+
 [pdf_back]
 other = "Volver al CV"
 
+[pdf_back_options]
+other = "Volver a la configuración"
+
 [pdf_preview]
 other = "Vista previa"
+
+[pdf_show_pages]
+other = "Mostrar páginas A4"
+
+[pdf_show_content]
+other = "Mostrar contenido"
+
+[pdf_content]
+other = "Contenido del PDF"
+
+[pdf_page]
+other = "Página"
 
 [pdf_page_count]
 other = "Número estimado de páginas A4"
 
 [pdf_page_count_hint]
-other = "El cuadro de impresión muestra el total de páginas según los márgenes y la escala elegidos."
+other = "Los saltos de página finales dependen de los márgenes y la escala."
+
+[pdf_count_error]
+other = "Comprueba el número de páginas en el cuadro de impresión."
 
 [pdf_no_script]
 other = "Usa la función de impresión del navegador para guardar el CV completo como PDF."

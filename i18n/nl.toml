@@ -43,50 +43,80 @@ other = "Talen"
 [contact]
 other = "Contact"
 
-[download_pdf]
-other = "Afdrukken of PDF downloaden"
+[print_cv]
+other = "Volledig cv afdrukken"
+
+[pdf_customize]
+other = "PDF aanpassen"
 
 [pdf_export]
 other = "PDF exporteren"
 
+[pdf_include]
+other = "Opnemen in PDF"
+
+[pdf_reset]
+other = "Herstellen"
+
 [pdf_sections]
 other = "Onderdelen"
 
-[pdf_appearance]
-other = "Weergave"
+[pdf_details]
+other = "Aanvullende details"
 
-[pdf_hide_tags]
-other = "Tags bij werkervaring verbergen"
+[pdf_include_photo]
+other = "Profielfoto"
 
-[pdf_hide_result_roles]
-other = "Functieverwijzingen bij geselecteerde resultaten verbergen"
+[pdf_include_intro]
+other = "Korte introductie onder de naam"
 
-[pdf_hide_photo]
-other = "Profielfoto verbergen"
+[pdf_include_contact]
+other = "Contactgegevens"
 
-[pdf_hide_intro]
-other = "Introductieregel van het profiel verbergen"
+[pdf_include_result_roles]
+other = "Verwijzingen naar functies bij geselecteerde resultaten"
 
-[pdf_hide_contact]
-other = "Contactgegevens verbergen"
+[pdf_include_tags]
+other = "Tags bij werkervaring"
 
-[pdf_hide_footer]
-other = "Voettekst verbergen"
+[pdf_include_footer]
+other = "Voettekst"
 
 [pdf_print]
 other = "Afdrukken / opslaan als PDF"
 
+[pdf_print_hint]
+other = "Kies ‘Opslaan als PDF’ in het afdrukvenster om een kopie op te slaan."
+
 [pdf_back]
 other = "Terug naar cv"
 
+[pdf_back_options]
+other = "Terug naar instellingen"
+
 [pdf_preview]
 other = "Voorbeeld"
+
+[pdf_show_pages]
+other = "A4-pagina’s tonen"
+
+[pdf_show_content]
+other = "Inhoud tonen"
+
+[pdf_content]
+other = "Inhoud van de PDF"
+
+[pdf_page]
+other = "Pagina"
 
 [pdf_page_count]
 other = "Geschat aantal A4-pagina’s"
 
 [pdf_page_count_hint]
-other = "Het afdrukvenster toont het uiteindelijke aantal pagina’s bij de gekozen marges en schaal."
+other = "De uiteindelijke pagina-einden hangen af van de marges en de schaal."
+
+[pdf_count_error]
+other = "Controleer het aantal pagina’s in het afdrukvenster."
 
 [pdf_no_script]
 other = "Gebruik de afdrukfunctie van je browser om het volledige cv als PDF op te slaan."

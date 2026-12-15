@@ -45,9 +45,15 @@
     <link rel="stylesheet" href="{{ $controls.RelPermalink }}" integrity="{{ $controls.Data.Integrity }}">
     {{ $script := resources.Get "js/pdf-export.js" | minify | fingerprint }}
     <script defer src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}"></script>
-  {{ else if $cv._solidresume.hasRoleRefs }}
-    {{ $script := resources.Get "js/role-references.js" | minify | fingerprint }}
-    <script defer src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}"></script>
+  {{ else }}
+    {{ if and .IsHome .Site.Params.printVersion }}
+      {{ $script := resources.Get "js/print.js" | minify | fingerprint }}
+      <script defer src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}"></script>
+    {{ end }}
+    {{ if $cv._solidresume.hasRoleRefs }}
+      {{ $script := resources.Get "js/role-references.js" | minify | fingerprint }}
+      <script defer src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}"></script>
+    {{ end }}
   {{ end }}
 
   {{ if not $isPDF }}
@@ -61,19 +67,38 @@
 </head>
 <body{{ if $isPDF }} class="pdf-export"{{ end }}>
   {{ if $isPDF }}
+  <div class="pdf-workspace">
     {{ partial "pdf-options.html" . }}
     <div class="pdf-preview" role="region" aria-labelledby="pdf-preview-title">
-      <h2 id="pdf-preview-title">{{ i18n "pdf_preview" }}</h2>
-      <div class="pdf-paper">
+      <div class="pdf-preview-heading">
+        <h2 id="pdf-preview-title" tabindex="-1" data-pages="{{ i18n "pdf_preview" }}">{{ i18n "pdf_content" }}</h2>
+        <button type="button" id="pdf-toggle" hidden data-content="{{ i18n "pdf_show_content" }}">{{ i18n "pdf_show_pages" }}</button>
+        <p id="pdf-count-hint">{{ i18n "pdf_page_count_hint" }}</p>
+      </div>
+      <div class="pdf-pagination" hidden></div>
+      <div class="pdf-viewport">
+        <div class="pdf-stack">
+          <div class="pdf-sheets" data-page="{{ i18n "pdf_page" }}" aria-hidden="true"></div>
+          <div class="pdf-flow">
+            <div class="pdf-paper">
   {{ else if templates.Exists "partials/palette-preview.html" }}
     {{ partial "palette-preview.html" $paletteName }}
   {{ end }}
-  {{ partial "cv-header.html" (dict "cv" $cv "page" .) }}
+  {{ partial "cv-header.html" (dict "cv" $cv "page" . "pdf" $formats.pdf) }}
   <main class="container">
     {{ block "main" . }}{{ end }}
 
     {{ partial "footer.html" . }}
   </main>
-  {{ if $isPDF }}</div></div>{{ end }}
+  {{ if $isPDF }}
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="#pdf-title" class="pdf-return" hidden>{{ partialCached "contact-icon.html" "arrow-up" "arrow-up" }} {{ i18n "pdf_back_options" }}</a>
+    </div>
+  </div>
+  {{ partial "pdf-actions.html" . }}
+  {{ end }}
 </body>
 </html>

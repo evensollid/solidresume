@@ -43,50 +43,80 @@ other = "Sprog"
 [contact]
 other = "Kontakt"
 
-[download_pdf]
-other = "Udskriv eller download PDF"
+[print_cv]
+other = "Udskriv hele CV’et"
+
+[pdf_customize]
+other = "Tilpas PDF"
 
 [pdf_export]
 other = "Eksportér PDF"
 
+[pdf_include]
+other = "Medtag i PDF"
+
+[pdf_reset]
+other = "Nulstil"
+
 [pdf_sections]
 other = "Afsnit"
 
-[pdf_appearance]
-other = "Udseende"
+[pdf_details]
+other = "Andre detaljer"
 
-[pdf_hide_tags]
-other = "Skjul tags under erhvervserfaring"
+[pdf_include_photo]
+other = "Profilbillede"
 
-[pdf_hide_result_roles]
-other = "Skjul henvisninger til stillinger i udvalgte resultater"
+[pdf_include_intro]
+other = "Kort introduktion under navnet"
 
-[pdf_hide_photo]
-other = "Skjul profilbillede"
+[pdf_include_contact]
+other = "Kontaktoplysninger"
 
-[pdf_hide_intro]
-other = "Skjul profilens introlinje"
+[pdf_include_result_roles]
+other = "Henvisninger til stillinger i udvalgte resultater"
 
-[pdf_hide_contact]
-other = "Skjul kontaktoplysninger"
+[pdf_include_tags]
+other = "Tags under erhvervserfaring"
 
-[pdf_hide_footer]
-other = "Skjul sidefod"
+[pdf_include_footer]
+other = "Sidefod"
 
 [pdf_print]
 other = "Udskriv / gem PDF"
 
+[pdf_print_hint]
+other = "Vælg »Gem som PDF« i udskriftsdialogen for at gemme en kopi."
+
 [pdf_back]
 other = "Tilbage til CV"
 
+[pdf_back_options]
+other = "Tilbage til indstillinger"
+
 [pdf_preview]
 other = "Forhåndsvisning"
+
+[pdf_show_pages]
+other = "Vis A4-sider"
+
+[pdf_show_content]
+other = "Vis indhold"
+
+[pdf_content]
+other = "PDF-indhold"
+
+[pdf_page]
+other = "Side"
 
 [pdf_page_count]
 other = "Anslået antal A4-sider"
 
 [pdf_page_count_hint]
-other = "Udskriftsdialogen viser det endelige sidetal med de valgte margener og skalering."
+other = "De endelige sideskift afhænger af margener og skalering."
+
+[pdf_count_error]
+other = "Tjek sidetallet i udskriftsdialogen."
 
 [pdf_no_script]
 other = "Brug browserens udskriftsfunktion til at gemme hele CV’et som PDF."

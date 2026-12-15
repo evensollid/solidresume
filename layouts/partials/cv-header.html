@@ -3,18 +3,25 @@
 {{- $translations := $page.Site.Home.AllTranslations -}}
 <header class="cv-hero">
   <div class="cv-hero-inner">
-    {{ if and $page.IsHome (gt (len $translations) 1) }}
-    <nav class="lang-switcher" aria-label="{{ i18n "languages" }}">
-      {{ range $i, $translation := $translations }}
-        {{ $label := or $translation.Language.Label $translation.Language.Name }}
-        {{ if eq $translation.Language.Name $page.Language.Name }}
-          <span class="current-lang" aria-current="page">{{ $label }}</span>
-        {{ else }}
-          <a href="{{ $translation.Permalink }}" lang="{{ $translation.Language.Locale }}" hreflang="{{ $translation.Language.Locale }}">{{ $label }}</a>
-        {{ end }}
-        {{ if lt (add $i 1) (len $translations) }} · {{ end }}
+    {{ if and $page.IsHome (or .pdf (gt (len $translations) 1)) }}
+    <div class="cv-tools no-print">
+      {{ with .pdf }}
+        <a class="cv-pdf-link" href="{{ .RelPermalink }}">{{ partialCached "contact-icon.html" "file-text" "file-text" }} {{ i18n "pdf_customize" }}</a>
       {{ end }}
-    </nav>
+      {{ if gt (len $translations) 1 }}
+        <nav class="lang-switcher" aria-label="{{ i18n "languages" }}">
+          {{ range $i, $translation := $translations }}
+            {{ $label := or $translation.Language.Label $translation.Language.Name }}
+            {{ if eq $translation.Language.Name $page.Language.Name }}
+              <span class="current-lang" aria-current="page">{{ $label }}</span>
+            {{ else }}
+              <a href="{{ $translation.Permalink }}" lang="{{ $translation.Language.Locale }}" hreflang="{{ $translation.Language.Locale }}">{{ $label }}</a>
+            {{ end }}
+            {{ if lt (add $i 1) (len $translations) }} · {{ end }}
+          {{ end }}
+        </nav>
+      {{ end }}
+    </div>
     {{ end }}
 
     <h1>{{ $cv.profile.name }}</h1>

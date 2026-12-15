@@ -43,50 +43,80 @@ other = "Langues"
 [contact]
 other = "Contact"
 
-[download_pdf]
-other = "Imprimer ou télécharger le PDF"
+[print_cv]
+other = "Imprimer le CV complet"
+
+[pdf_customize]
+other = "Personnaliser le PDF"
 
 [pdf_export]
 other = "Exporter en PDF"
 
+[pdf_include]
+other = "Inclure dans le PDF"
+
+[pdf_reset]
+other = "Réinitialiser"
+
 [pdf_sections]
 other = "Rubriques"
 
-[pdf_appearance]
-other = "Apparence"
+[pdf_details]
+other = "Détails supplémentaires"
 
-[pdf_hide_tags]
-other = "Masquer les mots-clés des expériences"
+[pdf_include_photo]
+other = "Photo de profil"
 
-[pdf_hide_result_roles]
-other = "Masquer les renvois aux postes dans les résultats sélectionnés"
+[pdf_include_intro]
+other = "Brève présentation sous le nom"
 
-[pdf_hide_photo]
-other = "Masquer la photo de profil"
+[pdf_include_contact]
+other = "Coordonnées"
 
-[pdf_hide_intro]
-other = "Masquer l’accroche du profil"
+[pdf_include_result_roles]
+other = "Renvois aux postes dans les résultats sélectionnés"
 
-[pdf_hide_contact]
-other = "Masquer les coordonnées"
+[pdf_include_tags]
+other = "Mots-clés des expériences professionnelles"
 
-[pdf_hide_footer]
-other = "Masquer le pied de page"
+[pdf_include_footer]
+other = "Pied de page"
 
 [pdf_print]
 other = "Imprimer / enregistrer en PDF"
 
+[pdf_print_hint]
+other = "Pour enregistrer une copie, choisissez « Enregistrer au format PDF » dans la fenêtre d’impression."
+
 [pdf_back]
 other = "Retour au CV"
 
+[pdf_back_options]
+other = "Retour aux réglages"
+
 [pdf_preview]
 other = "Aperçu"
+
+[pdf_show_pages]
+other = "Afficher les pages A4"
+
+[pdf_show_content]
+other = "Afficher le contenu"
+
+[pdf_content]
+other = "Contenu du PDF"
+
+[pdf_page]
+other = "Page"
 
 [pdf_page_count]
 other = "Nombre estimé de pages A4"
 
 [pdf_page_count_hint]
-other = "La fenêtre d’impression indique le nombre final de pages selon les marges et l’échelle choisies."
+other = "Les sauts de page définitifs dépendent des marges et de l’échelle."
+
+[pdf_count_error]
+other = "Vérifiez le nombre de pages dans la fenêtre d’impression."
 
 [pdf_no_script]
 other = "Utilisez la fonction d’impression de votre navigateur pour enregistrer le CV complet au format PDF."

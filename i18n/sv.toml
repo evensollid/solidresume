@@ -43,50 +43,80 @@ other = "Språk"
 [contact]
 other = "Kontakt"
 
-[download_pdf]
-other = "Skriv ut eller ladda ner PDF"
+[print_cv]
+other = "Skriv ut hela CV:t"
+
+[pdf_customize]
+other = "Anpassa PDF"
 
 [pdf_export]
 other = "Exportera PDF"
 
+[pdf_include]
+other = "Ta med i PDF"
+
+[pdf_reset]
+other = "Återställ"
+
 [pdf_sections]
 other = "Avsnitt"
 
-[pdf_appearance]
-other = "Utseende"
+[pdf_details]
+other = "Övriga detaljer"
 
-[pdf_hide_tags]
-other = "Dölj taggar under arbetslivserfarenhet"
+[pdf_include_photo]
+other = "Profilbild"
 
-[pdf_hide_result_roles]
-other = "Dölj hänvisningar till roller i utvalda resultat"
+[pdf_include_intro]
+other = "Kort presentation under namnet"
 
-[pdf_hide_photo]
-other = "Dölj profilbild"
+[pdf_include_contact]
+other = "Kontaktuppgifter"
 
-[pdf_hide_intro]
-other = "Dölj profilens inledningsrad"
+[pdf_include_result_roles]
+other = "Hänvisningar till roller i utvalda resultat"
 
-[pdf_hide_contact]
-other = "Dölj kontaktuppgifter"
+[pdf_include_tags]
+other = "Taggar under arbetslivserfarenhet"
 
-[pdf_hide_footer]
-other = "Dölj sidfot"
+[pdf_include_footer]
+other = "Sidfot"
 
 [pdf_print]
 other = "Skriv ut / spara PDF"
 
+[pdf_print_hint]
+other = "Välj ”Spara som PDF” i utskriftsdialogen för att spara en kopia."
+
 [pdf_back]
 other = "Tillbaka till CV"
 
+[pdf_back_options]
+other = "Tillbaka till inställningar"
+
 [pdf_preview]
 other = "Förhandsvisning"
+
+[pdf_show_pages]
+other = "Visa A4-sidor"
+
+[pdf_show_content]
+other = "Visa innehåll"
+
+[pdf_content]
+other = "PDF-innehåll"
+
+[pdf_page]
+other = "Sida"
 
 [pdf_page_count]
 other = "Uppskattat antal A4-sidor"
 
 [pdf_page_count_hint]
-other = "Utskriftsdialogen visar det slutliga sidantalet med valda marginaler och skala."
+other = "De slutliga sidbrytningarna beror på marginaler och skalning."
+
+[pdf_count_error]
+other = "Kontrollera sidantalet i utskriftsdialogen."
 
 [pdf_no_script]
 other = "Använd webbläsarens utskriftsfunktion för att spara hela ditt CV som PDF."

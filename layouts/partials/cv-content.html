@@ -45,12 +45,14 @@
 <section class="section" id="projects">
   <h2 class="section-title">{{ i18n "projects" }}</h2>
   {{ range . }}
-    {{ if .url }}
-      <h3 class="cv-entry-heading"><a href="{{ partial "util/cv-link.html" .url }}">{{ or .name .url }}</a></h3>
-    {{ else if .name }}
-      <h3 class="cv-entry-heading">{{ .name }}</h3>
-    {{ end }}
-    {{ with .summary }}<p>{{ . }}</p>{{ end }}
+    <div class="project">
+      {{ if .url }}
+        <h3 class="cv-entry-heading"><a href="{{ partial "util/cv-link.html" .url }}">{{ or .name .url }}</a></h3>
+      {{ else if .name }}
+        <h3 class="cv-entry-heading">{{ .name }}</h3>
+      {{ end }}
+      {{ with .summary }}<p>{{ . }}</p>{{ end }}
+    </div>
   {{ end }}
 </section>
 {{ end }}
@@ -87,10 +89,4 @@
   </ul>
 </section>
 {{ end }}
-{{ end }}
-
-{{ if and .IsHome .Site.Params.printVersion }}
-<p class="no-print" style="margin-top:1rem;">
-  <a href="javascript:window.print()">{{ i18n "download_pdf" }}</a>
-</p>
 {{ end }}

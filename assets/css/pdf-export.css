@@ -1,126 +1,221 @@
-.pdf-export [hidden] { display: none !important; }
+.pdf-export [hidden], .pdf-measure [hidden] { display: none !important; }
 
-/* The preview and the measuring columns use the printable area inside @page. */
+/* The printable area matches the margins in print.css. */
 :root {
   --pdf-width: 210mm;
   --pdf-height: 297mm;
   --pdf-margin-block: 13mm;
   --pdf-margin-inline: 15mm;
   --pdf-content-width: calc(var(--pdf-width) - 2 * var(--pdf-margin-inline));
+  --pdf-content-height: calc(var(--pdf-height) - 2 * var(--pdf-margin-block));
 }
 @page { size: A4; }
-
-.pdf-paper {
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
-}
+.pdf-paper { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 @media screen {
+  /* Let the controls scroll independently of the print action, even at high zoom. */
   .pdf-export {
+    --gutter: clamp(1.25rem, 3vw, 3rem);
+    --rule: #bdc9cd;
+    --secondary: #3d515b;
     display: grid;
-    grid-template-columns: minmax(15rem, 18rem) minmax(0, var(--pdf-width));
-    align-items: start;
-    justify-content: center;
-    gap: clamp(2rem, 4vw, 5rem);
-    min-height: 100vh;
-    box-sizing: border-box;
-    padding: clamp(1.25rem, 3vw, 3.5rem);
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+    height: 100vh;
+    height: 100dvh;
     background: #eef0f1;
   }
-  .pdf-options {
-    position: sticky;
-    top: 1.5rem;
-    max-height: calc(100vh - 3rem);
-    overflow-y: auto;
-    font-size: 1.1rem;
-    line-height: 1.45;
+  .pdf-workspace { overflow: auto; padding-inline: var(--gutter); }
+  .pdf-options, .pdf-actions, .pdf-preview-heading, .pdf-pagination {
+    color: #172126;
+    font-size: 1.125rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
   }
-  .pdf-back, .pdf-jump {
-    display: inline-flex;
-    align-items: baseline;
-    gap: .45em;
-    color: #3d515b;
+  .pdf-options, .pdf-preview {
+    max-width: var(--pdf-width);
+    margin-inline: auto;
+  }
+  .pdf-options { padding-block-start: .75rem; }
+  .pdf-preview { padding-block-end: 2rem; }
+  .pdf-export button {
+    background: none;
+    color: var(--hero-bg);
+    border: 0;
+    border-radius: .25rem;
+    padding: 0;
+    font: inherit;
+    font-weight: 550;
+    text-align: start;
+    text-decoration: underline;
+    text-underline-offset: .18em;
+    cursor: pointer;
+  }
+  .pdf-export :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  .pdf-back, .pdf-jump, .pdf-return, .pdf-group-heading, .pdf-options summary, .pdf-preview-heading,
+  .pdf-count, .pdf-pagination { display: flex; align-items: center; gap: .75rem; }
+  .pdf-back, .pdf-jump, .pdf-return {
+    width: fit-content;
+    min-height: 44px;
+    gap: .45rem;
+    color: var(--secondary);
     font-weight: 550;
   }
-  .pdf-back:hover, .pdf-jump:hover { text-decoration: underline; }
-  .pdf-options h1 { margin: 1.3rem 0 .9rem; font-size: 2rem; line-height: 1.15; letter-spacing: -.035em; }
-  .pdf-count {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding-block-start: .6rem;
-    border-block-start: 1px solid #c4cbce;
+  .pdf-return { margin-top: 1rem; font-size: 1.125rem; }
+  .pdf-back:hover, .pdf-jump:hover, .pdf-return:hover { text-decoration: underline; }
+  .pdf-options h1 { margin: .75rem 0 1rem; font-size: 2rem; line-height: 1.15; letter-spacing: -.035em; }
+  .pdf-options h2, #pdf-preview-title { margin: 0; font-size: 1.15rem; font-weight: 650; }
+  .pdf-group-heading, .pdf-preview-heading { justify-content: space-between; flex-wrap: wrap; row-gap: 0; }
+  #pdf-reset:disabled { color: #566972; text-decoration: none; cursor: default; }
+  .pdf-group-heading button, .pdf-preview-heading button { font-size: 1rem; min-height: 44px; }
+  .pdf-options details { border-block-start: 1px solid var(--rule); }
+  .pdf-options details:last-of-type { border-block-end: 1px solid var(--rule); }
+  .pdf-options summary {
+    min-height: 3.65rem;
+    list-style: none;
+    font-weight: 600;
+    cursor: pointer;
   }
-  .pdf-count label { font-weight: 550; color: #3d515b; }
-  .pdf-count-hint { margin: .4rem 0 1rem; font-size: 1rem; color: #46575f; }
-  #pdf-page-count {
-    font-size: 3.5rem;
-    font-weight: 650;
+  .pdf-options summary::-webkit-details-marker { display: none; }
+  .pdf-selected {
+    margin-inline-start: auto;
+    font-size: 1rem;
+    font-weight: 450;
+    color: var(--secondary);
     font-variant-numeric: tabular-nums;
-    line-height: 1;
-    letter-spacing: -.035em;
+    white-space: nowrap;
   }
+  .pdf-options svg { flex: none; }
+  .pdf-options details[open] summary svg { transform: rotate(180deg); }
+  .pdf-options label {
+    display: flex;
+    align-items: baseline;
+    gap: .7rem;
+    padding-block: .45rem;
+    cursor: pointer;
+  }
+  .pdf-options label:last-child { margin-block-end: .8rem; }
+  .pdf-options input {
+    flex: none;
+    width: 1.15rem;
+    height: 1.15rem;
+    margin: 0;
+    align-self: start;
+    margin-block-start: .2rem;
+    accent-color: var(--hero-bg);
+    cursor: pointer;
+  }
+  .pdf-options label:has(:disabled), .pdf-options input:disabled {
+    color: #5b6870;
+    cursor: default;
+  }
+  .pdf-options summary:hover, .pdf-options label:has(:enabled):hover { color: var(--hero-bg); }
+  .pdf-jump:not(:focus) { position: absolute; clip-path: inset(50%); pointer-events: none; }
+
+  .pdf-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+    align-items: center;
+    gap: .75rem;
+    padding: 1rem var(--gutter) max(1rem, env(safe-area-inset-bottom));
+    background: white;
+    border-block-start: 1px solid var(--rule);
+  }
+  .pdf-count { flex-direction: column; align-items: start; gap: 0; }
+  .pdf-count label, #pdf-count-hint, #pdf-print-hint {
+    margin: 0;
+    color: var(--secondary);
+    font-size: 1rem;
+    text-wrap: pretty;
+  }
+  .pdf-count label { font-size: .95rem; }
+  #pdf-page-count { font-weight: 650; font-variant-numeric: tabular-nums; font-size: 1.35rem; }
+  #pdf-page-count.error { font-size: 1rem; font-weight: 500; }
   #pdf-print {
-    display: block;
-    width: 100%;
-    padding: .8rem 1rem;
+    padding: .85rem 1rem;
+    min-height: 3.5rem;
     border: 1px solid transparent;
     border-radius: .4rem;
     background: var(--hero-bg);
     color: var(--hero-fg);
-    font: inherit;
+    text-decoration: none;
+    text-align: center;
     font-weight: 600;
-    cursor: pointer;
   }
   #pdf-print:hover { filter: brightness(.9); }
-  .pdf-options fieldset {
-    min-width: 0;
-    margin: 1.6rem 0 0;
-    padding: 0;
-    border: 0;
+  #pdf-print-hint { display: none; }
+  .pdf-preview-heading { margin-block: 1rem; }
+  #pdf-preview-title { scroll-margin-block-start: 1rem; }
+  #pdf-title { scroll-margin-block-start: 6rem; }
+  #pdf-count-hint { flex-basis: 100%; margin-top: .25rem; }
+  .pdf-paper { background: white; }
+  .pdf-stack { background: white; padding: clamp(1rem, 4vw, 15mm); box-shadow: 0 1px 5px rgb(16 31 36 / .14); }
+}
+
+@media screen and (pointer: coarse) {
+  .pdf-options label { min-height: 44px; box-sizing: border-box; padding-block: .8rem; }
+}
+@media screen and (max-width: 36rem) {
+  .pdf-actions { grid-template-columns: minmax(0, 1fr) minmax(0, 56%); }
+  #pdf-print { padding-inline: .5rem; text-wrap: balance; }
+  /* Give long contact addresses the space below the portrait in reading mode. */
+  .pdf-preview:not(.pdf-paged) .cv-profile { display: contents; }
+  .pdf-preview:not(.pdf-paged) .cv-profile > * { grid-column: 1 / -1; margin-block-start: 0; }
+  .pdf-preview:not(.pdf-paged) .cv-profile > :is(.profile-role, .profile-place) { grid-column: 1; }
+  .pdf-preview:not(.pdf-paged) .cv-profile:has(.profile-role + .profile-place) + .author-img {
+    grid-row: 1 / span 3;
   }
-  .pdf-options legend {
+}
+@media screen and (width < 65rem), screen and (height < 33rem) {
+  .pdf-options { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  #pdf-options:not([hidden]) { display: contents; }
+  .pdf-group-heading { grid-area: 1 / 2; }
+  .pdf-group-heading h2 { display: none; }
+  .pdf-options h1, .pdf-options p, .pdf-options details, .pdf-jump { grid-column: 1 / -1; }
+}
+@media screen and (min-width: 65rem) and (min-height: 33rem) {
+  .pdf-export {
+    grid-template-columns: minmax(18rem, 22rem) minmax(0, calc(var(--pdf-width) + 2 * var(--gutter)));
+    justify-content: center;
+    padding-inline-start: var(--gutter);
+    column-gap: 1rem;
+  }
+  .pdf-workspace { display: contents; }
+  .pdf-options, .pdf-preview {
     box-sizing: border-box;
     width: 100%;
-    margin: 0 0 .35rem;
-    padding: 0 0 .4rem;
-    border-block-end: 1px solid #c4cbce;
-    font-weight: 650;
+    overflow-y: auto;
+    max-width: none;
+    padding-block-start: 1.5rem;
+    scroll-padding-block: 1rem;
   }
-  .pdf-options fieldset label {
-    display: flex;
-    align-items: baseline;
-    gap: .65rem;
-    padding-block: .35rem;
-    cursor: pointer;
-    overflow-wrap: anywhere;
+  .pdf-options { padding-inline: .5rem; padding-block-end: .5rem; }
+  .pdf-options h1 { margin-block-end: 1.5rem; }
+  .pdf-preview { grid-area: 1 / 2 / 3 / 3; padding-inline: var(--gutter); }
+  .pdf-preview-heading { margin-block-start: 0; }
+  .pdf-actions {
+    grid-template-columns: minmax(0, 1fr);
+    grid-area: 2 / 1;
+    padding: 1.25rem .5rem 1.75rem;
+    background: transparent;
+    border: 0;
   }
-  .pdf-options input {
-    flex: none;
-    align-self: start;
-    width: 1.1em;
-    height: 1.1em;
-    margin: .18em 0 0;
-    accent-color: var(--hero-bg);
-    cursor: pointer;
-  }
-  .pdf-options :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-  #pdf-print:focus-visible { outline-offset: -4px; }
-  .pdf-jump { display: none; }
-  #pdf-preview-title {
-    margin: 0 0 1.1rem;
-    color: #46575f;
-    font-size: 1.1rem;
-    font-weight: 600;
-  }
-  .pdf-paper {
-    box-sizing: border-box;
-    min-height: var(--pdf-height);
-    padding: var(--pdf-margin-block) var(--pdf-margin-inline);
-    background: white;
-    box-shadow: 0 1px 5px rgb(16 31 36 / .14);
-  }
+  .pdf-count { flex-direction: row; align-items: center; justify-content: space-between; gap: .5rem; }
+  .pdf-count label { font-size: 1.05rem; }
+  #pdf-print-hint { display: block; }
+  .pdf-return { display: none; }
+}
+@media screen and (max-height: 25rem) {
+  .pdf-actions { padding-block: .5rem; }
+  #pdf-print { min-height: 44px; padding-block: .45rem; }
+}
+@media print {
+  .pdf-options, .pdf-actions, .pdf-preview-heading, .pdf-sheets, .pdf-pagination, .pdf-return { display: none !important; }
+  /* Give WebKit the measured line width before it scales the document onto paper. */
+  .pdf-paper { width: var(--pdf-content-width); }
+}
+
+@media screen {
   .pdf-measure-frame {
     position: fixed;
     inset: 0 auto auto 0;
@@ -130,28 +225,68 @@
     visibility: hidden;
     pointer-events: none;
   }
-  .pdf-measure {
+  /* Lay out the same printable columns for counting and for the A4 view. */
+  .pdf-measure, .pdf-paged .pdf-flow {
     width: var(--pdf-content-width);
-    height: calc(var(--pdf-height) - 2 * var(--pdf-margin-block));
+    height: var(--pdf-content-height);
     column-count: 1;
     column-fill: auto;
-    column-gap: 0;
+    column-gap: calc(2 * var(--pdf-margin-inline));
   }
-  .pdf-measure .pdf-paper { min-height: 0; padding: 0; box-shadow: none; }
-  .pdf-measure [hidden] { display: none !important; }
-}
+  .pdf-paged .pdf-viewport {
+    height: var(--stack-height);
+    overflow: clip;
+    overflow-clip-margin: 5px;
+  }
+  .pdf-paged .pdf-stack {
+    --pdf-gap: calc(3rem / var(--scale, 1));
+    width: var(--pdf-width);
+    position: relative;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+    transform: scale(var(--scale, 1));
+    transform-origin: top left;
+  }
+  .pdf-paged .pdf-flow {
+    position: absolute;
+    inset: var(--pdf-margin-block) var(--pdf-margin-inline);
+    transform: translateX(calc(var(--page-offset, 0) * var(--pdf-width)));
+  }
+  .pdf-paged .pdf-paper { background: transparent; }
+  /* Don't reflow the scaled sheet when the device switches to a phone layout. */
+  .pdf-paged .section-entry-dated { display: grid; }
+  .pdf-paged :is(.employer-header .period, .role .period, .entry-date) { margin-block-start: 0; }
+  .pdf-sheets { display: none; }
+  .pdf-paged .pdf-sheets { display: grid; gap: var(--pdf-gap); }
+  .pdf-sheets > div {
+    height: var(--pdf-height);
+    background: white;
+    box-shadow: 0 1px 5px rgb(16 31 36 / .14);
+    position: relative;
+  }
+  .pdf-sheets > div + div { display: none; }
+  .pdf-pagination { flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+  .pdf-pagination button { min-height: 44px; padding: .4rem .75rem; }
+  .pdf-pagination [aria-current] { background: var(--hero-bg); color: var(--hero-fg); text-decoration: none; }
 
-@media screen and (max-width: 52rem) {
-  .pdf-export { grid-template-columns: minmax(0, 1fr); }
-  .pdf-options { position: static; max-height: none; overflow: visible; }
-  .pdf-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: .8rem 1.2rem; }
-  #pdf-print { width: auto; }
-  .pdf-jump { display: inline-flex; }
-  .pdf-paper { min-height: 0; padding: clamp(1rem, 4vw, 15mm); }
-}
-
-@media print {
-  .pdf-options, #pdf-preview-title { display: none !important; }
-  /* Give WebKit the measured line width before it scales the document onto paper. */
-  .pdf-paper { width: var(--pdf-content-width); }
+  @supports (column-height: 1px) and (column-wrap: wrap) {
+    .pdf-paged .pdf-flow {
+      height: auto;
+      column-height: var(--pdf-content-height);
+      column-wrap: wrap;
+      row-gap: calc(2 * var(--pdf-margin-block) + var(--pdf-gap));
+    }
+    .pdf-sheets > div + div { display: block; }
+    .pdf-sheets > div + div::before {
+      content: attr(data-label);
+      position: absolute;
+      inset: auto 0 100%;
+      text-align: center;
+      font-size: calc(1rem / var(--scale, 1));
+      font-weight: 550;
+      color: var(--secondary);
+      line-height: var(--pdf-gap);
+    }
+  }
 }

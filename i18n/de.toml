@@ -43,50 +43,80 @@ other = "Sprachen"
 [contact]
 other = "Kontakt"
 
-[download_pdf]
-other = "Drucken oder PDF herunterladen"
+[print_cv]
+other = "Vollständigen Lebenslauf drucken"
+
+[pdf_customize]
+other = "PDF anpassen"
 
 [pdf_export]
 other = "PDF-Export"
 
+[pdf_include]
+other = "In PDF aufnehmen"
+
+[pdf_reset]
+other = "Zurücksetzen"
+
 [pdf_sections]
 other = "Abschnitte"
 
-[pdf_appearance]
-other = "Darstellung"
+[pdf_details]
+other = "Weitere Details"
 
-[pdf_hide_tags]
-other = "Schlagwörter zur Berufserfahrung ausblenden"
+[pdf_include_photo]
+other = "Profilfoto"
 
-[pdf_hide_result_roles]
-other = "Verweise auf Positionen in ausgewählten Erfolgen ausblenden"
+[pdf_include_intro]
+other = "Kurzvorstellung unter dem Namen"
 
-[pdf_hide_photo]
-other = "Profilfoto ausblenden"
+[pdf_include_contact]
+other = "Kontaktdaten"
 
-[pdf_hide_intro]
-other = "Kurzbeschreibung im Profil ausblenden"
+[pdf_include_result_roles]
+other = "Verweise auf Positionen in ausgewählten Erfolgen"
 
-[pdf_hide_contact]
-other = "Kontaktdaten ausblenden"
+[pdf_include_tags]
+other = "Schlagwörter zur Berufserfahrung"
 
-[pdf_hide_footer]
-other = "Fußzeile ausblenden"
+[pdf_include_footer]
+other = "Fußzeile"
 
 [pdf_print]
 other = "Drucken / als PDF speichern"
 
+[pdf_print_hint]
+other = "Wählen Sie im Druckdialog „Als PDF speichern“, um eine Kopie zu speichern."
+
 [pdf_back]
 other = "Zurück zum Lebenslauf"
 
+[pdf_back_options]
+other = "Zurück zu den Einstellungen"
+
 [pdf_preview]
 other = "Vorschau"
+
+[pdf_show_pages]
+other = "A4-Seiten anzeigen"
+
+[pdf_show_content]
+other = "Inhalt anzeigen"
+
+[pdf_content]
+other = "PDF-Inhalt"
+
+[pdf_page]
+other = "Seite"
 
 [pdf_page_count]
 other = "Geschätzte Anzahl der A4-Seiten"
 
 [pdf_page_count_hint]
-other = "Der Druckdialog zeigt die endgültige Seitenzahl für die gewählten Ränder und die Skalierung."
+other = "Die endgültigen Seitenumbrüche hängen von den Rändern und der Skalierung ab."
+
+[pdf_count_error]
+other = "Prüfen Sie die Seitenzahl im Druckdialog."
 
 [pdf_no_script]
 other = "Nutzen Sie die Druckfunktion Ihres Browsers, um den vollständigen Lebenslauf als PDF zu speichern."

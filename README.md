@@ -1,8 +1,12 @@
 # SolidResume
 
-**SolidResume** turns a data file into a responsive, printable, single-page CV. Each language gets its own URL. Alongside work history and education, you can add your own sections for talks, launches, results or other work. The site publishes static HTML and CSS, with a small script on CVs that link entries to roles.
+**SolidResume** turns a data file into a responsive, printable, single-page CV. Each language gets its own URL. Alongside work history and education, you can add your own sections for talks, launches, results or other work. The site publishes static HTML and CSS, with small scripts for role links, optional direct printing and PDF settings.
 
-The **PDF** link in the footer opens the current language’s print settings at `pdf/` (for example, `/nb/pdf/`). As you choose what to include, the preview estimates how many A4 pages the CV will fill at 100% scale with the CV’s print margins. Choose **Print / save PDF** to see the final count in the browser’s print dialog. Changing the margins or scale can change that count. Set `pdfResume = false` in `[params]` or `[languages.<lang>.params]` to disable the settings page and its link. The separate `printVersion = true` option provides a direct print link on the CV itself.
+Choose **Customize PDF** in the header or footer to open the current language’s print settings at `pdf/` (for example, `/nb/pdf/`). Checked items appear in the PDF. The browser remembers your choices for this CV and language in the current tab when session storage is available. **Reset** includes everything again.
+
+The preview estimates A4 page breaks at 100% scale with the CV’s print margins. On smaller screens, the text fits the screen by default. Choose **Show A4 pages** to check the layout. Depending on your browser, you can scroll through the sheets or select a page by number. **Print / save PDF** opens the browser’s print dialog, where margins and scale determine the final page count.
+
+Set `pdfResume = false` in `[params]` or `[languages.<lang>.params]` to disable the settings page and its links. The independent `printVersion = true` option adds a **Print full CV** button to the footer when JavaScript is available. This prints the complete CV regardless of the choices on the settings page.
 
 By default, each CV publishes a `resume.md` beside its HTML page. Set `markdownResume = false` in `[params]` to turn off the file, its footer link and its `text/markdown` alternate link. Each language can override this setting in its own parameters. Hugo generates the Markdown from the language-specific CV data, preserving sections, employer and role headings, and the precision of the original dates. When upgrading, update any direct links from `cv.md` to `resume.md`.
 
@@ -203,7 +207,7 @@ defaultContentLanguageInSubdir = true
 
 1) Create a data file `data/cv/<lang>.yaml`, e.g. `data/cv/de.yaml`.
 2) Include a nonblank `profile.name` in each configured language. The build reports which language needs data if the file or name is missing.
-3) UI translations: if your language isn’t bundled, add `i18n/<lang>.toml` in your site with keys used by the theme (e.g., `about`, `experience`, `education`, `projects`, `skills`, `languages`, `contact`, `download_pdf`).
+3) UI translations: if your language isn’t bundled, add `i18n/<lang>.toml` in your site with keys used by the theme (e.g., `about`, `experience`, `education`, `projects`, `skills`, `languages`, `contact`, `print_cv`, `pdf_customize`). See [the English translations](i18n/en.toml) for the full list of PDF controls.
 
 The language switcher shows all configured languages; the current language is not a link.
 

@@ -27,6 +27,8 @@ class Page(HTMLParser):
         super().__init__()
         self.elements = []
         self.content = []
+        self.in_header = False
+        self.header_links = []
         self.in_footer = False
         self.footer_links = []
         self.keep_tags = keep_tags
@@ -42,7 +44,11 @@ class Page(HTMLParser):
             if not self.section_depth:
                 return
         self.elements.append((tag, attrs))
-        if tag == "footer":
+        if tag == "header":
+            self.in_header = True
+        elif tag == "a" and self.in_header:
+            self.header_links.append(attrs)
+        elif tag == "footer":
             self.in_footer = True
         elif tag == "a" and self.in_footer:
             self.footer_links.append(attrs)
@@ -55,7 +61,9 @@ class Page(HTMLParser):
                 return
             if tag == "section":
                 self.section_depth -= 1
-        if tag == "footer":
+        if tag == "header":
+            self.in_header = False
+        elif tag == "footer":
             self.in_footer = False
 
     def handle_data(self, data):
@@ -107,11 +115,29 @@ class SiteTests(unittest.TestCase):
                 self.assertEqual(check.returncode, 0, check.stdout)
         return build
 
-    def check_export_links(self, directory, home_url, json_enabled, *, markdown_enabled=True, pdf_enabled=True):
+    def check_direct_print(self, page, page_url, enabled):
+        self.assertFalse(any(urlsplit(a["href"]).scheme == "javascript" for a in page.attributes("a")))
+        buttons = [b for b in page.attributes("button") if b.get("id") == "print-cv"]
+        scripts = [urljoin(page_url, s["src"]) for s in page.attributes("script")
+                   if Path(urlsplit(s.get("src", "")).path).name.startswith("print.")]
+        self.assertEqual(len(buttons), int(enabled))
+        self.assertEqual(len(scripts), int(enabled))
+        if enabled:
+            self.assertIn("hidden", buttons[0])
+            self.assertTrue(scripts[0].startswith(BASE_URL), scripts[0])
+            self.assertTrue((self.output / scripts[0].removeprefix(BASE_URL)).is_file(), scripts[0])
+
+    def check_export_links(self, directory, home_url, json_enabled, *, markdown_enabled=True,
+                           pdf_enabled=True, print_enabled=False):
         page = Page(directory / "index.html")
+        self.check_direct_print(page, home_url, print_enabled)
+        expected_pdf = [urljoin(home_url, "pdf/")] if pdf_enabled else []
+        header_pdf = [urljoin(home_url, a["href"]) for a in page.header_links
+                      if "cv-pdf-link" in a.get("class", "").split()]
+        self.assertEqual(header_pdf, expected_pdf)
         pdf_pages = [urljoin(home_url, a["href"]) for a in page.footer_links
                      if urlsplit(a["href"]).path.rstrip("/").rsplit("/", 1)[-1] == "pdf"]
-        self.assertEqual(pdf_pages, [urljoin(home_url, "pdf/")] if pdf_enabled else [])
+        self.assertEqual(pdf_pages, expected_pdf)
         self.assertEqual((directory / "pdf/index.html").is_file(), pdf_enabled)
         for filename, mime, enabled in [("resume.md", "text/markdown", markdown_enabled),
                                         ("resume.json", "application/json", json_enabled)]:
@@ -155,16 +181,21 @@ class SiteTests(unittest.TestCase):
             self.assertIn(text, markdown)
         self.assertEqual(sum("peter.gibbons@example.com" in line for line in markdown.splitlines()), 1)
         self.assertIn("## 職務経歴", (self.output / "ja/resume.md").read_text(encoding="utf-8"))
-        for path, heading, role in [
-            ("", "Talks and workshops", "Chair, Anti-Printer-Jam Working Group"),
-            ("nb", "Foredrag og verksteder", "Leder for arbeidsgruppen mot papirstopp"),
-            ("ja", "講演・ワークショップ", "プリンタ紙詰まり対策ワーキンググループ座長"),
+        for path, heading, role, customize, print_cv in [
+            ("", "Talks and workshops", "Chair, Anti-Printer-Jam Working Group",
+             "Customize PDF", "Print full CV"),
+            ("nb", "Foredrag og verksteder", "Leder for arbeidsgruppen mot papirstopp",
+             "Tilpass PDF", "Skriv ut hele CV-en"),
+            ("ja", "講演・ワークショップ", "プリンタ紙詰まり対策ワーキンググループ座長",
+             "PDFをカスタマイズ", "履歴書全体を印刷"),
         ]:
             with self.subTest(language=path):
                 page = Page(self.output / path / "index.html")
                 self.assertEqual(page.attributes("html")[0].get("data-theme"), "modernresume")
                 home = urljoin(BASE_URL, path + "/" if path else "")
-                self.check_export_links(self.output / path, home, True)
+                self.check_export_links(self.output / path, home, True, print_enabled=True)
+                self.assertEqual(page.content.count(customize), 2)
+                self.assertEqual(page.content.count(print_cv), 1)
                 resume = json.loads((self.output / path / "resume.json").read_text())
                 name = "ピーター・ギボンズ" if path == "ja" else "Peter Gibbons"
                 self.assertEqual(resume["basics"]["name"], name)
@@ -561,7 +592,7 @@ class SiteTests(unittest.TestCase):
                 '[languages.nb]\nweight = 2\n[languages.nb.params]\njsonResume = false\nsiteDescription = "Om meg"\n'
                 'markdownResume = true\n'
                 '[languages.de]\nweight = 3\n[languages.de.params]\nmarkdownResume = true\n'
-                'pdfResume = false\nsiteDescription = "  "\n'
+                'pdfResume = false\nprintVersion = true\nsiteDescription = "  "\n'
                 '[languages.sv]\nweight = 4\n[languages.sv.params]\njsonResume = false\n'
             )
         paths = {"en": "", "nb": "nb/", "de": "de/", "sv": "sv/"}
@@ -576,8 +607,9 @@ class SiteTests(unittest.TestCase):
             with self.subTest(lang=lang):
                 directory = self.output / path
                 json_enabled = lang in ("en", "de")
-                self.check_export_links(directory, BASE_URL + path,
-                                        json_enabled, markdown_enabled=lang in ("nb", "de"), pdf_enabled=lang != "de")
+                self.check_export_links(directory, BASE_URL + path, json_enabled,
+                                        markdown_enabled=lang in ("nb", "de"),
+                                        pdf_enabled=lang != "de", print_enabled=lang == "de")
                 page = Page(directory / "index.html")
                 self.assertEqual(page.descriptions(), [descriptions[lang]] * 2)
                 self.assertEqual(page.structured_data()["inLanguage"], "en-GB" if lang == "en" else lang)
@@ -598,31 +630,46 @@ class SiteTests(unittest.TestCase):
         directory = self.output / "nb"
         home_url = BASE_URL + "nb/"
         export_url = home_url + "pdf/"
-        home = Page(directory / "index.html")
         export = Page(directory / "pdf/index.html")
         self.assertEqual(export.attributes("html")[0]["lang"], "nb")
         back = next(a for a in export.attributes("a") if "pdf-back" in a.get("class", "").split())
         self.assertEqual(urljoin(export_url, back["href"]), home_url)
         self.assertEqual(back.get("aria-keyshortcuts"), "Escape")
         self.assertFalse({export_url, home_url + "resume.md", home_url + "resume.json"} &
-                         {urljoin(export_url, a["href"]) for a in export.footer_links})
+                         {urljoin(export_url, a["href"]) for a in export.header_links + export.footer_links})
+        self.assertFalse(any("cv-pdf-link" in a.get("class", "").split() for a in export.attributes("a")))
+        self.check_direct_print(export, export_url, False)
         for text in ("Peter Gibbons", "Utvalgte resultater", "Tolv skrivere tilbake i bruk",
                      "Foredrag og verksteder", "Verktøy", "Unix-skall", "Metoder", "Årsaksanalyse"):
             self.assertIn(text, export.content)
         self.assertEqual(Page(directory / "pdf/index.html", section_id="experience").content,
                          Page(directory / "index.html", section_id="experience").content)
-        for label in ("Seksjoner", "Utseende", "Skjul profilbilde", "Skjul tagline", "Skjul kontaktinfo",
-                      "Skjul stillingshenvisninger i utvalgte resultater",
-                      "Skjul emneknagger i arbeidserfaring", "Skjul bunntekst", "Skriv ut / lagre PDF"):
+        for label in ("Seksjoner", "Andre detaljer", "Profilbilde", "Kort introduksjon under navnet",
+                      "Kontaktinformasjon", "Stillingshenvisninger i utvalgte resultater",
+                      "Emneknagger i arbeidserfaring", "Bunntekst", "Tilbakestill", "Skriv ut / lagre PDF",
+                      "Anslått antall A4-sider", "Endelige sideskift avhenger av marger og skalering.",
+                      "Bruk nettleserens utskriftsfunksjon for å lagre hele CV-en som PDF."):
             self.assertIn(label, export.content)
-        self.assertLess(export.content.index("Anslått antall A4-sider"), export.content.index("Seksjoner"))
-        self.assertIn("Utskriftsdialogen viser endelig sidetall med dine valg av marger og skalering.", export.content)
+        options, = [attrs for _, attrs in export.elements if attrs.get("id") == "pdf-options"]
+        self.assertIn("hidden", options)
+        groups = [el.get("id") for el in export.attributes("details")]
+        for group in ("pdf-sections", "pdf-details"):
+            self.assertEqual(groups.count(group), 1)
+        includes = [el for el in export.attributes("input") if "data-include" in el]
+        self.assertEqual(len(includes), 6)
+        for el in includes:
+            self.assertEqual(el.get("type"), "checkbox")
+            self.assertIn("checked", el)
+        buttons = [el.get("id") for el in export.attributes("button")]
+        for action in ("pdf-reset", "pdf-print", "pdf-toggle"):
+            self.assertEqual(buttons.count(action), 1)
+        self.assertIn("pdf-preview-title", [attrs.get("id") for _, attrs in export.elements])
         counter = next(el for el in export.attributes("output") if el.get("id") == "pdf-page-count")
+        self.assertEqual(counter["aria-describedby"], "pdf-count-hint")
         self.assertIn(counter["aria-describedby"], [el.get("id") for el in export.attributes("p")])
-        self.assertIn("javascript:window.print()", [a["href"] for a in home.attributes("a")])
 
         scripts = [s["src"] for s in export.attributes("script") if "src" in s]
-        self.assertTrue(scripts)
+        self.assertEqual(sum("pdf-export" in src for src in scripts), 1)
         resources = scripts + [link["href"] for link in export.attributes("link") if link["rel"] == "stylesheet"]
         for resource in resources:
             url = urljoin(export_url, resource)
@@ -1454,9 +1501,9 @@ class SiteTests(unittest.TestCase):
             with self.subTest(lang=lang):
                 html = directory / "index.html"
                 header = html.read_text().partition("<header")[2].partition("</header>")[0]
-                self.assertRegex(header, r'\bid=["\']?contact\b')
-                self.assertIn("<ul", header)
-                self.assertEqual(header.count("<svg"), 3)
+                contacts = re.search(r'<ul\b[^>]*\bid=["\']?contact\b.*?</ul>', header, re.S)
+                self.assertIsNotNone(contacts, "Expected a contact list in the header")
+                self.assertEqual(contacts[0].count("<svg"), 3)
                 page = Page(html)
                 self.assertTrue(all(svg.get("aria-hidden") == "true" for svg in page.attributes("svg")))
                 links = [a for a in page.attributes("a") if a["href"] in urls]

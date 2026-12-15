@@ -43,50 +43,80 @@ other = "语言"
 [contact]
 other = "联系"
 
-[download_pdf]
-other = "打印或下载 PDF"
+[print_cv]
+other = "打印完整简历"
+
+[pdf_customize]
+other = "自定义 PDF"
 
 [pdf_export]
 other = "导出 PDF"
 
+[pdf_include]
+other = "包含在 PDF 中"
+
+[pdf_reset]
+other = "重置"
+
 [pdf_sections]
 other = "章节"
 
-[pdf_appearance]
-other = "外观"
+[pdf_details]
+other = "其他详细信息"
 
-[pdf_hide_tags]
-other = "隐藏工作经历标签"
+[pdf_include_photo]
+other = "个人照片"
 
-[pdf_hide_result_roles]
-other = "隐藏精选成果中的相关职位"
+[pdf_include_intro]
+other = "姓名下方的简短介绍"
 
-[pdf_hide_photo]
-other = "隐藏个人照片"
+[pdf_include_contact]
+other = "联系方式"
 
-[pdf_hide_intro]
-other = "隐藏个人简介短句"
+[pdf_include_result_roles]
+other = "精选成果中的相关职位"
 
-[pdf_hide_contact]
-other = "隐藏联系方式"
+[pdf_include_tags]
+other = "工作经历标签"
 
-[pdf_hide_footer]
-other = "隐藏页脚"
+[pdf_include_footer]
+other = "页脚"
 
 [pdf_print]
 other = "打印 / 保存为 PDF"
 
+[pdf_print_hint]
+other = "在打印对话框中选择“另存为 PDF”即可保存副本。"
+
 [pdf_back]
 other = "返回简历"
 
+[pdf_back_options]
+other = "返回设置"
+
 [pdf_preview]
 other = "预览"
+
+[pdf_show_pages]
+other = "显示 A4 页面"
+
+[pdf_show_content]
+other = "显示内容"
+
+[pdf_content]
+other = "PDF 内容"
+
+[pdf_page]
+other = "页码"
 
 [pdf_page_count]
 other = "预计 A4 页数"
 
 [pdf_page_count_hint]
-other = "打印对话框会根据所选页边距和缩放比例显示最终页数。"
+other = "最终分页取决于页边距和缩放比例。"
+
+[pdf_count_error]
+other = "请在打印对话框中确认页数。"
 
 [pdf_no_script]
 other = "使用浏览器的打印功能可将完整简历保存为 PDF。"

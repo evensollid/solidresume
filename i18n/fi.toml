@@ -43,50 +43,80 @@ other = "Kielet"
 [contact]
 other = "Yhteystiedot"
 
-[download_pdf]
-other = "Tulosta tai lataa PDF"
+[print_cv]
+other = "Tulosta koko ansioluettelo"
+
+[pdf_customize]
+other = "Mukauta PDF-tiedostoa"
 
 [pdf_export]
 other = "PDF-vienti"
 
+[pdf_include]
+other = "Sisällytä PDF-tiedostoon"
+
+[pdf_reset]
+other = "Palauta oletukset"
+
 [pdf_sections]
 other = "Osiot"
 
-[pdf_appearance]
-other = "Ulkoasu"
+[pdf_details]
+other = "Lisätiedot"
 
-[pdf_hide_tags]
-other = "Piilota työkokemuksen avainsanat"
+[pdf_include_photo]
+other = "Profiilikuva"
 
-[pdf_hide_result_roles]
-other = "Piilota tehtäväviittaukset valituista tuloksista"
+[pdf_include_intro]
+other = "Lyhyt esittely nimen alla"
 
-[pdf_hide_photo]
-other = "Piilota profiilikuva"
+[pdf_include_contact]
+other = "Yhteystiedot"
 
-[pdf_hide_intro]
-other = "Piilota profiilin esittelyrivi"
+[pdf_include_result_roles]
+other = "Viittaukset työtehtäviin valituissa tuloksissa"
 
-[pdf_hide_contact]
-other = "Piilota yhteystiedot"
+[pdf_include_tags]
+other = "Työkokemuksen avainsanat"
 
-[pdf_hide_footer]
-other = "Piilota alatunniste"
+[pdf_include_footer]
+other = "Alatunniste"
 
 [pdf_print]
 other = "Tulosta / tallenna PDF"
 
+[pdf_print_hint]
+other = "Voit tallentaa kopion valitsemalla tulostusikkunassa ”Tallenna PDF-tiedostona”."
+
 [pdf_back]
 other = "Takaisin ansioluetteloon"
 
+[pdf_back_options]
+other = "Takaisin asetuksiin"
+
 [pdf_preview]
 other = "Esikatselu"
+
+[pdf_show_pages]
+other = "Näytä A4-sivut"
+
+[pdf_show_content]
+other = "Näytä sisältö"
+
+[pdf_content]
+other = "PDF-tiedoston sisältö"
+
+[pdf_page]
+other = "Sivu"
 
 [pdf_page_count]
 other = "Arvioitu A4-sivumäärä"
 
 [pdf_page_count_hint]
-other = "Tulostusikkuna näyttää lopullisen sivumäärän valitsemillasi marginaaleilla ja mittakaavalla."
+other = "Lopulliset sivunvaihdot riippuvat marginaaleista ja skaalauksesta."
+
+[pdf_count_error]
+other = "Tarkista sivumäärä tulostusikkunasta."
 
 [pdf_no_script]
 other = "Voit tallentaa koko ansioluettelon PDF-tiedostona selaimen tulostustoiminnolla."
