@@ -46,6 +46,12 @@ other = "連絡先"
 [print_cv]
 other = "履歴書全体を印刷"
 
+[color_mode_light]
+other = "ライトモードに切り替える"
+
+[color_mode_dark]
+other = "ダークモードに切り替える"
+
 [pdf_customize]
 other = "PDFをカスタマイズ"
 

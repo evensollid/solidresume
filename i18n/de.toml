@@ -46,6 +46,12 @@ other = "Kontakt"
 [print_cv]
 other = "Vollständigen Lebenslauf drucken"
 
+[color_mode_light]
+other = "Zum hellen Modus wechseln"
+
+[color_mode_dark]
+other = "Zum dunklen Modus wechseln"
+
 [pdf_customize]
 other = "PDF anpassen"
 

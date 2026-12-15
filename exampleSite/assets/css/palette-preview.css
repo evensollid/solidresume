@@ -1,21 +1,23 @@
-{{- range $name, $palette := . }}
-  {{- range $mode, $tokens := dict "light" $palette.tokens "dark" $palette.dark_tokens }}
-:root[data-palette="{{ $name }}"][data-preview-mode="{{ $mode }}"] {
-  color-scheme: {{ $mode }};
-  {{- range $token, $color := $tokens }}
-  --{{ replace $token "_" "-" }}: {{ $color }};
+{{- define "preview-colors" -}}
+  {{- range $name, $palette := .palettes }}
+  :root[data-palette="{{ $name }}"]{{ $.selector }} {
+    {{- range $token, $color := index $palette $.tokens }}
+    --{{ replace $token "_" "-" }}: {{ $color }};
+    {{- end }}
+  }
   {{- end }}
+{{- end -}}
+{{ template "preview-colors" (dict "palettes" . "tokens" "tokens" "selector" "") }}
+{{ template "preview-colors" (dict "palettes" . "tokens" "dark_tokens" "selector" `[data-color-mode="dark"]`) }}
+@media (prefers-color-scheme: dark) {
+  {{ template "preview-colors" (dict "palettes" . "tokens" "dark_tokens" "selector" `:not([data-color-mode="light"])`) }}
+  :root:not([data-color-mode="light"]) .preview-palette-option input {
+    background: var(--dark-swatch);
+  }
 }
-  {{- end }}
-{{- end }}
 
 @media screen {
   #palette-preview:not([hidden]) {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: .5rem 1.5rem;
     box-sizing: border-box;
     max-width: calc(var(--cv-width) + 2 * var(--cv-gutter));
     margin: 0 auto;
@@ -28,7 +30,7 @@
     padding: 0;
     border: 0;
   }
-  #preview-palette legend, .preview-appearance > label {
+  #preview-palette legend {
     display: block;
     margin-block-end: .2rem;
     padding: 0;
@@ -41,19 +43,17 @@
     flex-wrap: wrap;
     gap: .15rem .25rem;
   }
-  .preview-palette-option, #preview-mode {
+  .preview-palette-option {
+    display: inline-flex;
+    align-items: center;
+    gap: .42rem;
+    padding: .2rem .5rem;
     box-sizing: border-box;
     min-height: 2rem;
     color: var(--fg);
     border: 1px solid transparent;
     border-radius: .35rem;
     cursor: pointer;
-  }
-  .preview-palette-option {
-    display: inline-flex;
-    align-items: center;
-    gap: .42rem;
-    padding: .2rem .5rem;
   }
   .preview-palette-option input {
     appearance: none;
@@ -66,31 +66,20 @@
     background: var(--swatch);
     cursor: pointer;
   }
-  :root[data-preview-mode="dark"] .preview-palette-option input {
+  :root[data-color-mode="dark"] .preview-palette-option input {
     background: var(--dark-swatch);
   }
   .preview-palette-option:has(:checked) {
     border-color: var(--muted);
     font-weight: 650;
   }
-  .preview-palette-option:hover, #preview-mode:hover {
+  .preview-palette-option:hover {
     background-color: var(--panel-bg);
   }
-  .preview-palette-option:has(:focus-visible), #preview-mode:focus-visible {
+  .preview-palette-option:has(:focus-visible) {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
-  #preview-mode {
-    padding: .2rem .5rem;
-    border-color: var(--muted);
-    background-color: var(--bg);
-    font: inherit;
-  }
-}
-
-@media screen and (max-width: 36rem) {
-  .preview-appearance { display: flex; align-items: center; gap: .6rem; }
-  .preview-appearance > label { margin: 0; }
 }
 
 @media (forced-colors: active) {
@@ -98,5 +87,5 @@
 }
 
 @media (pointer: coarse) {
-  .preview-palette-option, #preview-mode { min-height: 2.75rem; }
+  .preview-palette-option { min-height: 2.75rem; }
 }

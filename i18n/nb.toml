@@ -39,6 +39,12 @@ other = "Kontakt"
 [print_cv]
 other = "Skriv ut hele CV-en"
 
+[color_mode_light]
+other = "Bytt til lys modus"
+
+[color_mode_dark]
+other = "Bytt til mørk modus"
+
 [pdf_customize]
 other = "Tilpass PDF"
 

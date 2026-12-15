@@ -128,14 +128,34 @@ class SiteTests(unittest.TestCase):
             self.assertTrue(scripts[0].startswith(BASE_URL), scripts[0])
             self.assertTrue((self.output / scripts[0].removeprefix(BASE_URL)).is_file(), scripts[0])
 
+    def check_color_mode_toggle(self, page, enabled):
+        buttons = [b for b in page.attributes("button") if b.get("id") == "color-mode-toggle"]
+        scripts = [s for s in page.attributes("script") if Path(s.get("src", "")).name.startswith("color-mode.")]
+        self.assertEqual(len(buttons), int(enabled))
+        self.assertEqual(len(scripts), int(enabled))
+        if enabled:
+            button, script = buttons[0], scripts[0]
+            self.assertIn("hidden", button)
+            self.assertEqual(button.get("type"), "button")
+            self.assertTrue(button.get("data-light") and button.get("data-dark"))
+            self.assertNotEqual(button["data-light"], button["data-dark"])
+            if page.attributes("html")[0]["lang"] == "nb":
+                self.assertEqual(button["data-light"], "Bytt til lys modus")
+                self.assertEqual(button["data-dark"], "Bytt til mørk modus")
+            self.assertTrue(script.get("integrity"))
+            self.assertEqual(script.get("data-site"), urlsplit(BASE_URL).path)
+            self.assertNotIn("defer", script)
+            self.assertNotIn("async", script)
+            tags = [tag for tag, _ in page.elements]
+            self.assertLess(page.elements.index(("script", script)), tags.index("body"))
+            self.assertIn(("button", button), page.elements[tags.index("header"):tags.index("h1")])
+
     def check_export_links(self, directory, home_url, json_enabled, *, markdown_enabled=True,
                            pdf_enabled=True, print_enabled=False):
         page = Page(directory / "index.html")
         self.check_direct_print(page, home_url, print_enabled)
         expected_pdf = [urljoin(home_url, "pdf/")] if pdf_enabled else []
-        header_pdf = [urljoin(home_url, a["href"]) for a in page.header_links
-                      if "cv-pdf-link" in a.get("class", "").split()]
-        self.assertEqual(header_pdf, expected_pdf)
+        self.assertNotIn(urljoin(home_url, "pdf/"), [urljoin(home_url, a["href"]) for a in page.header_links])
         pdf_pages = [urljoin(home_url, a["href"]) for a in page.footer_links
                      if urlsplit(a["href"]).path.rstrip("/").rsplit("/", 1)[-1] == "pdf"]
         self.assertEqual(pdf_pages, expected_pdf)
@@ -195,7 +215,8 @@ class SiteTests(unittest.TestCase):
                 self.assertEqual(page.attributes("html")[0].get("data-theme"), "modernresume")
                 home = urljoin(BASE_URL, path + "/" if path else "")
                 self.check_export_links(self.output / path, home, True, print_enabled=True)
-                self.assertEqual(page.content.count(customize), 2)
+                self.check_color_mode_toggle(page, True)
+                self.assertEqual(page.content.count(customize), 1)
                 self.assertEqual(page.content.count(print_cv), 1)
                 resume = json.loads((self.output / path / "resume.json").read_text())
                 name = "ピーター・ギボンズ" if path == "ja" else "Peter Gibbons"
@@ -277,24 +298,17 @@ class SiteTests(unittest.TestCase):
                     self.check_palette_preview(page)
 
     def check_palette_preview(self, page):
-        labels = {
-            "en": ("Palette", "Appearance", "System", "Light", "Dark"),
-            "nb": ("Palett", "Visning", "System", "Lys", "Mørk"),
-            "ja": ("配色", "表示", "システム", "ライト", "ダーク"),
-        }
+        labels = {"en": "Palette", "nb": "Palett", "ja": "配色"}
         lang = page.attributes("html")[0]["lang"]
-        captions = labels.get(lang, ())
+        if lang in labels:
+            self.assertIn(labels[lang], page.content)
         self.assertIn("palette-preview", [attrs.get("id") for _, attrs in page.elements])
         self.assertIn("preview-palette", [field.get("id") for field in page.attributes("fieldset")])
-        self.assertIn("preview-mode", [select.get("id") for select in page.attributes("select")])
+        self.assertNotIn("preview-mode", [select.get("id") for select in page.attributes("select")])
         radios = [radio.get("value") for radio in page.attributes("input")
                   if radio.get("type") == "radio" and radio.get("name") == "palette"]
         self.assertCountEqual(radios, ("petrol", "skog", "kobber", "lavendel", "mono"))
         self.assertIn("Mono", page.content)
-        self.assertCountEqual([opt.get("value") for opt in page.attributes("option")],
-                              ("auto", "light", "dark"))
-        for caption in captions:
-            self.assertIn(caption, page.content)
 
         styles = [link["href"] for link in page.attributes("link")
                   if link.get("rel") == "stylesheet" and "palette-preview" in link["href"]]
@@ -530,6 +544,9 @@ class SiteTests(unittest.TestCase):
         self.assertRegex(styles, r":root\s*\{[^}]*--panel-bg:\s*#f2f2f2\b")
         self.assertRegex(styles, r"@media\s*screen\s+and\s*\(prefers-color-scheme:\s*dark\)\s*\{"
                                  rf"\s*:root\s*\{{[^}}]*--hero-bg:\s*{dark}\b")
+        for mode, color in (("light", light), ("dark", dark)):
+            selector = rf':root\[data-color-mode="?{mode}"?\]\s*\{{'
+            self.assertRegex(styles, selector + rf"[^}}]*--hero-bg:\s*{color}\b")
         self.assertRegex("\n".join(print_css), r"\.cv-hero\s*\{[^}]*--hero-bg:\s*transparent\b")
         if palette == "mono":
             roles = {"bg", "fg", "muted", "accent", "border", "hero-bg", "hero-fg", "hero-muted",
@@ -557,6 +574,7 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(build.returncode, 0, build.stdout)
         page = Page(self.output / "index.html")
         self.check_modernresume_palette(page, "#286983", "#26233a")
+        self.check_color_mode_toggle(page, True)
         self.assertNotIn("palette-preview", [attrs.get("id") for _, attrs in page.elements])
         self.assertFalse(any("palette-preview" in attrs.get(key, "") for _, attrs in page.elements
                              for key in ("src", "href")))
@@ -649,14 +667,30 @@ class SiteTests(unittest.TestCase):
         self.assertIn("palette", build.stdout.lower())
         self.assertIn("wrong-name", build.stdout)
 
-    def test_text_export_flags_respect_language_overrides(self):
+    def test_color_mode_toggle_without_languages_or_pdf(self):
+        site = self.standalone()
+        (site / "data/cv/en.yaml").write_text("profile:\n  name: Alex\n")
+        config = site / "hugo.toml"
+        base = config.read_text() + "[params]\npdfResume = false\n"
+        for enabled, setting in [(True, ""), (False, "showColorModeToggle = false\n")]:
+            with self.subTest(enabled=enabled):
+                config.write_text(base + setting)
+                build = self.build(site)
+                self.assertEqual(build.returncode, 0, build.stdout)
+                page = Page(self.output / "index.html")
+                self.check_color_mode_toggle(page, enabled)
+                tools = [a for a in page.attributes("div") if "cv-tools" in a.get("class", "").split()]
+                self.assertEqual(len(tools), int(enabled))
+
+    def test_text_flags_respect_language_overrides(self):
         site = self.standalone()
         with (site / "hugo.toml").open("a") as config:
             config.write(
                 '[params]\npdfResume = "false"\nmarkdownResume = "false"\njsonResume = "false"\n'
-                'printVersion = "false"\njsonResumeReport = "false"\n'
+                'printVersion = "false"\njsonResumeReport = "false"\nshowColorModeToggle = "true"\n'
                 '[languages.en]\nweight = 1\n[languages.nb]\nweight = 2\n[languages.nb.params]\n'
                 'pdfResume = "true"\nmarkdownResume = "true"\njsonResume = "true"\nprintVersion = "true"\n'
+                'showColorModeToggle = "false"\n'
             )
         # JSON-only warnings must stay off when the corresponding setting is "false".
         (site / "data/cv/en.json").write_text(json.dumps({"profile": {"name": "Alex", "email": "invalid"}}))
@@ -668,9 +702,13 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(build.returncode, 0, build.stdout)
         self.check_export_links(self.output, BASE_URL, False, markdown_enabled=False, pdf_enabled=False)
         self.check_export_links(self.output / "nb", BASE_URL + "nb/", True, print_enabled=True)
+        self.check_color_mode_toggle(Page(self.output / "index.html"), True)
+        nb = Page(self.output / "nb/index.html")
+        self.check_color_mode_toggle(nb, False)
+        self.assertIn(BASE_URL, [a["href"] for a in nb.header_links])
         self.assertNotIn("cv-exports", (self.output / "index.html").read_text())
 
-    def test_export_flags_from_environment(self):
+    def test_flags_from_environment(self):
         from unittest.mock import patch
 
         site = self.standalone()
@@ -678,20 +716,22 @@ class SiteTests(unittest.TestCase):
         with patch.dict(os.environ, {
             "HUGO_PARAMS_PDFRESUME": "false", "HUGO_PARAMS_MARKDOWNRESUME": "false",
             "HUGO_PARAMS_JSONRESUME": "true", "HUGO_PARAMS_PRINTVERSION": "true",
+            "HUGO_PARAMS_SHOWCOLORMODETOGGLE": "false",
         }):
             build = self.build(site)
         self.assertEqual(build.returncode, 0, build.stdout)
         self.check_export_links(self.output, BASE_URL, True, markdown_enabled=False, pdf_enabled=False,
                                 print_enabled=True)
+        self.check_color_mode_toggle(Page(self.output / "index.html"), False)
 
-    def test_invalid_export_flags_identify_parameter_and_language(self):
+    def test_invalid_flags_identify_parameter_and_language(self):
         site = self.standalone()
         for lang in ("en", "nb"):
             (site / f"data/cv/{lang}.yaml").write_text("profile:\n  name: Alex\n")
         config = site / "hugo.toml"
         base = config.read_text() + "[languages.en]\nweight = 1\n[languages.nb]\nweight = 2\n[languages.nb.params]\n"
         for name, value in (("pdfResume", '"no"'), ("markdownResume", '""'), ("jsonResume", 1),
-                            ("printVersion", 0), ("jsonResumeReport", '["true"]')):
+                            ("printVersion", 0), ("jsonResumeReport", '["true"]'), ("showColorModeToggle", '"no"')):
             with self.subTest(parameter=name):
                 config.write_text(base + f"{name} = {value}\n")
                 build = self.build(site)
@@ -766,7 +806,7 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(back.get("aria-keyshortcuts"), "Escape")
         self.assertFalse({export_url, home_url + "resume.md", home_url + "resume.json"} &
                          {urljoin(export_url, a["href"]) for a in export.header_links + export.footer_links})
-        self.assertFalse(any("cv-pdf-link" in a.get("class", "").split() for a in export.attributes("a")))
+        self.check_color_mode_toggle(export, False)
         self.check_direct_print(export, export_url, False)
         for text in ("Peter Gibbons", "Utvalgte resultater", "Tolv skrivere tilbake i bruk",
                      "Foredrag og verksteder", "Verktøy", "Unix-skall", "Metoder", "Årsaksanalyse"):
@@ -1174,7 +1214,7 @@ class SiteTests(unittest.TestCase):
                     scripts = [script["src"] for script in page.attributes("script") if "src" in script]
                     self.assertTrue(sheets)
                     self.assertCountEqual([Path(src).name.split(".")[0] for src in scripts],
-                                          ["pdf-export"] if view else ["print", "role-references"])
+                                          ["pdf-export"] if view else ["color-mode", "print", "role-references"])
                     fonts = set()
                     for src in sheets + scripts:
                         url = urljoin(home + view, src)

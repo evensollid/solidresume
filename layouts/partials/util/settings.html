@@ -1,6 +1,6 @@
 {{- /* Environment overrides may arrive as strings. A nonempty "false" is truthy in templates. */ -}}
 {{- $settings := newScratch -}}
-{{- range $name := slice "pdfResume" "markdownResume" "jsonResume" "jsonResumeReport" "printVersion" -}}
+{{- range $name := slice "showColorModeToggle" "pdfResume" "markdownResume" "jsonResume" "jsonResumeReport" "printVersion" -}}
   {{- $value := index $.Params (lower $name) -}}
   {{- $enabled := false -}}
   {{- if eq (printf "%T" $value) "bool" -}}

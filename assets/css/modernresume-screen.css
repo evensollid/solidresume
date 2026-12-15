@@ -11,15 +11,29 @@
     padding-inline: var(--cv-gutter);
   }
   .cv-hero-inner { padding-block: clamp(1rem, 4.4vw, 2.25rem); }
-  .cv-tools, .cv-exports {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: .25rem 1rem;
+  .cv-tools, .cv-exports { display: flex; align-items: center; }
+  .cv-exports { flex-wrap: wrap; gap: .25rem 1rem; }
+  .cv-tools {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+    column-gap: .875rem;
   }
-  .cv-tools { grid-column: 1 / -1; font-size: .875rem; }
-  .cv-pdf-link { display: inline-flex; align-items: center; gap: .35rem; font-weight: 550; }
-  .lang-switcher { margin-inline-start: auto; }
+  .cv-tools:has(> [hidden]:only-child) { display: none; }
+  #color-mode-toggle {
+    flex: none;
+    padding: 7px;
+    margin-inline-end: -7px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--hero-muted);
+    cursor: pointer;
+  }
+  #color-mode-toggle svg { display: block; width: 18px; height: 18px; }
+  #color-mode-toggle:hover, #color-mode-toggle:focus-visible {
+    color: var(--hero-fg);
+    background: color-mix(in srgb, currentColor 10%, transparent);
+  }
   #print-cv {
     background: none;
     border: 0;
@@ -64,13 +78,14 @@
 }
 
 @media screen and (pointer: coarse) {
-  .cv-pdf-link, .cv-exports > :not([hidden]), .lang-switcher a {
+  .cv-exports > :not([hidden]), .lang-switcher a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
     box-sizing: border-box;
   }
-  .cv-tools { margin-block: -.5rem; }
+  .cv-tools { margin-block: -.5rem; column-gap: .6875rem; }
+  #color-mode-toggle { padding: 13px; margin-inline-end: -13px; }
 }
 
 @media screen and (min-width: 40rem) {

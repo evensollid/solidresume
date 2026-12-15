@@ -1,14 +1,2 @@
 [preview_palette]
 other = "Palette"
-
-[preview_appearance]
-other = "Appearance"
-
-[preview_system]
-other = "System"
-
-[preview_light]
-other = "Light"
-
-[preview_dark]
-other = "Dark"

@@ -3,11 +3,8 @@
 {{- $translations := $page.Site.Home.AllTranslations -}}
 <header class="cv-hero">
   <div class="cv-hero-inner">
-    {{ if and $page.IsHome (or .pdf (gt (len $translations) 1)) }}
+    {{ if and $page.IsHome (or .showColorModeToggle (gt (len $translations) 1)) }}
     <div class="cv-tools no-print">
-      {{ with .pdf }}
-        <a class="cv-pdf-link" href="{{ .RelPermalink }}">{{ partialCached "contact-icon.html" "file-text" "file-text" }} {{ i18n "pdf_customize" }}</a>
-      {{ end }}
       {{ if gt (len $translations) 1 }}
         <nav class="lang-switcher" aria-label="{{ i18n "languages" }}">
           {{ range $i, $translation := $translations }}
@@ -20,6 +17,13 @@
             {{ if lt (add $i 1) (len $translations) }} · {{ end }}
           {{ end }}
         </nav>
+      {{ end }}
+      {{ if .showColorModeToggle }}
+        <button type="button" id="color-mode-toggle" hidden
+          data-light="{{ i18n "color_mode_light" }}" data-dark="{{ i18n "color_mode_dark" }}">
+          <span data-mode="light">{{ partialCached "contact-icon.html" "sun" "sun" }}</span>
+          <span data-mode="dark">{{ partialCached "contact-icon.html" "moon" "moon" }}</span>
+        </button>
       {{ end }}
     </div>
     {{ end }}

@@ -39,6 +39,12 @@ other = "Contact"
 [print_cv]
 other = "Print full CV"
 
+[color_mode_light]
+other = "Switch to light mode"
+
+[color_mode_dark]
+other = "Switch to dark mode"
+
 [pdf_customize]
 other = "Customize PDF"
 

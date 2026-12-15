@@ -1,5 +1,7 @@
 {{- $lang := .Site.Language -}}
 {{- $isPDF := eq .Type "solidresume-pdf" -}}
+{{- $settings := partialCached "util/settings.html" .Site $lang.Name -}}
+{{- $showColorModeToggle := and .IsHome $settings.showColorModeToggle -}}
 {{- $cv := partialCached "util/cv.html" $lang.Name $lang.Name -}}
 {{- $formats := partial "util/export-formats.html" . -}}
 {{- $translations := .Site.Home.AllTranslations -}}
@@ -26,6 +28,12 @@
   {{ with $palette.dark_tokens.hero_bg }}<meta name="theme-color" media="(prefers-color-scheme: dark)" content="{{ . }}">{{ end }}
   <meta name="theme-color" content="{{ $palette.tokens.hero_bg }}">
   <link rel="icon" href="{{ "favicon.svg" | relURL }}" type="image/svg+xml">
+
+  {{ if $showColorModeToggle }}
+    {{- /* Restore the reader's color choice before the first paint. */ -}}
+    {{ $script := resources.Get "js/color-mode.js" | minify | fingerprint }}
+    <script src="{{ partial "util/asset-path.html" $script | relURL }}" integrity="{{ $script.Data.Integrity }}" data-site="{{ "" | relURL }}"></script>
+  {{ end }}
 
   {{ $site := resources.Get "css/site.css" | minify | fingerprint }}
   <link rel="stylesheet" href="{{ partial "util/asset-path.html" $site | relURL }}" integrity="{{ $site.Data.Integrity }}" />
@@ -83,7 +91,7 @@
   {{ else if templates.Exists "partials/palette-preview.html" }}
     {{ partial "palette-preview.html" $paletteName }}
   {{ end }}
-  {{ partial "cv-header.html" (dict "cv" $cv "page" . "pdf" $formats.pdf) }}
+  {{ partial "cv-header.html" (dict "cv" $cv "page" . "showColorModeToggle" $showColorModeToggle) }}
   <main class="container">
     {{ block "main" . }}{{ end }}
 

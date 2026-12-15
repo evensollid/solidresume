@@ -1,12 +1,12 @@
 # SolidResume
 
-**SolidResume** turns a data file into a responsive, printable, single-page CV. Each language gets its own URL. Alongside work history and education, you can add your own sections for talks, launches, results or other work. The site publishes static HTML and CSS, with small scripts for role links, optional direct printing and PDF settings.
+**SolidResume** turns a data file into a responsive, printable, single-page CV. Each language gets its own URL. Alongside work history and education, you can add your own sections for talks, launches, results or other work. The site publishes static HTML and CSS, with small scripts for color mode, role links, optional direct printing and PDF settings.
 
-Choose **Customize PDF** in the header or footer to open the current language’s print settings at `pdf/` (for example, `/nb/pdf/`). Checked items appear in the PDF. The browser remembers your choices for this CV and language in the current tab when session storage is available. **Reset** includes everything again.
+Choose **Customize PDF** in the footer to open the current language’s print settings at `pdf/` (for example, `/nb/pdf/`). Checked items appear in the PDF. The browser remembers your choices for this CV and language in the current tab when session storage is available. **Reset** includes everything again.
 
 The preview estimates A4 page breaks at 100% scale with the CV’s print margins. On smaller screens, the text fits the screen by default. Choose **Show A4 pages** to check the layout. Depending on your browser, you can scroll through the sheets or select a page by number. **Print / save PDF** opens the browser’s print dialog, where margins and scale determine the final page count.
 
-Set `pdfResume = false` in `[params]` or `[languages.<lang>.params]` to disable the settings page and its links. The independent `printVersion = true` option adds a **Print full CV** button to the footer when JavaScript is available. This prints the complete CV regardless of the choices on the settings page.
+Set `pdfResume = false` in `[params]` or `[languages.<lang>.params]` to disable the settings page and its footer link. The independent `printVersion = true` option adds a **Print full CV** button to the footer when JavaScript is available. This prints the complete CV regardless of the choices on the settings page.
 
 By default, each CV publishes a `resume.md` beside its HTML page. Set `markdownResume = false` in `[params]` to turn off the file, its footer link and its `text/markdown` alternate link. Each language can override this setting in its own parameters. Hugo generates the Markdown from the language-specific CV data, preserving sections, employer and role headings, and the precision of the original dates. When upgrading, update any direct links from `cv.md` to `resume.md`.
 
@@ -79,7 +79,7 @@ python3 tests/check_site.py
 
 The suite builds your example site and validates its JSON exports. Tests for specific CV content use fixed data in `tests/fixtures/`, so you can change the example profile and languages in a fork. The suite also checks that contact icons render when a site installs the theme from a Go module archive.
 
-To check the print controls, A4 preview and page counter in a browser, install Chromium once and run the browser tests.
+To check color mode, print controls, A4 preview and the page counter in a browser, install Chromium once and run the browser tests.
 
 ```sh
 tests/node_modules/.bin/playwright install chromium
@@ -92,11 +92,15 @@ CI also runs the browser tests in WebKit and Firefox. Install either browser wit
 
 Your site owns its address, content, languages and preferences. The module supplies the ModernResume layout and styles, translations, a favicon and an archetype. The example configuration shows how to set the language labels, author image and print control. [Example configuration](exampleSite/config/_default/hugo.toml)
 
-Use boolean values for `pdfResume`, `markdownResume`, `jsonResume`, `jsonResumeReport` and `printVersion`. SolidResume checks these values after Hugo reads the configuration. It also accepts the exact strings `"true"` and `"false"` for environment overrides. Other values stop the build with the setting and language.
+Use boolean values for `showColorModeToggle`, `pdfResume`, `markdownResume`, `jsonResume`, `jsonResumeReport` and `printVersion`. SolidResume checks these values after Hugo reads the configuration. It also accepts the exact strings `"true"` and `"false"` for environment overrides. Other values stop the build with the setting and language.
 
 ## ModernResume
 
-Every CV uses ModernResume and follows the reader’s light or dark preference. In light mode, all five palettes share an off-white page and a light gray selected results panel. **Petrol**, the default, has a teal header in light mode and pale turquoise accents on deep plum in dark mode. **Skog** uses forest green, **Kobber** copper brown, and **Lavendel** violet. **Mono** uses neutral grays throughout, including the portrait and role highlights. [Example site](exampleSite/README.md)
+ModernResume follows the reader’s system preference for light or dark mode. Choose the moon in the header to switch to dark mode or the sun to switch to light mode. The browser saves the choice in local storage across visits and languages on the same site. Switching back to the system’s current mode clears the saved choice and restores automatic changes. If storage is blocked, the button still works for the current page.
+
+The button is visible by default. Set `showColorModeToggle = false` in `[params]` or `[languages.<lang>.params]` to hide it. With the button disabled or JavaScript unavailable, the CV follows the system and ignores saved choices. Print and PDF always use the light paper layout.
+
+In light mode, all five palettes share an off-white page and a light gray selected results panel. **Petrol**, the default, has a teal header in light mode and pale turquoise accents on deep plum in dark mode. **Skog** uses forest green, **Kobber** copper brown, and **Lavendel** violet. **Mono** uses neutral grays throughout, including the portrait and role highlights. [Example site](exampleSite/README.md)
 
 If you used an older release, remove `[params.themes]` and its `default` key. Remove `employmentHistory` as well. The separate employment overview has been retired. During local preview, `hugo server` reports these settings for each affected language.
 
@@ -231,9 +235,9 @@ defaultContentLanguageInSubdir = true
 
 1) Create a data file `data/cv/<lang>.yaml`, e.g. `data/cv/de.yaml`.
 2) Include a nonblank `profile.name` in each configured language. The build reports which language needs data if the file or name is missing.
-3) UI translations: if your language isn’t bundled, add `i18n/<lang>.toml` in your site with keys used by the theme (e.g., `about`, `experience`, `education`, `projects`, `skills`, `languages`, `contact`, `print_cv`, `pdf_customize`). See [the English translations](i18n/en.toml) for the full list of PDF controls.
+3) If your language isn’t bundled, add `i18n/<lang>.toml` in your site with keys used by the theme (e.g., `about`, `experience`, `education`, `projects`, `skills`, `languages`, `contact`, `color_mode_light`, `color_mode_dark`, `print_cv`, `pdf_customize`). See [the English translations](i18n/en.toml) for the full list.
 
-The language switcher shows all configured languages; the current language is not a link.
+The language switcher shows all configured languages and links to the other translations.
 
 ### Built-in UI translations
 

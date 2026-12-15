@@ -46,6 +46,12 @@ other = "Yhteystiedot"
 [print_cv]
 other = "Tulosta koko ansioluettelo"
 
+[color_mode_light]
+other = "Vaihda vaaleaan tilaan"
+
+[color_mode_dark]
+other = "Vaihda tummaan tilaan"
+
 [pdf_customize]
 other = "Mukauta PDF-tiedostoa"
 

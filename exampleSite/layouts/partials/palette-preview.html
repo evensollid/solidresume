@@ -10,20 +10,13 @@
         {{- $slug := lower . }}
         {{- $palette := index $palettes $slug }}
         <label class="preview-palette-option">
-          <input type="radio" name="palette" value="{{ $slug }}" style="--swatch: {{ $palette.tokens.accent }}; --dark-swatch: {{ $palette.dark_tokens.accent }}"{{ if eq $slug $defaultPalette }} checked{{ end }}>
+          <input type="radio" name="palette" value="{{ $slug }}" data-light="{{ $palette.tokens.hero_bg }}" data-dark="{{ $palette.dark_tokens.hero_bg }}"
+            style="--swatch: {{ $palette.tokens.accent }}; --dark-swatch: {{ $palette.dark_tokens.accent }}"{{ if eq $slug $defaultPalette }} checked{{ end }}>
           {{ . }}
         </label>
       {{- end }}
     </div>
   </fieldset>
-  <div class="preview-appearance">
-    <label for="preview-mode">{{ i18n "preview_appearance" }}</label>
-    <select id="preview-mode" name="mode">
-      <option value="auto">{{ i18n "preview_system" }}</option>
-      <option value="light">{{ i18n "preview_light" }}</option>
-      <option value="dark">{{ i18n "preview_dark" }}</option>
-    </select>
-  </div>
 </form>
 
 {{- $script := resources.Get "js/palette-preview.js" | minify | fingerprint -}}

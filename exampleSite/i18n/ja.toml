@@ -1,14 +1,2 @@
 [preview_palette]
 other = "配色"
-
-[preview_appearance]
-other = "表示"
-
-[preview_system]
-other = "システム"
-
-[preview_light]
-other = "ライト"
-
-[preview_dark]
-other = "ダーク"

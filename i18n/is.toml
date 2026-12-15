@@ -46,6 +46,12 @@ other = "Hafa samband"
 [print_cv]
 other = "Prenta alla ferilskrána"
 
+[color_mode_light]
+other = "Skipta yfir í ljósa stillingu"
+
+[color_mode_dark]
+other = "Skipta yfir í dökka stillingu"
+
 [pdf_customize]
 other = "Sérsníða PDF"
 

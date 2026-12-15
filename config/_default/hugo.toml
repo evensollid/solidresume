@@ -3,6 +3,7 @@ min = "0.158.0"
 
 [params]
 palette = "petrol"
+showColorModeToggle = true
 pdfResume = true
 markdownResume = true
 jsonResume = false

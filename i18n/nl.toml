@@ -46,6 +46,12 @@ other = "Contact"
 [print_cv]
 other = "Volledig cv afdrukken"
 
+[color_mode_light]
+other = "Overschakelen naar de lichte modus"
+
+[color_mode_dark]
+other = "Overschakelen naar de donkere modus"
+
 [pdf_customize]
 other = "PDF aanpassen"
 

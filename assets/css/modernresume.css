@@ -18,6 +18,16 @@
     {{ template "modernresume-palette" .dark_tokens }}
   }
 }
+@media screen {
+  :root[data-color-mode="light"] {
+    color-scheme: light;
+    {{ template "modernresume-palette" .tokens }}
+  }
+  :root[data-color-mode="dark"] {
+    color-scheme: dark;
+    {{ template "modernresume-palette" .dark_tokens }}
+  }
+}
 
 body {
   font-family: Inter, system-ui, sans-serif;

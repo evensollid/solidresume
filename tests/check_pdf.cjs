@@ -25,8 +25,8 @@ after(async () => {
   rmSync(work, { recursive: true, force: true });
 });
 
-async function openPage(t, { url = pdf, failStyle = false, width = 1360 } = {}) {
-  const page = await browser.newPage({ viewport: { width, height: 900 } });
+async function openPage(t, { url = pdf, failStyle = false, width = 1360, ...options } = {}) {
+  const page = await browser.newPage({ viewport: { width, height: 900 }, ...options });
   page.setDefaultTimeout(10000);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -58,6 +58,71 @@ async function openPage(t, { url = pdf, failStyle = false, width = 1360 } = {}) 
   await page.goto(url);
   return page;
 }
+
+function headerColor(page) {
+  return page.locator('.cv-hero').evaluate(header => getComputedStyle(header).backgroundColor);
+}
+
+test('color mode survives a language switch, returns to the system and keeps print light', async t => {
+  const page = await openPage(t, { url: home, colorScheme: 'light', width: 320, hasTouch: true });
+  const toggle = page.locator('#color-mode-toggle');
+  const light = await headerColor(page);
+  assert.equal(await toggle.getAttribute('aria-label'), 'Bytt til mørk modus');
+  const nav = await page.locator('.lang-switcher').boundingBox();
+  const button = await toggle.boundingBox();
+  const icon = await toggle.locator('svg:visible').boundingBox();
+  if (await page.evaluate(() => matchMedia('(pointer: coarse)').matches)) {
+    assert.ok(button.width >= 44 && button.height >= 44);
+  }
+  assert.ok(icon.x >= nav.x + nav.width + 18 && button.x + button.width <= 320);
+
+  await toggle.press('Enter');
+  const dark = await headerColor(page);
+  assert.notEqual(dark, light);
+  assert.equal(await toggle.getAttribute('aria-label'), 'Bytt til lys modus');
+  assert.equal(await toggle.locator('svg:visible').count(), 1);
+  await page.evaluate(() => sessionStorage.clear());
+  await page.locator('.lang-switcher a[hreflang="ja"]').click();
+  await page.waitForURL(base + 'ja/');
+  assert.equal(await headerColor(page), dark);
+  assert.equal(await toggle.getAttribute('aria-label'), 'ライトモードに切り替える');
+  await page.emulateMedia({ media: 'print' });
+  assert.ok(await toggle.isHidden());
+  assert.equal(await page.locator('body').evaluate(body => getComputedStyle(body).backgroundColor),
+    'rgb(255, 255, 255)');
+
+  await page.emulateMedia({ media: 'screen' });
+  await toggle.click();
+  assert.equal(await headerColor(page), light);
+  await page.goBack();
+  await page.waitForURL(home);
+  assert.equal(await headerColor(page), light);
+  assert.equal(await toggle.getAttribute('aria-label'), 'Bytt til mørk modus');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.getByRole('button', { name: 'Bytt til lys modus' }).waitFor();
+  assert.equal(await headerColor(page), dark);
+  await toggle.click();
+  assert.equal(await headerColor(page), light);
+});
+
+test('the color mode button works with blocked storage', async t => {
+  const page = await openPage(t, { url: home });
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('Blocked', 'SecurityError'); } });
+  });
+  await page.reload();
+  const initial = await headerColor(page);
+  await page.locator('#color-mode-toggle').click();
+  assert.notEqual(await headerColor(page), initial);
+});
+
+test('without JavaScript the system still controls colors and the button stays hidden', async t => {
+  const page = await openPage(t, { url: home, colorScheme: 'dark', javaScriptEnabled: false });
+  assert.ok(await page.locator('#color-mode-toggle').isHidden());
+  const dark = await headerColor(page);
+  await page.emulateMedia({ colorScheme: 'light' });
+  assert.notEqual(await headerColor(page), dark);
+});
 
 test('a role highlight survives a one-pixel adjustment in either direction', async t => {
   const page = await openPage(t, { url: home });

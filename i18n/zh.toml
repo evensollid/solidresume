@@ -46,6 +46,12 @@ other = "联系"
 [print_cv]
 other = "打印完整简历"
 
+[color_mode_light]
+other = "切换到浅色模式"
+
+[color_mode_dark]
+other = "切换到深色模式"
+
 [pdf_customize]
 other = "自定义 PDF"
 
