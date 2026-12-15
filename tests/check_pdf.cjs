@@ -282,6 +282,33 @@ test('a failed measurement stylesheet can be retried by changing the selection',
   assert.equal(await page.frameLocator('.pdf-measure-frame').locator('section[hidden]').count(), 1);
 });
 
+test('reading views keep the school together without changing A4 line breaks', async t => {
+  const page = await openPage(t, { url: home, width: 390 });
+  const school = page.locator('#education .entry-detail');
+  const wrapping = root => root.locator('#about p, .description p, .description li').evaluateAll(
+    elements => elements.map(el => getComputedStyle(el).textWrap));
+  for (const url of [home, pdf]) {
+    if (url === pdf) {
+      await page.goto(pdf);
+      await waitForCounter(page);
+    }
+    await page.evaluate(() => document.fonts.ready);
+    assert.ok(await school.evaluate(el => {
+      const box = el.getBoundingClientRect();
+      const line = parseFloat(getComputedStyle(el).lineHeight);
+      return box.top >= el.parentElement.getBoundingClientRect().top + line - 1 && box.height <= line + 1;
+    }));
+    const styles = await wrapping(page);
+    assert.ok(styles.length && styles.every(style => ['balance', 'pretty'].includes(style)));
+  }
+  await page.locator('#pdf-toggle').click();
+  const measured = await wrapping(page.frameLocator('.pdf-measure-frame'));
+  assert.deepEqual(await wrapping(page), measured);
+  await page.emulateMedia({ media: 'print' });
+  assert.deepEqual(await wrapping(page), measured);
+  assert.equal(await school.evaluate(el => getComputedStyle(el).display), 'inline');
+});
+
 test('PDF saving guidance follows the layout and stays out of the printed CV', async t => {
   const page = await openPage(t, { width: 320 });
   await waitForCounter(page);

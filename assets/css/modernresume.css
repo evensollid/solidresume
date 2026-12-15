@@ -65,6 +65,22 @@ body {
 .period, .entry-date { font-weight: 500; }
 .skills-list, .experience-tags { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .8rem; }
 
+/* Reflow reading views only. Keep A4 preview, measurement and print identical. */
+@media screen {
+  :where(body > main, .pdf-preview:not(.pdf-paged)) #education .entry-detail {
+    display: inline-block;
+    max-inline-size: 100%;
+    text-wrap: balance;
+  }
+  :where(body > main, .pdf-preview:not(.pdf-paged)) #about p {
+    text-wrap: balance;
+    text-wrap: pretty;
+  }
+  :where(body > main, .pdf-preview:not(.pdf-paged)) .description :is(p, .result-list > li) {
+    text-wrap: balance;
+  }
+}
+
 @media (max-width: 480px) {
   :root {
     --section-heading-size: 1.5rem;
