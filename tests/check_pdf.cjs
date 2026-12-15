@@ -282,6 +282,27 @@ test('a failed measurement stylesheet can be retried by changing the selection',
   assert.equal(await page.frameLocator('.pdf-measure-frame').locator('section[hidden]').count(), 1);
 });
 
+test('PDF saving guidance follows the layout and stays out of the printed CV', async t => {
+  const page = await openPage(t, { width: 320 });
+  await waitForCounter(page);
+  const print = page.locator('#pdf-print');
+  const hint = page.locator('#pdf-print-hint');
+  assert.equal(await print.getAttribute('aria-describedby'), 'pdf-print-hint');
+  assert.match(await hint.textContent(), /Lagre som PDF/);
+  for (const [width, height, parent] of [
+    [320, 640, '.pdf-preview-heading'], [1280, 900, '.pdf-actions'], [1280, 390, '.pdf-preview-heading'],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.locator(parent + ' #pdf-print-hint').waitFor();
+    assert.equal(await hint.count(), 1);
+    const box = await hint.boundingBox();
+    assert.ok(box.x >= 0 && box.x + box.width <= width);
+    assert.ok(await print.evaluate(button => button.getBoundingClientRect().bottom <= innerHeight));
+  }
+  await page.emulateMedia({ media: 'print' });
+  assert.ok(await hint.isHidden());
+});
+
 test('mobile A4 view, per-language choices, Escape and direct print work under CSP', async t => {
   const page = await openPage(t, { width: 390 });
   await waitForCounter(page);

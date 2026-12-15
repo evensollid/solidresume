@@ -122,7 +122,7 @@
     border-block-start: 1px solid var(--rule);
   }
   .pdf-count { flex-direction: column; align-items: start; gap: 0; }
-  .pdf-count label, #pdf-count-hint, #pdf-print-hint {
+  .pdf-count label, .pdf-preview-heading p, .pdf-actions p {
     margin: 0;
     color: var(--secondary);
     font-size: 1rem;
@@ -143,11 +143,10 @@
     font-weight: 600;
   }
   #pdf-print:hover { filter: brightness(.9); }
-  #pdf-print-hint { display: none; }
   .pdf-preview-heading { margin-block: 1rem; }
   #pdf-preview-title { scroll-margin-block-start: 1rem; }
   #pdf-title { scroll-margin-block-start: 6rem; }
-  #pdf-count-hint { flex-basis: 100%; margin-top: .25rem; }
+  .pdf-preview-heading p { flex-basis: 100%; margin-top: .25rem; }
   .pdf-paper { background: white; }
   .pdf-stack { background: white; padding: clamp(1rem, 4vw, 15mm); box-shadow: 0 1px 5px rgb(16 31 36 / .14); }
 }
@@ -202,7 +201,6 @@
   }
   .pdf-count { flex-direction: row; align-items: center; justify-content: space-between; gap: .5rem; }
   .pdf-count label { font-size: 1.05rem; }
-  #pdf-print-hint { display: block; }
   .pdf-return { display: none; }
 }
 @media screen and (max-height: 25rem) {

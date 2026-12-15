@@ -30,7 +30,6 @@
   }
   sectionOptions.hidden = !sections.length;
   detailOptions.hidden = !details.length;
-  sectionOptions.open = desktop.matches;
   const inputs = [...options.querySelectorAll('input')];
   // Persist only omitted options in the current tab, never the CV content.
   try {
@@ -221,10 +220,17 @@
   }
 
   toggle.addEventListener('click', () => setMode(!preview.classList.contains('pdf-paged')));
-  desktop.addEventListener('change', () => {
+  const printButton = document.getElementById('pdf-print');
+  const printHint = document.getElementById('pdf-print-hint');
+  const countHint = document.getElementById('pdf-count-hint');
+  function updateLayout() {
     sectionOptions.open = desktop.matches;
+    // Keep the same accessible description without growing the mobile action bar.
+    (desktop.matches ? printButton : countHint).after(printHint);
     if (pages) setMode(desktop.matches);
-  });
+  }
+  updateLayout();
+  desktop.addEventListener('change', updateLayout);
   new ResizeObserver(() => requestAnimationFrame(fitSheets)).observe(viewport);
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing ||
@@ -234,7 +240,7 @@
   });
   // Keep restored form controls and the document in sync after back navigation.
   window.addEventListener('pageshow', updatePreview);
-  document.getElementById('pdf-print').addEventListener('click', () => {
+  printButton.addEventListener('click', () => {
     // Keep the hidden measuring document out of Safari's script-initiated print job.
     syncMeasurement = null;
     options.querySelector('.pdf-measure-frame')?.remove();
