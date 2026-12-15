@@ -39,7 +39,7 @@
   {{- $resume.Add "skills" (slice (dict "name" .title "keywords" .tags)) -}}
 {{- end -}}
 {{- range $cv.skills -}}
-  {{- with partial "json-resume/text-fields.html" (dict "name" .) }}{{ $resume.Add "skills" (slice .) }}{{ end -}}
+  {{- $resume.Add "skills" (slice (dict "name" .)) -}}
 {{- end -}}
 {{- range $cv.spoken_languages -}}
   {{- with partial "json-resume/text-fields.html" (dict "language" .name "fluency" .level) }}{{ $resume.Add "languages" (slice .) }}{{ end -}}

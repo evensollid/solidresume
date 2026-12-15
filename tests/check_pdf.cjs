@@ -1,0 +1,140 @@
+// Run with node --test tests/check_pdf.cjs after installing the Playwright browser.
+const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
+const { mkdtempSync, rmSync } = require('node:fs');
+const { tmpdir } = require('node:os');
+const { join } = require('node:path');
+const { before, after, test } = require('node:test');
+const playwright = require('playwright');
+
+const engine = process.env.PDF_BROWSER || 'chromium';
+const base = 'https://cv.example/portfolio/';
+const home = base + 'nb/';
+const pdf = home + 'pdf/';
+const work = mkdtempSync(join(tmpdir(), 'solidresume-browser-'));
+let browser;
+
+before(async () => {
+  execFileSync('hugo', ['--source', join(__dirname, 'fixtures'), '--minify', '--panicOnWarning',
+    '--destination', join(work, 'public'), '--cacheDir', join(work, 'cache'), '--baseURL', base]);
+  browser = await playwright[engine].launch();
+});
+
+after(async () => {
+  await browser?.close();
+  rmSync(work, { recursive: true, force: true });
+});
+
+async function openPage(t, { failStyle = false, width = 1360 } = {}) {
+  const page = await browser.newPage({ viewport: { width, height: 900 } });
+  page.setDefaultTimeout(10000);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  t.after(async () => {
+    await page.close();
+    assert.deepEqual(errors, []);
+  });
+
+  // Serve only the local fixture. Fail a child frame request without breaking the main preview.
+  await page.route('**/*', route => {
+    const request = route.request();
+    if (!request.url().startsWith(base)) return route.abort();
+    if (failStyle && request.frame() !== page.mainFrame() && request.resourceType() === 'stylesheet') {
+      failStyle = false;
+      return route.abort();
+    }
+    const file = request.url().slice(base.length).replace(/\/$/, '/index.html');
+    return route.fulfill({
+      path: join(work, 'public', file),
+      headers: { 'content-security-policy': "script-src 'self'" },
+    });
+  });
+  await page.addInitScript(() => {
+    window.print = () => {
+      window.printed = { measuring: !!document.querySelector('.pdf-measure-frame') };
+      window.dispatchEvent(new Event('afterprint'));
+    };
+  });
+  await page.goto(pdf);
+  return page;
+}
+
+async function waitForCounter(page) {
+  await page.waitForFunction(() => {
+    const doc = document.querySelector('.pdf-measure-frame')?.contentDocument;
+    return doc?.querySelector('.pdf-paper') && doc.fonts.status === 'loaded'
+      && Number(document.querySelector('#pdf-page-count').value) > 0;
+  });
+}
+
+test('PDF selections update a single measuring copy and survive printing', async t => {
+  const page = await openPage(t);
+  await waitForCounter(page);
+  const copy = await page.evaluateHandle(() => document.querySelector('iframe').contentDocument.querySelector('.pdf-paper'));
+  const count = page.locator('#pdf-page-count');
+  const initial = Number(await count.textContent());
+  assert.ok(initial > 1, 'The full fixture should span several sheets');
+  await page.locator('#pdf-details summary').click();
+  const details = page.locator('#pdf-details input');
+  assert.equal(await details.count(), 6);
+  for (const input of await details.all()) {
+    await input.uncheck();
+    const selector = await input.getAttribute('data-include');
+    for (const root of [page, page.frameLocator('.pdf-measure-frame')]) {
+      const hidden = await root.locator(selector).evaluateAll(nodes => nodes.length > 0 && nodes.every(n => n.hidden));
+      assert.ok(hidden, selector);
+    }
+  }
+  for (const input of await page.locator('#pdf-sections input').all()) await input.uncheck();
+  assert.equal(await count.textContent(), '1');
+  assert.ok(await copy.evaluate(node => node.isConnected && !node.querySelector('section:not([hidden])')));
+  assert.ok(await page.locator('[data-include=".experience-tags"]').isDisabled());
+  await page.locator('#pdf-print').click();
+  assert.deepEqual(await page.evaluate(() => window.printed), { measuring: false });
+  await waitForCounter(page);
+  assert.equal(await count.textContent(), '1');
+  await page.locator('#pdf-reset').click();
+  await page.waitForFunction(n => Number(document.querySelector('#pdf-page-count').value) === n, initial);
+  assert.equal(await page.locator('#pdf-options input:not(:checked)').count(), 0);
+  if (engine === 'chromium') {
+    const bytes = await page.pdf({ preferCSSPageSize: true });
+    assert.equal(bytes.toString('latin1').match(/\/Type\s*\/Page\b/g).length, initial);
+  }
+});
+
+test('a failed measurement stylesheet can be retried by changing the selection', async t => {
+  const page = await openPage(t, { failStyle: true });
+  await page.locator('#pdf-page-count.error').waitFor();
+  assert.equal(await page.locator('.pdf-measure-frame').count(), 0);
+  await page.locator('#pdf-sections input').first().uncheck();
+  await waitForCounter(page);
+  assert.equal(await page.locator('#pdf-page-count.error').count(), 0);
+  assert.ok(await page.locator('#pdf-toggle').isVisible());
+  assert.equal(await page.frameLocator('.pdf-measure-frame').locator('section[hidden]').count(), 1);
+});
+
+test('mobile A4 view, per-language choices, Escape and direct print work under CSP', async t => {
+  const page = await openPage(t, { width: 390 });
+  await waitForCounter(page);
+  assert.equal(await page.locator('.pdf-paged').count(), 0);
+  await page.locator('#pdf-toggle').click();
+  await page.locator('.pdf-paged').waitFor();
+  assert.ok(await page.evaluate(() => document.querySelector('.pdf-flow').offsetWidth ===
+    document.querySelector('iframe').contentDocument.body.offsetWidth));
+  await page.locator('#pdf-details summary').click();
+  await page.locator('[data-include$=".contact-items"]').uncheck();
+  await page.reload();
+  await waitForCounter(page);
+  assert.ok(await page.locator('#contact').isHidden());
+  await page.goto(base + 'ja/pdf/');
+  await waitForCounter(page);
+  assert.ok(await page.locator('#contact').isVisible());
+  await page.goto(pdf);
+  await waitForCounter(page);
+  assert.ok(await page.locator('#contact').isHidden());
+  await page.keyboard.press('Escape');
+  await page.waitForURL(home);
+  assert.ok(await page.locator('#contact').isVisible());
+  await page.locator('#print-cv').click();
+  assert.deepEqual(await page.evaluate(() => window.printed), { measuring: false });
+});

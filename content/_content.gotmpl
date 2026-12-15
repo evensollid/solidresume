@@ -1,5 +1,5 @@
 {{ .EnableAllLanguages }}
-{{ $settings := partialCached "util/boolean-params.html" .Site .Site.Language.Name }}
+{{ $settings := partialCached "util/settings.html" .Site .Site.Language.Name }}
 {{ if $settings.pdfResume }}
   {{ .AddPage (dict
     "path" "solidresume-pdf"

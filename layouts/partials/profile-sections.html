@@ -1,4 +1,4 @@
-{{ with strings.TrimSpace (.profile.summary | default "") }}
+{{ with .profile.summary }}
 <section class="section" id="about">
   <h2 class="section-title">{{ i18n "about" }}</h2>
   {{ range split (replace . "\r\n" "\n") "\n\n" }}

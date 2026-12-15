@@ -1,6 +1,7 @@
 {{- $source := printf "data/cv/%s" .lang -}}
 {{- $fields := dict -}}
-{{- range $key, $value := dict "intro" .cv.profile.intro "company" .cv.profile.company -}}
+{{- range $key := slice "intro" "company" "summary" -}}
+  {{- $value := index ($.cv.profile | default dict) $key -}}
   {{- if ne $value nil -}}
     {{- if eq (printf "%T" $value) "string" -}}
       {{- $fields = merge $fields (dict "profile" (dict $key (strings.TrimSpace $value))) -}}
@@ -9,9 +10,12 @@
     {{- end -}}
   {{- end -}}
 {{- end -}}
-{{- if ne .cv.core_competencies nil -}}
-  {{- $items := partial "util/presentation-tags.html" (dict "items" .cv.core_competencies "field" (print $source ".core_competencies")) -}}
-  {{- $fields = merge $fields (dict "core_competencies" $items) -}}
+{{- range $key := slice "core_competencies" "skills" -}}
+  {{- $values := index $.cv $key -}}
+  {{- if ne $values nil -}}
+    {{- $items := partial "util/presentation-tags.html" (dict "items" $values "field" (print $source "." $key)) -}}
+    {{- $fields = merge $fields (dict $key $items) -}}
+  {{- end -}}
 {{- end -}}
 {{- if ne .cv.tag_sections nil -}}
   {{- $sections := slice -}}

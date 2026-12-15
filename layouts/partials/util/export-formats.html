@@ -10,5 +10,5 @@
 {{- with .Site.GetPage "/solidresume-json" -}}
   {{- $resume = .OutputFormats.Get "JSONResume" -}}
 {{- end -}}
-{{- $settings := partialCached "util/boolean-params.html" .Site .Site.Language.Name -}}
+{{- $settings := partialCached "util/settings.html" .Site .Site.Language.Name -}}
 {{- return (dict "pdf" $pdf "markdown" $markdown "resume" $resume "printVersion" $settings.printVersion) -}}

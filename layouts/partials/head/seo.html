@@ -5,7 +5,7 @@
 
 <title>{{ $fullTitle }}</title>
 <link rel="canonical" href="{{ .Permalink }}">
-{{ with or $description (strings.TrimSpace ($cv.profile.summary | default "")) $cv.profile.intro }}
+{{ with or $description $cv.profile.summary $cv.profile.intro }}
   <meta name="description" content="{{ . }}">
   <meta property="og:description" content="{{ . }}">
 {{ end }}

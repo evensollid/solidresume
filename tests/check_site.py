@@ -1214,6 +1214,31 @@ class SiteTests(unittest.TestCase):
             self.assertEqual((host / "resume.md").read_text(), f"# Alex {lang}\n")
             self.assertIn("/resume.md", [a["href"] for a in Page(host / "index.html").attributes("a")])
 
+    def test_blank_summary_and_standalone_skills_across_formats(self):
+        site = self.standalone()
+        with (site / "hugo.toml").open("a") as config:
+            config.write('[params]\njsonResume = true\n')
+        profile = {"name": "Alex", "intro": "I build tools.", "summary": " \t\n "}
+        for values, expected in [(["  Go ", "SQL", "", "Go", " SQL ", "  "], ["Go", "SQL"]),
+                                 (["", "  "], [])]:
+            with self.subTest(skills=values):
+                (site / "data/cv/en.json").write_text(json.dumps({"profile": profile, "skills": values}))
+                build = self.build(site)
+                self.assertEqual(build.returncode, 0, build.stdout)
+                for view in ("index.html", "pdf/index.html"):
+                    path = self.output / view
+                    ids = [section.get("id") for section in Page(path).attributes("section")]
+                    self.assertNotIn("about", ids)
+                    self.assertEqual("skills" in ids, bool(expected))
+                    self.assertEqual(Page(path, section_id="skills").content, ["Skills", *expected] if expected else [])
+                markdown = (self.output / "resume.md").read_text()
+                self.assertNotIn("## About", markdown)
+                self.assertEqual("## Skills" in markdown, bool(expected))
+                self.assertEqual([line[2:] for line in markdown.splitlines() if line.startswith("- ")], expected)
+                resume = json.loads((self.output / "resume.json").read_text())
+                self.assertEqual(resume["basics"]["summary"], profile["intro"])
+                self.assertEqual(resume.get("skills", []), [{"name": skill} for skill in expected])
+
     def test_profile_without_summary(self):
         site = self.standalone()
         profile = {
@@ -1419,6 +1444,24 @@ class SiteTests(unittest.TestCase):
                     {"name": "Initrode", "position": "Junior Developer", "startDate": "1997", "endDate": "1998"},
                 ])
 
+    def test_json_resume_group_requires_a_nonempty_roles_list(self):
+        site = self.standalone()
+        config = site / "hugo.toml"
+        base = config.read_text()
+        for roles in ({}, {"roles": []}):
+            with self.subTest(roles=roles):
+                employer = {"company": "City Press", "role": "Editor", "json_resume_group": "Newsroom", **roles}
+                cv = {"profile": {"name": "Alex"}, "experience": [employer]}
+                (site / "data/cv/en.json").write_text(json.dumps(cv))
+                config.write_text(base)
+                build = self.build(site)
+                self.assertEqual(build.returncode, 0, build.stdout)
+                config.write_text(base + '[params]\njsonResume = true\n')
+                build = self.build(site)
+                self.assertNotEqual(build.returncode, 0, build.stdout)
+                self.assertIn("data/cv/en.experience[0].json_resume_group", build.stdout)
+                self.assertIn("non-empty roles list", build.stdout)
+
     def test_json_resume_group_requires_readable_headings(self):
         site = self.standalone()
         with (site / "hugo.toml").open("a") as config:
@@ -1556,6 +1599,53 @@ class SiteTests(unittest.TestCase):
         self.assertFalse(any("keywords" in job for job in resume["work"]))
         self.assertNotIn("skills", resume)
 
+    def test_json_resume_accepts_localized_present_dates(self):
+        site = self.standalone()
+        languages = sorted(path.stem for path in (ROOT / "i18n").glob("*.toml"))
+        languages.append("en-gb")
+        (site / "i18n").mkdir()
+        (site / "i18n/en-gb.toml").write_text('[work_period_present]\nother = "Still in post"\n')
+        cv = {"profile": {"name": "Alex"}, "experience": [{"role": "Editor", "start": "2020-02"}]}
+        with (site / "hugo.toml").open("a") as config:
+            config.write('[params]\njsonResume = true\n')
+            for lang in languages:
+                config.write(f'[languages.{lang}]\n')
+                (site / f"data/cv/{lang}.json").write_text(json.dumps(cv))
+        build = self.build(site)
+        self.assertEqual(build.returncode, 0, build.stdout)
+
+        # Round-trip the label Hugo actually renders for each language.
+        for lang in languages:
+            directory = self.output if lang == "en" else self.output / lang
+            markdown = (directory / "resume.md").read_text()
+            label = markdown.split("2020-02 – ", 1)[1].splitlines()[0]
+            self.assertTrue(label.strip(), lang)
+            if lang == "en-gb":
+                self.assertEqual(label, "Still in post")
+            cv["experience"][0]["end"] = f"  {label.upper()}  "
+            (site / f"data/cv/{lang}.json").write_text(json.dumps(cv))
+        build = self.build(site)
+        self.assertEqual(build.returncode, 0, build.stdout)
+        for lang in languages:
+            directory = self.output if lang == "en" else self.output / lang
+            resume = json.loads((directory / "resume.json").read_text())
+            self.assertEqual(resume["work"], [{"position": "Editor", "startDate": "2020-02"}], lang)
+
+    def test_invalid_employment_date_format_without_experience(self):
+        site = self.standalone()
+        config = site / "hugo.toml"
+        base = config.read_text() + '[languages.en]\n[languages.nb]\n[languages.nb.params]\n'
+        for lang in ("en", "nb"):
+            (site / f"data/cv/{lang}.json").write_text('{"profile":{"name":"Alex"}}')
+        for value in ('"day"', '"   "', 'false', '["year"]'):
+            with self.subTest(value=value):
+                config.write_text(base + f'employmentDateFormat = {value}\n')
+                build = self.build(site)
+                self.assertNotEqual(build.returncode, 0, build.stdout)
+                self.assertIn('params.employmentDateFormat for language "nb"', build.stdout)
+                self.assertIn("month-year", build.stdout)
+                self.assertIn('"year"', build.stdout)
+
     def test_employment_date_format(self):
         site = self.standalone()
         config = site / "hugo.toml"
@@ -1568,12 +1658,12 @@ class SiteTests(unittest.TestCase):
             "education": [{"degree": "BA", "end": "2014-06"}],
         }
         (site / "data/cv/en.json").write_text(json.dumps(cv))
-        for setting in (None, "month-year", "year"):
+        for setting in (None, "month-year", "year", "  YeAr ", " MOnTH-YeAr "):
             with self.subTest(setting=setting):
                 config.write_text(base + (f'employmentDateFormat = "{setting}"\n' if setting else ''))
                 build = self.build(site)
                 self.assertEqual(build.returncode, 0, build.stdout)
-                year_only = setting == "year"
+                year_only = (setting or "").strip().lower() == "year"
                 employer = ("2018-01", "2018" if year_only else "Jan 2018")
                 role_dates = [("2020-02-29", "2020" if year_only else "Feb 2020"),
                               ("2022-05", "2022" if year_only else "May 2022")]
@@ -1581,11 +1671,12 @@ class SiteTests(unittest.TestCase):
                 for section, expected in [("experience", [employer, *role_dates]),
                                           ("earlier-experience", earlier),
                                           ("education", [("2014-06", "Jun 2014")])]:
-                    page = Page(self.output / "index.html", keep_tags=("time",), section_id=section)
-                    labels = [label for tag, label in zip(page.content, page.content[1:]) if tag == "<time>"]
-                    self.assertEqual(labels, [label for _, label in expected], section)
-                    self.assertEqual([t["datetime"] for t in page.attributes("time")],
-                                     [date for date, _ in expected], section)
+                    for view in ("index.html", "pdf/index.html"):
+                        page = Page(self.output / view, keep_tags=("time",), section_id=section)
+                        labels = [label for tag, label in zip(page.content, page.content[1:]) if tag == "<time>"]
+                        self.assertEqual(labels, [label for _, label in expected], (view, section))
+                        self.assertEqual([t["datetime"] for t in page.attributes("time")],
+                                         [date for date, _ in expected], (view, section))
 
                 markdown = (self.output / "resume.md").read_text()
                 self.assertIn("2020-02-29 – 2022-05", markdown)
@@ -1622,6 +1713,70 @@ class SiteTests(unittest.TestCase):
                     self.assertIn(f"{role} {period}", page_text)
                 self.assertEqual([time["datetime"] for time in page.attributes("time")],
                                  ["2022", "2022", "2016", "2018", "2020", "2015"])
+
+    def test_first_valid_email_in_shared_and_per_language_contacts(self):
+        site = self.standalone()
+        with (site / "hugo.toml").open("a") as config:
+            config.write('[params]\njsonResume = true\n')
+        address = "alex.rivera+jobs@example.org"
+        second = "editor@example.org"
+        mailto = f"mailto:{address}"
+        secondary = f"mailto:{second}"
+        data = site / "data/cv/en.json"
+        data.write_text(json.dumps({
+            "profile": {"name": "Alex", "email": "broken@-host.org", "links": [
+                {"label": "Bad link", "url": "mailto:broken"},
+                {"label": "Editor", "url": secondary},
+            ]},
+            "contact": {"email": f"  {address}  "},
+        }))
+        for shared in (False, True):
+            with self.subTest(shared=shared):
+                primary = mailto
+                field = "data/cv/en.profile.email"
+                if shared:
+                    primary += "?subject=Job%20offer"
+                    field = "data/contact.items[0].url"
+                    (site / "data/contact.json").write_text(json.dumps({"items": [
+                        {"label": "Bad email", "url": "mailto:broken@-host.org"},
+                        {"label": "Contact", "url": primary},
+                        {"label": "Editor", "url": secondary},
+                        {"label": "Invalid secondary", "url": "mailto:broken"},
+                    ]}))
+                build = self.build(site, report=True)
+                self.assertEqual(build.returncode, 0, build.stdout)
+                self.assertIn(f"omitted {field}", build.stdout)
+                self.assertIn("solidresume-jsonresume-field", build.stdout)
+                for name in ("index.html", "pdf/index.html"):
+                    page = Page(self.output / name)
+                    links = [a["href"] for a in page.header_links if a["href"].startswith("mailto:")]
+                    self.assertEqual(links, [primary, secondary])
+                markdown = (self.output / "resume.md").read_text()
+                self.assertEqual(re.findall(r"\]\(<(mailto:[^>]+)>\)", markdown), [primary, secondary])
+                basics = json.loads((self.output / "resume.json").read_text())["basics"]
+                person = Page(self.output / "index.html").structured_data()["mainEntity"]
+                for metadata in (basics, person):
+                    self.assertEqual(metadata["email"], address)
+                    self.assertNotIn("broken", json.dumps(metadata))
+
+    def test_invalid_email_without_json_never_restores_a_legacy_contact(self):
+        site = self.standalone()
+        data = site / "data/cv/en.json"
+        for shared in (False, True):
+            with self.subTest(shared=shared):
+                email = "hidden@example.org" if shared else "not-an-email"
+                data.write_text(json.dumps({"profile": {"name": "Alex", "email": email}}))
+                if shared:
+                    (site / "data/contact.json").write_text(json.dumps({"items": [
+                        {"label": "Email", "url": "mailto:not-an-email"},
+                    ]}))
+                build = self.build(site)
+                self.assertEqual(build.returncode, 0, build.stdout)
+                self.assertNotIn("email", Page(self.output / "index.html").structured_data()["mainEntity"])
+                for name in ("index.html", "pdf/index.html", "resume.md"):
+                    content = (self.output / name).read_text()
+                    self.assertNotIn("mailto:", content)
+                    self.assertNotIn(email, content)
 
     def test_per_language_contacts_in_all_formats(self):
         site = self.standalone()

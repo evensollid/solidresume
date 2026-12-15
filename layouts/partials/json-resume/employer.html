@@ -1,10 +1,13 @@
 {{- $employer := .employer -}}
 {{- $groupTitle := "" -}}
-{{- if and $employer.roles (isset $employer "json_resume_group") -}}
+{{- if isset $employer "json_resume_group" -}}
   {{- if eq (printf "%T" $employer.json_resume_group) "string" -}}
     {{- $groupTitle = strings.TrimSpace $employer.json_resume_group -}}
   {{- end -}}
-  {{- if not $groupTitle -}}
+  {{- if not (and (reflect.IsSlice $employer.roles) $employer.roles) -}}
+    {{- errorf "SolidResume JSON Resume: %s.json_resume_group requires a non-empty roles list. Omit it for a single role." .field -}}
+    {{- $groupTitle = "" -}}
+  {{- else if not $groupTitle -}}
     {{- errorf "SolidResume JSON Resume: %s.json_resume_group must be a non-empty text heading. Omit it to export separate roles." .field -}}
   {{- end -}}
 {{- end -}}

@@ -12,4 +12,15 @@
   {{- end -}}
   {{- $settings.Set $name $enabled -}}
 {{- end -}}
+{{- $value := .Params.employmentDateFormat -}}
+{{- $format := "" -}}
+{{- if eq $value nil -}}
+  {{- $format = "month-year" -}}
+{{- else if eq (printf "%T" $value) "string" -}}
+  {{- $format = lower (strings.TrimSpace $value) -}}
+{{- end -}}
+{{- if not (in (slice "month-year" "year") $format) -}}
+  {{- errorf "SolidResume: params.employmentDateFormat for language %q must be \"month-year\" or \"year\", got %#v." .Language.Name $value -}}
+{{- end -}}
+{{- $settings.Set "employmentDateFormat" $format -}}
 {{- return $settings.Values -}}

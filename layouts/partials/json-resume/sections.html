@@ -8,7 +8,7 @@
 {{- $sections := newScratch -}}
 {{- $highlights := newScratch -}}
 {{- $selected := slice -}}
-{{- $settings := partialCached "util/boolean-params.html" site .lang -}}
+{{- $settings := partialCached "util/settings.html" site .lang -}}
 {{- range $section := .cv.sections -}}
   {{- $omitted := slice -}}
   {{- $isSelected := eq $section.placement "highlights" -}}

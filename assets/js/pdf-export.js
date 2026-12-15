@@ -85,7 +85,7 @@
   const contentTitle = title.textContent;
   const showPages = toggle.textContent;
   const wrap = CSS.supports('column-wrap: wrap') && CSS.supports('column-height: 1px');
-  let measurement;
+  let syncMeasurement;
   let pages = 0;
 
   function fitSheets() {
@@ -142,10 +142,7 @@
     renderSheets();
   }
 
-  function readPageCount() {
-    if (!measurement || measurement.fonts.status !== 'loaded') return;
-    // One fragment per printable column, including for the reflowed mobile view.
-    const count = measurement.body.firstElementChild.getClientRects().length;
+  function setPageCount(count) {
     if (!count || count === pages) return;
     const first = !pages;
     pages = count;
@@ -157,12 +154,8 @@
   }
 
   function measureSelection() {
-    if (!measurement) {
-      if (!options.querySelector('.pdf-measure-frame')) startPageCounter();
-      return;
-    }
-    measurement.body.replaceChildren(measurement.importNode(paper, true));
-    readPageCount();
+    if (syncMeasurement) syncMeasurement();
+    else if (!options.querySelector('.pdf-measure-frame')) startPageCounter();
   }
 
   async function startPageCounter() {
@@ -194,6 +187,8 @@
     const loaded = await Promise.all(styles);
     if (!frame.isConnected) return;
     if (loaded.includes(false)) {
+      // Leave the next selection free to retry a failed stylesheet load.
+      frame.remove();
       pages = 0;
       setMode(false);
       toggle.hidden = true;
@@ -201,10 +196,27 @@
       pageCount.value = pageCount.dataset.error;
       return;
     }
-    measurement = doc;
+    // Match the same sections and details in document order once per frame.
+    const copy = doc.importNode(paper, true);
+    const selector = ['section.section', ...details.map(({ input }) => input.dataset.include)].join(',');
+    const originals = paper.querySelectorAll(selector);
+    const targets = copy.querySelectorAll(selector);
+    doc.body.append(copy);
+    function readPageCount() {
+      if (!frame.isConnected || doc.fonts.status !== 'loaded') return;
+      // One fragment per printable column, including for the reflowed mobile view.
+      setPageCount(copy.getClientRects().length);
+    }
+    syncMeasurement = () => {
+      targets.forEach((target, index) => {
+        const hidden = originals[index].hidden;
+        if (target.hidden !== hidden) target.hidden = hidden;
+      });
+      readPageCount();
+    };
     doc.fonts.addEventListener('loadingdone', readPageCount);
     doc.body.addEventListener('load', readPageCount, true);
-    measureSelection();
+    readPageCount();
     doc.fonts.ready.then(readPageCount);
   }
 
@@ -224,7 +236,7 @@
   window.addEventListener('pageshow', updatePreview);
   document.getElementById('pdf-print').addEventListener('click', () => {
     // Keep the hidden measuring document out of Safari's script-initiated print job.
-    measurement = null;
+    syncMeasurement = null;
     options.querySelector('.pdf-measure-frame')?.remove();
     window.addEventListener('afterprint', measureSelection, { once: true });
     window.print();

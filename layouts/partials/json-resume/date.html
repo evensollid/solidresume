@@ -4,6 +4,7 @@
   {{- $value := strings.TrimSpace (printf "%v" .value) -}}
   {{- if eq (printf "%T" .value) "time.Time" }}{{ $value = .value.Format "2006-01-02" }}{{ end -}}
   {{- $current := slice
+    (lower (strings.TrimSpace (i18n "work_period_present")))
     "present" "current" "ongoing" "now" "today"
     "nå" "nåværende" "d.d." "dags dato" "i dag" "nu" "idag" "pågående" "í dag" "nú"
     "nykyhetki" "nykyinen" "heute" "aktuell" "heden"

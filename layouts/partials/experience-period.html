@@ -1,2 +1,2 @@
-{{- $format := site.Params.employmentDateFormat | default "month-year" -}}
-{{- partial "util/period.html" (dict "start" .start "end" .end "format" $format) -}}
+{{- $settings := partialCached "util/settings.html" site site.Language.Name -}}
+{{- partial "util/period.html" (dict "start" .start "end" .end "format" $settings.employmentDateFormat) -}}

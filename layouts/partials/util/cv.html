@@ -12,14 +12,13 @@
 {{- end -}}
 {{- $cv = merge $cv (partial "util/presentation-fields.html" (dict "cv" $cv "lang" .)) -}}
 {{- $relations := partial "util/section-roles.html" (dict "cv" $cv "lang" .) -}}
+{{- $settings := partialCached "util/settings.html" site . -}}
+{{- $contacts := dict -}}
 {{- if and (reflect.IsMap hugo.Data.contact) (isset hugo.Data.contact "items") -}}
-  {{- $relations = merge $relations (partial "util/shared-contact.html" (dict "items" hugo.Data.contact.items "lang" .)) -}}
+  {{- $contacts = partial "util/shared-contact.html" (dict "items" hugo.Data.contact.items "lang" . "warn" $settings.jsonResume) -}}
+{{- else -}}
+  {{- $contacts = partial "util/legacy-contact.html" (dict "cv" $cv "lang" . "warn" $settings.jsonResume) -}}
 {{- end -}}
-{{- $settings := partialCached "util/boolean-params.html" site . -}}
-{{- $contact := partial "util/contact-metadata.html" (dict "cv" $cv "shared" $relations "lang" . "warn" $settings.jsonResume) -}}
-{{- $relations = merge $relations (dict "contact" $contact) -}}
-{{- if not $relations.hasSharedContact -}}
-  {{- $items := partial "util/legacy-contact.html" (dict "cv" $cv "primaryEmail" $contact.email) -}}
-  {{- $relations = merge $relations (dict "contactItems" $items) -}}
-{{- end -}}
+{{- $metadata := partial "util/contact-metadata.html" (dict "contacts" $contacts "warn" $settings.jsonResume) -}}
+{{- $relations = merge $relations (dict "contact" $metadata "contactItems" $contacts.items) -}}
 {{- return (merge (dict "_solidresume" $relations) $cv) -}}

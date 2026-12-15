@@ -70,13 +70,29 @@ SolidResume v0.10.0 requires Hugo 0.158.0 or later and Go 1.25 or later. The sta
 
 ### Local test site (exampleSite)
 
-The example site builds the module from the current checkout. To preview the sample CVs locally or build a static copy, see the [example site guide](exampleSite/README.md). To run the integration tests, install Node.js 20 or later, run `npm ci --prefix tests --ignore-scripts` once, then run `python3 tests/check_site.py` from the repository root. The suite builds your example site and validates its JSON exports. Tests for specific CV content use fixed data in `tests/fixtures/`, so you can change the example profile and languages in a fork. The suite also checks that contact icons render when a site installs the theme from a Go module archive.
+The example site builds the module from the current checkout. To preview the sample CVs locally or build a static copy, see the [example site guide](exampleSite/README.md). With Node.js 20 or later installed, run the integration tests from the repository root.
+
+```sh
+npm ci --prefix tests --ignore-scripts
+python3 tests/check_site.py
+```
+
+The suite builds your example site and validates its JSON exports. Tests for specific CV content use fixed data in `tests/fixtures/`, so you can change the example profile and languages in a fork. The suite also checks that contact icons render when a site installs the theme from a Go module archive.
+
+To check the print controls, A4 preview and page counter in a browser, install Chromium once and run the browser tests.
+
+```sh
+tests/node_modules/.bin/playwright install chromium
+node --test tests/check_pdf.cjs
+```
+
+CI also runs the browser tests in WebKit and Firefox. Install either browser with the same Playwright command and set `PDF_BROWSER=webkit` or `PDF_BROWSER=firefox` when running the tests locally.
 
 ## Configuration Boundary
 
 Your site owns its address, content, languages and preferences. The module supplies the ModernResume layout and styles, translations, a favicon and an archetype. The example configuration shows how to set the language labels, author image and print control. [Example configuration](exampleSite/config/_default/hugo.toml)
 
-Use boolean values for `pdfResume`, `markdownResume`, `jsonResume`, `jsonResumeReport` and `printVersion`. The module also accepts the exact strings `"true"` and `"false"` for environment overrides. Other values stop the build with the setting and language.
+Use boolean values for `pdfResume`, `markdownResume`, `jsonResume`, `jsonResumeReport` and `printVersion`. SolidResume checks these values after Hugo reads the configuration. It also accepts the exact strings `"true"` and `"false"` for environment overrides. Other values stop the build with the setting and language.
 
 ## ModernResume
 
@@ -188,6 +204,8 @@ SolidResume supports multilingual sites. Each language needs:
 
 Each HTML page declares its own canonical URL and links to its translations. Its search and Open Graph descriptions use the local `profile.summary`, falling back to `profile.intro`. To supply a shorter description for a language, set `siteDescription` under that language’s parameters (for example, `[languages.nb.params]`). The JSON-LD describes each translation as a `ProfilePage` and uses the same person identifier across languages.
 
+When languages use separate domains, include each site's subdirectory in its own `baseURL`. Keep Hugo's default `relativeURLs = false` if these directories have different depths. Otherwise, Hugo can generate incorrect relative links to downloads and the PDF settings page.
+
 ### Enable multiple languages
 
 ```toml
@@ -277,7 +295,7 @@ items:
 
 When the site has a shared `items` list, it supplies all contact entries. Move any contacts you want to publish from `profile.email`, `profile.url`, `profile.links`, `contact.email` and `contact.website` into this list. Set `items: []` to hide contacts across all languages. If the file or the `items` key is absent, each CV uses its original per-language contact fields, including the `label` and `url` pairs in `profile.links`.
 
-Per-language contacts appear together in the HTML header and in the Markdown contact list, including distinct secondary addresses. JSON-LD and JSON Resume use the first valid email and website, checking `profile` before `contact`.
+The HTML header, print view and Markdown contact list include secondary addresses. All formats skip malformed email links. JSON-LD and JSON Resume use the first valid email and website, checking `profile` before `contact` for per-language contacts. A shared link such as `mailto:alex+jobs@example.org?subject=Interview` keeps its subject in the CV and supplies just `alex+jobs@example.org` to both JSON formats.
 
 ## CV Data Format
 
@@ -293,7 +311,7 @@ In experience bullets, wrap any phrase in double asterisks to make it bold, for 
 
 Add an optional `tags` list to an employer or an individual role to describe its main tasks, areas of responsibility or tools. Tags appear as small labels beneath the description, including when no summary or bullets are supplied. Employer tags appear once above the grouped roles; role tags stay with their role. For a single-role entry, put `tags` beside `role`.
 
-Use a few short labels, such as `"Perl"`, `"SQL"` or `"Fault diagnosis"`. Omit `tags` or use `tags: []` to leave them out. Blank tags and repeated labels within the same list are ignored. Tags are included in print and Markdown exports. The standalone top-level `skills` list remains supported; to move those skills into context, place them in the relevant `tags` lists and remove the top-level list.
+Use a few short labels, such as `"Perl"`, `"SQL"` or `"Fault diagnosis"`. Omit `tags` or use `tags: []` to leave them out. Tags are included in print and Markdown exports. You can also list standalone skills under `skills`. For `tags`, `skills` and `core_competencies`, SolidResume trims each label and ignores blanks and duplicates within each list.
 
 On wide screens, ModernResume aligns each role's dates to the right of its title. On narrow screens, dates appear below the title. If the employer's dates exactly match one of its roles, the page shows that period once, beside the role.
 
@@ -306,13 +324,15 @@ The HTML and printed CV show the month and year for employment dates by default 
 employmentDateFormat = "year"
 ```
 
-The setting applies to employer and role dates in both `experience` and `earlier_experience`. A date supplied as just a year always displays as a year. You can override the format per language under `[languages.<lang>.params]`. HTML `datetime` attributes, Markdown and JSON Resume exports retain the precision of the dates in your CV data.
+The setting applies to employer and role dates in both `experience` and `earlier_experience`. A date supplied as just a year always displays as a year. You can override the format per language under `[languages.<lang>.params]`. SolidResume ignores capitalization and surrounding spaces, then stops the build if the value is neither `month-year` nor `year`. HTML `datetime` attributes, Markdown and JSON Resume exports retain the precision of the dates in your CV data.
 
 ### Introduction, highlights and competencies
 
 Use `profile.role` for the title and `profile.company` for the current employer. The header shows the employer and location together beneath the role. All three fields are optional.
 
-`profile.intro` is a short statement accompanying the name and role. Use `profile.summary` for the optional About section. Separate paragraphs with a blank line. Set `placement: highlights` on a custom section to display its entries as a list before experience. Choose the results in the order you want them read. Their role references also work in that position. [Custom sections and role references](#custom-sections-and-role-references)
+`profile.intro` is a short statement accompanying the name and role. Use `profile.summary` for the optional About section. Separate paragraphs with a blank line. A blank summary leaves out the About section and lets the introduction supply the description and JSON Resume summary.
+
+Set `placement: highlights` on a custom section to display its entries as a list before experience. Choose the results in the order you want them read. Their role references also work in that position. [Custom sections and role references](#custom-sections-and-role-references)
 
 ```yaml
 profile:
@@ -421,8 +441,8 @@ Notes:
 - The profile and its name are required. Omit other sections to leave them off the page.
 - Dates:
   - Use ISO formats `YYYY`, `YYYY-MM`, or `YYYY-MM-DD` for `start`/`end`. The page displays dates in the current language and preserves their original precision in `<time datetime="…">`.
-  - For ongoing roles, set `end: "Present"` (or your localized equivalent). Non‑ISO values render as plain text (not inside `datetime`) to keep HTML5 valid.
-  - For a current role with a start date, you can omit `end`. HTML and Markdown label the role as ongoing in the CV’s language. If you know only when a role ended, supply just `end` to display it as an end date.
+  - For a current role with a start date, omit `end`. HTML and Markdown label the role as ongoing in the CV’s language. If you know only when a role ended, supply just `end` to display it as an end date.
+  - JSON Resume also recognizes `end: "Present"` and the CV language’s `work_period_present` translation, including a site override. These labels appear as plain text in HTML and leave out `endDate` in JSON.
 - Data is read from the consuming site, not from within the module.
 
 ### Custom sections and role references

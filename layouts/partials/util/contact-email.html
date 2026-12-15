@@ -1,0 +1,19 @@
+{{- /* Validate the mailbox only. Keep any query parameters on the original mailto link. */ -}}
+{{- $value := strings.TrimSpace (string (.value | default "")) -}}
+{{- $email := $value -}}
+{{- if hasPrefix (lower $value) "mailto:" -}}
+  {{- $email = "" -}}
+  {{- with (try (urls.Parse $value)).Value -}}
+    {{- if not (findRE `[[:space:][:cntrl:]]` $value) }}{{ $email = .Opaque }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- $local := "[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+" -}}
+{{- $domainLabel := `[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?` -}}
+{{- $mailPattern := printf `^%s(\.%s)*@(%s\.)+%s$` $local $local $domainLabel $domainLabel -}}
+{{- if not (findRE $mailPattern $email) -}}
+  {{- if and $value .warn -}}
+    {{- warnidf "solidresume-jsonresume-field" "SolidResume JSON Resume: omitted %s. Enter a valid email address." .field -}}
+  {{- end -}}
+  {{- $email = "" -}}
+{{- end -}}
+{{- return $email -}}

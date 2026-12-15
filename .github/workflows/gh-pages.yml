@@ -39,11 +39,19 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
-      - name: Install the pinned JSON Resume test validator
+      - name: Install test dependencies
         run: npm ci --prefix tests --ignore-scripts
 
       - name: Test the example and consumer sites
         run: python3 tests/check_site.py
+
+      - name: Check PDF controls in Chromium, WebKit and Firefox
+        if: matrix.publish
+        run: |
+          tests/node_modules/.bin/playwright install --with-deps chromium webkit firefox
+          for browser in chromium webkit firefox; do
+            PDF_BROWSER="$browser" node --test tests/check_pdf.cjs
+          done
 
       - name: Read the Pages URL
         if: matrix.publish && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

@@ -1,34 +1,42 @@
 {{- $cv := .cv -}}
-{{- $email := or .primaryEmail $cv.profile.email $cv.contact.email -}}
-{{- $items := slice -}}
+{{- $source := printf "data/cv/%s" .lang -}}
+{{- $contacts := newScratch -}}
+{{- $mail := slice -}}
+{{- range $key := slice "profile" "contact" -}}
+  {{- $address := (index $cv $key).email -}}
+  {{- $field := printf "%s.%s.email" $source $key -}}
+  {{- with partial "util/contact-email.html" (dict "value" $address "field" $field "warn" (and $.warn (not $mail))) -}}
+    {{- $contacts.Add "emails" (slice .) -}}
+    {{- $mail = $mail | append (dict "label" . "url" (print "mailto:" .)) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* Keep the primary address before profiles and additional addresses after them. */ -}}
+{{- $entries := first 1 $mail -}}
+{{- range $i, $link := $cv.profile.links -}}
+  {{- $field := printf "%s.profile.links[%d].url" $source $i -}}
+  {{- $entries = $entries | append (merge $link (dict "kind" "profile" "field" $field)) -}}
+{{- end -}}
+{{- $entries = $entries | append (after 1 $mail) -}}
+{{- range $item := slice (dict "key" "profile.url" "value" $cv.profile.url) (dict "key" "contact.website" "value" $cv.contact.website) -}}
+  {{- with strings.TrimSpace (string (.value | default "")) -}}
+    {{- $entries = $entries | append (dict "label" . "url" . "kind" "website" "field" (print $source "." $item.key)) -}}
+  {{- end -}}
+{{- end -}}
+
 {{- $seen := slice -}}
-{{- with $email -}}
-  {{- $url := print "mailto:" . -}}
-  {{- $items = $items | append (dict "url" $url "label" .) -}}
-  {{- $seen = $seen | append $url -}}
-{{- end -}}
-{{- range $cv.profile.links -}}
-  {{- if and .url (in $seen .url) }}{{ continue }}{{ end -}}
-  {{- $items = $items | append (merge . (dict "kind" "profile")) -}}
-  {{- with .url }}{{ $seen = $seen | append . }}{{ end -}}
-{{- end -}}
-{{- range slice $cv.profile.email $cv.contact.email -}}
-  {{- with . -}}
-    {{- $address := strings.TrimSpace (string .) -}}
-    {{- $url := print "mailto:" $address -}}
-    {{- if and $address (not (in $seen $url)) -}}
-      {{- $items = $items | append (dict "url" $url "label" $address) -}}
-      {{- $seen = $seen | append $url -}}
-    {{- end -}}
+{{- range $entries -}}
+  {{- $url := strings.TrimSpace (string (.url | default "")) -}}
+  {{- if and .field (hasPrefix (lower $url) "mailto:") -}}
+    {{- if not (partial "util/contact-email.html" (dict "value" $url "field" .field "warn" $.warn)) }}{{ continue }}{{ end -}}
   {{- end -}}
-{{- end -}}
-{{- range slice $cv.profile.url $cv.contact.website -}}
-  {{- with . -}}
-    {{- $url := strings.TrimSpace (string .) -}}
-    {{- if and $url (not (in $seen $url)) -}}
-      {{- $items = $items | append (dict "url" $url "label" $url) -}}
-      {{- $seen = $seen | append $url -}}
-    {{- end -}}
+  {{- if eq .kind "profile" -}}
+    {{- $contacts.Add "links" (slice .) -}}
+  {{- else if eq .kind "website" -}}
+    {{- $contacts.Add "websites" (slice (dict "value" $url "field" .field)) -}}
   {{- end -}}
+  {{- if and $url (in $seen $url) }}{{ continue }}{{ end -}}
+  {{- $contacts.Add "items" (slice (merge . (dict "url" $url))) -}}
+  {{- with $url }}{{ $seen = $seen | append . }}{{ end -}}
 {{- end -}}
-{{- return $items -}}
+{{- return $contacts.Values -}}
