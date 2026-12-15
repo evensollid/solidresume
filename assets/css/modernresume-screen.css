@@ -12,7 +12,24 @@
   }
   .cv-hero-inner { padding-block: clamp(1rem, 4.4vw, 2.25rem); }
   .cv-tools, .cv-exports { display: flex; align-items: center; }
-  .cv-exports { flex-wrap: wrap; gap: .25rem 1rem; }
+  .cv-exports {
+    --export-gap: 1rem;
+    flex-wrap: wrap;
+    gap: .25rem var(--export-gap);
+    /* Hide the dot at the start of a wrapped row, leaving room for focus outlines. */
+    clip-path: inset(-5px);
+  }
+  .cv-exports > * { position: relative; }
+  .cv-exports > :not([hidden]) ~ :not([hidden])::before {
+    content: "·" / "";
+    position: absolute;
+    inset-inline-end: 100%;
+    inset-block: 0;
+    inline-size: var(--export-gap);
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+  }
   .cv-tools {
     grid-column: 1 / -1;
     justify-content: flex-end;

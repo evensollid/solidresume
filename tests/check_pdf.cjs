@@ -244,6 +244,20 @@ test('without JavaScript the system still controls colors and the button stays h
   assert.notEqual(await headerColor(page), dark);
 });
 
+test('footer dots separate only visible export options', async t => {
+  const page = await openPage(t, { url: home });
+  const options = page.locator('.cv-exports > :visible');
+  const dots = () => options.evaluateAll(items =>
+    items.map(item => getComputedStyle(item, '::before').content.includes('·')));
+  assert.deepEqual(await dots(), [false, true, true, true]);
+  await page.locator('#print-cv').evaluate(button => { button.hidden = true; });
+  assert.deepEqual(await dots(), [false, true, true]);
+  await options.first().evaluate(link => link.remove());
+  assert.deepEqual(await dots(), [false, true]);
+  await options.first().evaluate(link => link.remove());
+  assert.deepEqual(await dots(), [false]);
+});
+
 test('mobile contact links use the full width below the portrait and wrap long addresses', async t => {
   const page = await openPage(t, { url: home, width: 320, hasTouch: true });
   await page.evaluate(() => document.fonts.ready);
