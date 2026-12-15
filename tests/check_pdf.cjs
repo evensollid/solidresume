@@ -480,6 +480,13 @@ test('role history distinguishes results and talks that reference the same role'
 
 test('direct links center and highlight the employer or role without adding history', async t => {
   const page = await openPage(t);
+  // WebKit can repeat the native fragment jump during the first frame after fonts load.
+  await page.addInitScript(() => window.addEventListener('load', () => {
+    window.addEventListener('pageshow', async () => {
+      await document.fonts.ready;
+      requestAnimationFrame(() => document.querySelector(':target')?.scrollIntoView());
+    }, { once: true });
+  }));
   for (const hash of ['#role-initech', '#role-initech-printers']) {
     await page.goto(home + hash);
     const heading = page.locator(hash + '.role-highlight:focus');

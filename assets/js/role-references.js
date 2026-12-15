@@ -97,6 +97,8 @@
     }
     window.addEventListener("pageshow", async () => {
       await document.fonts.ready;
+      // WebKit can repeat its fragment jump when it paints the loaded fonts.
+      await new Promise(resolve => requestAnimationFrame(resolve));
       requestAnimationFrame(() => {
         if (!signal.aborted && initial.matches(":target")) showRole(initial);
         pending.abort();
