@@ -6,7 +6,7 @@ The three CVs live in [`data/cv/`](data/cv/). Edit the [shared contact list](dat
 
 The example imports the module from the parent checkout through a local `replace` in `go.mod`.
 
-Each translation uses the ModernResume theme. A one-line introduction sits under Peter’s role. A short About section and two selected results introduce his work before the detailed job history. Follow a result’s role link to see where it happened.
+Each translation uses the ModernResume theme. A one-line introduction sits under Peter’s role. A short About section and two selected results introduce his work before the detailed job history. Follow the printer result to jump to Peter’s role as chair, or the lunchtime talk to jump to the Initech heading. Both use [`role_ref`](../README.md#custom-sections-and-role-references).
 
 Use the palette picker above the example CV to try Petrol, Skog, Kobber, Lavendel and Mono. Choose Mono for a grayscale CV. The palette stays selected in the current tab when you switch languages.
 

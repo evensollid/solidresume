@@ -12,6 +12,7 @@ core_competencies:
 
 experience:
   - company: "イニテック (Initech)"
+    id: "initech"
     start: "1999-01"
     end: "2001-05"
     tags: ["業務改善"]
@@ -72,7 +73,7 @@ sections:
         context: "イニテック社内のランチ勉強会"
         summary: "3階のプリンタを使い、用紙切れと紙詰まりの見分け方を実演。"
         kind: "talk"
-        role_ref: "initech-printers"
+        role_ref: "initech"
   - title: "主な成果"
     placement: highlights
     kind: work-highlight

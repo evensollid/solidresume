@@ -11,7 +11,7 @@ SolidResume is an open-source [Hugo](https://gohugo.io/) theme that turns one YA
   <img src="exampleSite/screenshots/cv-mobile-dark.png" width="24%" alt="Norwegian version of the same CV on a phone in dark mode">
 </p>
 
-- **Lead with your best work.** Put [selected results](#custom-sections-and-role-references) above your work history and link each one to the role behind it.
+- **Lead with your best work.** Put [selected results](#custom-sections-and-role-references) above your work history and link each one to a role or employer.
 - **Share a link in the reader’s language.** Each translation gets its own URL. SolidResume includes interface text in [13 languages](#languages).
 - **Choose your look.** Try five [color palettes](#modernresume) in the demo. Each adapts to light and dark mode.
 - **Keep your CV in Git.** Publish to GitHub Pages or any static host. Offer [Markdown](https://evensollid.github.io/solidresume/resume.md) and [JSON Resume](https://evensollid.github.io/solidresume/resume.json) downloads from the same source.
@@ -75,7 +75,7 @@ Hugo records the module version in `go.mod`. Repeat the two `hugo mod` commands 
 
 ## Tailor a PDF
 
-Open **Customize PDF** in the CV footer or [try it in the demo](https://evensollid.github.io/solidresume/pdf/). For a shorter application, you might keep your results, recent experience and education while leaving out earlier jobs and talks. Under **Additional details** you can also hide the photo, introduction, contact details, role references, experience tags or footer.
+Open **Customize PDF** in the CV footer or [try it in the demo](https://evensollid.github.io/solidresume/pdf/). For a shorter application, you might keep your results, recent experience and education while leaving out earlier jobs and talks. Under **Additional details** you can also hide the photo, introduction, contact details, role and employer names beneath selected results, experience tags or footer.
 
 [![PDF export with five of eleven sections selected and an estimated length of one A4 page](exampleSite/screenshots/pdf-preview.png)](https://evensollid.github.io/solidresume/pdf/)
 
@@ -135,17 +135,26 @@ Employment dates show the month and year when available. Set `employmentDateForm
 
 ### Custom sections and role references
 
-Add a `sections` list to the same file. This example links a result to the Initrode role above and adds a talk after the projects section.
+Use `role_ref` in a `sections` entry to link to an `id` in `experience`. For a single job like the Initrode example above, the ID points to the role title. When the employer has a `roles` list, you can give the employer and each role a separate ID.
 
 ```yaml
+experience:
+  - company: "Initech"
+    id: "initech"
+    roles:
+      - role: "Software Engineer"
+      - role: "Chair, Anti-Printer-Jam Working Group"
+        id: "initech-printers"
+
 sections:
   - title: "Selected results"
     placement: highlights
-    kind: work-highlight
     entries:
-      - title: "Eight reminders down to one"
-        summary: "A single prompt at submission replaced eight memos about TPS cover sheets."
-        role_ref: "initrode-developer"
+      - title: "Reduced costs across two teams"
+        role_ref: "initech"
+      - title: "Twelve printers back in service"
+        role_ref: "initech-printers"
+        kind: work-highlight
   - title: "Talks and workshops"
     entries:
       - title: "What does PC LOAD LETTER actually mean?"
@@ -158,8 +167,9 @@ sections:
 ```
 
 - Give each section and entry a `title`. The other entry fields are optional. Use `layout: list` for compact bullets or `placement: highlights` for a list near the top of the CV.
-- To link an entry to a job, match `role_ref` to an `id` on a single or nested role. Each ID must be unique within its language file. Start with a letter or digit, then use letters, digits, periods, underscores or hyphens.
-- On the web, select a linked title or the arrow beside a selected result to jump to the highlighted role. In print and Markdown, readers see the role and employer beneath the entry. The `kind` field controls the [JSON Resume export](#exporting-custom-sections).
+- The first result links to the [Initech heading](https://evensollid.github.io/solidresume/#role-initech). The second links to [Chair, Anti-Printer-Jam Working Group](https://evensollid.github.io/solidresume/#role-initech-printers). Select a result or press Enter on its link to highlight the heading. Use Back to return to the result.
+- An employer ID requires a company name and a nonempty `roles` list. A role ID requires a role title. All IDs must be unique across employers and roles in the same language file. Start with a letter or digit, then use letters, digits, periods, underscores or hyphens.
+- Print, PDF and Markdown show “At Initech” beneath the first result and the role and employer beneath the second. The `kind` field controls the [JSON Resume export](#exporting-custom-sections).
 
 ### Education, projects, skills and languages
 
@@ -306,7 +316,7 @@ experience:
         json_resume_note: "concurrent with the software engineer role"
 ```
 
-Give the employer its own dates for the full period. The single `work` item uses the employer’s dates, summary and tags. Its `highlights` list contains the shared bullets followed by one line per role with its dates, title and optional note.
+Give the employer its own dates for the full period. The single `work` item uses the employer’s dates, summary and tags. Its `highlights` list contains the shared bullets, any `work-highlight` entries linked to the employer, then one line per role with its dates, title and optional note.
 
 The same item keeps individual roles in `custom.solidresume.roles`, including their IDs, dates, summaries, highlights, notes and keywords. Omit `json_resume_group` to export one job per role.
 
@@ -319,10 +329,12 @@ Set `kind` on a section or override it on an individual entry. This lets you cho
 | `publication` or `talk` | Adds a `publications` item with the context as publisher, date as `releaseDate` and first link as URL. A talk also sets `type` to `talk`. |
 | `award` | Adds an `awards` item with the context as the awarding organization. |
 | `certificate` | Adds a `certificates` item with the context as issuer and the first link as URL. |
-| `work-highlight` | Adds the title and summary to the linked role’s `highlights`. Requires `role_ref`. |
+| `work-highlight` | Adds the title and summary to the linked role’s `highlights` or to the employer’s `highlights` when using `json_resume_group`. Requires `role_ref`. |
 | `free` (default) | Skips the standard JSON Resume fields. Use this to opt out of an inherited kind. |
 
-Sections with `placement: highlights` also appear in `custom.solidresume.highlights`, including `free` entries. Each group keeps its title, kind and ordered entries. Entries retain their title, kind, date, context, summary, role reference and links.
+Sections with `placement: highlights` also appear in `custom.solidresume.highlights`, including `free` entries. Each group keeps its title, kind and ordered entries. Entries retain their title, kind, date, context, summary, `role_ref` and links.
+
+When exporting one job per role, there’s no shared `work` item. Employer references stay in selected results, and SolidResume leaves employer-wide highlights out of individual roles. Set [`json_resume_group`](#grouped-employment-in-json-resume) to include them in `work`.
 
 Run `HUGO_PARAMS_JSONRESUMEREPORT=true hugo` with JSON Resume enabled to list omitted entries as build warnings.
 

@@ -16,6 +16,12 @@ other = "{{ .Role }}{{ with .Company }} ({{ . }}){{ end }}"
 [role_reference_text]
 other = "Starf · {{ .Role }}{{ with .Company }} ({{ . }}){{ end }}"
 
+[employer_reference_link]
+other = "Skoða starfsreynslu hjá {{ .Company }}"
+
+[employer_reference_text]
+other = "Hjá {{ .Company }}"
+
 [markdown_version]
 other = "Markdown"
 
@@ -86,7 +92,7 @@ other = "Stutt kynning undir nafni"
 other = "Tengiliðaupplýsingar"
 
 [pdf_include_result_roles]
-other = "Tilvísanir í störf í völdum árangursdæmum"
+other = "Störf og vinnuveitendur í völdum árangursdæmum"
 
 [pdf_include_tags]
 other = "Merki í starfsreynslu"

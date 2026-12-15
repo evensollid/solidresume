@@ -16,6 +16,12 @@ other = "{{ .Role }}{{ with .Company }} hos {{ . }}{{ end }}"
 [role_reference_text]
 other = "Som {{ .Role }}{{ with .Company }} hos {{ . }}{{ end }}"
 
+[employer_reference_link]
+other = "Gå til erhvervserfaring hos {{ .Company }}"
+
+[employer_reference_text]
+other = "Hos {{ .Company }}"
+
 [markdown_version]
 other = "Markdown"
 
@@ -86,7 +92,7 @@ other = "Kort introduktion under navnet"
 other = "Kontaktoplysninger"
 
 [pdf_include_result_roles]
-other = "Henvisninger til stillinger i udvalgte resultater"
+other = "Stillinger og arbejdsgivere i udvalgte resultater"
 
 [pdf_include_tags]
 other = "Tags under erhvervserfaring"

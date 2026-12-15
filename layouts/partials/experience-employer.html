@@ -10,7 +10,9 @@
   {{ end }}
   {{ if or .company $showPeriod }}
     <div class="employer-header">
-      {{ with .company }}<h3 class="employer-title">{{ . }}</h3>{{ end }}
+      {{ if .company }}
+        {{ partial "experience-title.html" (dict "level" 3 "class" "employer-title" "title" .company "id" (and .roles .id)) }}
+      {{ end }}
       {{ if $showPeriod }}{{ partial "experience-period.html" . }}{{ end }}
     </div>
   {{ end }}
@@ -26,9 +28,7 @@
   {{ range .roles | default (slice .) }}
     <div class="role">
       {{ if .role }}
-        {{ printf "<h%d class=\"role-title\"" $roleLevel | safeHTML }}{{ with .id }}{{ printf " id=\"role-%s\" tabindex=\"-1\"" (. | htmlEscape) | safeHTML }}{{ end }}{{ ">" | safeHTML }}
-        {{ if .id }}<span class="role-title-text">{{ .role }}</span>{{ else }}{{ .role }}{{ end -}}
-        {{ printf "</h%d>" $roleLevel | safeHTML }}
+        {{ partial "experience-title.html" (dict "level" $roleLevel "class" "role-title" "title" .role "id" .id) }}
       {{ end }}
       {{ partial "experience-period.html" . }}
       {{ if or .summary .bullets }}

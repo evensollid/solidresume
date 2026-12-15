@@ -55,7 +55,7 @@ a { color: inherit; text-decoration: none; }
 .section-entry { break-inside: avoid; }
 .role-icon { display: none; }
 .role-reference-print { display: block; }
-.role-title[id], .role-reference { outline: none; }
+.employer-title[id], .role-title[id], .role-reference { outline: none; }
 
 /* Use the printable width for prose and let long roles flow across pages. */
 .entry-details, .section-entry-list,

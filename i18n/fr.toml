@@ -16,6 +16,12 @@ other = "{{ .Role }}{{ with .Company }} chez {{ . }}{{ end }}"
 [role_reference_text]
 other = "En tant que {{ .Role }}{{ with .Company }} chez {{ . }}{{ end }}"
 
+[employer_reference_link]
+other = "Voir l’expérience professionnelle chez {{ .Company }}"
+
+[employer_reference_text]
+other = "Chez {{ .Company }}"
+
 [markdown_version]
 other = "Markdown"
 
@@ -86,7 +92,7 @@ other = "Brève présentation sous le nom"
 other = "Coordonnées"
 
 [pdf_include_result_roles]
-other = "Renvois aux postes dans les résultats sélectionnés"
+other = "Postes et employeurs dans les résultats sélectionnés"
 
 [pdf_include_tags]
 other = "Mots-clés des expériences professionnelles"

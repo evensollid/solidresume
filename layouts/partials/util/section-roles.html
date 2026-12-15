@@ -2,17 +2,28 @@
 {{- $roles := newScratch -}}
 {{- range .cv.experience -}}
   {{- $company := .company -}}
-  {{- range .roles | default (slice .) -}}
+  {{- /* A group and its roles share one namespace. A standalone role occurs only once. */ -}}
+  {{- range (slice .) | append (.roles | default slice) -}}
     {{- if isset . "id" -}}
       {{- $id := .id -}}
       {{- if not (and (eq (printf "%T" $id) "string") (findRE `^[\p{L}\p{N}][\p{L}\p{N}_.-]*$` $id)) -}}
         {{- errorf "SolidResume: invalid role id %v in %s. Use a string starting with a letter or number, followed by letters, numbers, dots, underscores or hyphens." $id $source -}}
       {{- else if $roles.Get $id -}}
         {{- errorf "SolidResume: duplicate role id %q in %s." $id $source -}}
+      {{- else if and .roles (not (reflect.IsSlice .roles)) -}}
+        {{- errorf "SolidResume: employer id %q in %s needs a roles list." $id $source -}}
+      {{- else if and .roles (not (and (eq (printf "%T" $company) "string") (strings.TrimSpace $company))) -}}
+        {{- errorf "SolidResume: employer id %q in %s needs a non-empty company name." $id $source -}}
+      {{- else if .roles -}}
+        {{- $target := dict "Company" $company -}}
+        {{- $roles.Set $id (merge $target (dict "Label" (i18n "employer_reference_link" $target)
+            "Hint" $company "Text" (i18n "employer_reference_text" $target))) -}}
       {{- else if not (and (eq (printf "%T" .role) "string") (strings.TrimSpace .role)) -}}
         {{- errorf "SolidResume: role id %q in %s needs a non-empty role title." $id $source -}}
       {{- else -}}
-        {{- $roles.Set $id (dict "Role" .role "Company" $company) -}}
+        {{- $target := dict "Role" .role "Company" $company -}}
+        {{- $roles.Set $id (merge $target (dict "Label" (i18n "role_reference_link" $target)
+            "Hint" (i18n "role_reference_hint" $target) "Text" (i18n "role_reference_text" $target))) -}}
       {{- end -}}
     {{- end -}}
   {{- end -}}
@@ -43,7 +54,7 @@
       {{- if and (eq (printf "%T" .role_ref) "string") ($roles.Get .role_ref) -}}
         {{- $hasRefs = true -}}
       {{- else -}}
-        {{- errorf "SolidResume: unknown role_ref %v on entry %q in %s. Use the id of a role in this language." .role_ref .title $source -}}
+        {{- errorf "SolidResume: unknown role_ref %v on entry %q in %s. Use the id of an employer or role in this language." .role_ref .title $source -}}
       {{- end -}}
     {{- end -}}
   {{- end -}}

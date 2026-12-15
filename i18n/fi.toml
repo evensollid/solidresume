@@ -16,6 +16,12 @@ other = "{{ .Role }}{{ with .Company }} ({{ . }}){{ end }}"
 [role_reference_text]
 other = "Tehtävässä {{ .Role }}{{ with .Company }} ({{ . }}){{ end }}"
 
+[employer_reference_link]
+other = "Siirry työkokemukseen ({{ .Company }})"
+
+[employer_reference_text]
+other = "Työnantaja · {{ .Company }}"
+
 [markdown_version]
 other = "Markdown"
 
@@ -86,7 +92,7 @@ other = "Lyhyt esittely nimen alla"
 other = "Yhteystiedot"
 
 [pdf_include_result_roles]
-other = "Viittaukset työtehtäviin valituissa tuloksissa"
+other = "Työtehtävät ja työnantajat valituissa tuloksissa"
 
 [pdf_include_tags]
 other = "Työkokemuksen avainsanat"

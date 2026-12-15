@@ -16,6 +16,12 @@ other = "{{ .Role }}{{ with .Company }} bij {{ . }}{{ end }}"
 [role_reference_text]
 other = "Als {{ .Role }}{{ with .Company }} bij {{ . }}{{ end }}"
 
+[employer_reference_link]
+other = "Ga naar de werkervaring bij {{ .Company }}"
+
+[employer_reference_text]
+other = "Bij {{ .Company }}"
+
 [markdown_version]
 other = "Markdown"
 
@@ -86,7 +92,7 @@ other = "Korte introductie onder de naam"
 other = "Contactgegevens"
 
 [pdf_include_result_roles]
-other = "Verwijzingen naar functies bij geselecteerde resultaten"
+other = "Functies en werkgevers bij geselecteerde resultaten"
 
 [pdf_include_tags]
 other = "Tags bij werkervaring"

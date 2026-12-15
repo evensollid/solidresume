@@ -16,6 +16,12 @@ other = "{{ .Role }}{{ with .Company }} på {{ . }}{{ end }}"
 [role_reference_text]
 other = "Som {{ .Role }}{{ with .Company }} på {{ . }}{{ end }}"
 
+[employer_reference_link]
+other = "Gå till arbetslivserfarenhet på {{ .Company }}"
+
+[employer_reference_text]
+other = "På {{ .Company }}"
+
 [markdown_version]
 other = "Markdown"
 
@@ -86,7 +92,7 @@ other = "Kort presentation under namnet"
 other = "Kontaktuppgifter"
 
 [pdf_include_result_roles]
-other = "Hänvisningar till roller i utvalda resultat"
+other = "Roller och arbetsgivare i utvalda resultat"
 
 [pdf_include_tags]
 other = "Taggar under arbetslivserfarenhet"

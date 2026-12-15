@@ -58,7 +58,7 @@
     {{- end -}}
   {{- end -}}
   {{- with $entry.role_ref -}}
-    {{- with index $.roles (string .) }}{{ $separator }}{{ template "cv-inline-text" (i18n "role_reference_text" .) }}{{ end -}}
+    {{- with index $.roles (string .) }}{{ $separator }}{{ template "cv-inline-text" .Text }}{{ end -}}
   {{- end -}}
 {{- end -}}
 {{- define "cv-section" -}}

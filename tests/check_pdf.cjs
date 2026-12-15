@@ -318,6 +318,36 @@ test('result and talk titles link to roles with dismissible hints for mouse and 
   await page.locator('#role-initech-printers.role-highlight:focus').waitFor();
 });
 
+test('employer and nested role links focus and highlight their own headings', async t => {
+  const page = await openPage(t, { url: base });
+  const result = page.locator('.selected-results a[href="#role-initech"]');
+  const employer = page.locator('h3.employer-title#role-initech.role-highlight:focus');
+  assert.equal(await result.getAttribute('aria-label'), 'Fewer reminders — Go to work experience at Initech');
+  await page.evaluate(() => document.fonts.ready);
+  await page.keyboard.press(engine === 'webkit' ? 'Alt+Tab' : 'Tab');
+  await result.focus();
+  assert.equal(await page.locator('.role-hint').innerText(), 'Initech');
+  await page.keyboard.press('Enter');
+  await employer.waitFor();
+  assert.equal(page.url(), base + '#role-initech');
+  assert.equal(await employer.locator('.role-title-text').innerText(), 'Initech');
+  await page.goBack();
+  await result.and(page.locator(':focus')).waitFor();
+  assert.equal(await page.locator('.role-highlight').count(), 0);
+  await page.goForward();
+  await employer.waitFor();
+  await page.locator('.selected-results a[href="#role-initech-printers"]').click();
+  await page.locator('.role-title#role-initech-printers.role-highlight:focus').waitFor();
+  assert.equal(await page.locator('.role-highlight').count(), 1);
+
+  await page.goto(base + 'pdf/');
+  await waitForCounter(page);
+  const reference = page.locator('.selected-results .role-reference-print').first();
+  assert.equal(await reference.innerText(), 'At Initech');
+  assert.ok(await reference.isVisible());
+  assert.equal(await page.locator('a.role-reference').count(), 0);
+});
+
 test('role hints use free space beside results and dated talks on wide screens', async t => {
   const page = await openPage(t, { url: home });
   const result = page.locator('.selected-results a.role-reference').last();
@@ -448,17 +478,18 @@ test('role history distinguishes results and talks that reference the same role'
   assert.equal(page.url(), home);
 });
 
-test('direct role links center and highlight the role without adding history', async t => {
-  const url = home + '#role-initech-printers';
+test('direct links center and highlight the employer or role without adding history', async t => {
   const page = await openPage(t);
-  await page.goto(url);
-  const heading = page.locator('#role-initech-printers.role-highlight:focus');
-  await heading.waitFor();
-  const box = await heading.boundingBox();
-  assert.ok(Math.abs(box.y + box.height / 2 - page.viewportSize().height / 2) <= 2);
-  assert.equal(await page.evaluate(() => history.state), null);
-  await page.goBack();
-  assert.equal(page.url(), pdf);
+  for (const hash of ['#role-initech', '#role-initech-printers']) {
+    await page.goto(home + hash);
+    const heading = page.locator(hash + '.role-highlight:focus');
+    await heading.waitFor();
+    const box = await heading.boundingBox();
+    assert.ok(Math.abs(box.y + box.height / 2 - page.viewportSize().height / 2) <= 2);
+    assert.equal(await page.evaluate(() => history.state), null);
+    await page.goBack();
+    assert.equal(page.url(), pdf);
+  }
 });
 
 test('a direct role link does not take focus back after early interaction', async t => {

@@ -11,6 +11,9 @@
     {{- $highlights = $highlights | append . -}}
   {{- end -}}
 {{- end -}}
-{{- with .extraHighlights }}{{ $highlights = $highlights | append . }}{{ end -}}
+{{- with $entry.id -}}
+  {{- with index $.linkedHighlights . }}{{ $highlights = $highlights | append . }}{{ end -}}
+{{- end -}}
+{{- with .roleLines }}{{ $highlights = $highlights | append . }}{{ end -}}
 {{- with $highlights }}{{ $work = merge $work (dict "highlights" .) }}{{ end -}}
 {{- return $work -}}

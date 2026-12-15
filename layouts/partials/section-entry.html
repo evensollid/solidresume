@@ -1,11 +1,11 @@
 {{- $entry := .entry -}}
-{{- $role := dict -}}
-{{- with $entry.role_ref }}{{ $role = index $.roles (string .) }}{{ end -}}
+{{- $target := dict -}}
+{{- with $entry.role_ref }}{{ $target = index $.roles (string .) }}{{ end -}}
 {{ if .list }}<strong class="entry-title">{{ else }}<h3 class="entry-title">{{ end -}}
-  {{- if and $role (ne page.Type "solidresume-pdf") -}}
+  {{- if and $target (ne page.Type "solidresume-pdf") -}}
     <a class="role-reference" href="#role-{{ $entry.role_ref }}"
-      aria-label="{{ $entry.title }} — {{ i18n "role_reference_link" $role }}"
-      data-role-hint="{{ i18n "role_reference_hint" $role }}">
+      aria-label="{{ $entry.title }} — {{ $target.Label }}"
+      data-role-hint="{{ $target.Hint }}">
       {{- $entry.title -}}<span class="role-icon" aria-hidden="true">&nbsp;{{ partialCached "contact-icon.html" "briefcase" "briefcase" }}</span>
     </a>
   {{- else -}}
@@ -14,7 +14,7 @@
 {{- if .list }}</strong>{{ else }}</h3>{{ end -}}
 {{ if and .list $entry.summary }} <span class="section-entry-summary">– {{ $entry.summary }}</span>{{ end }}
 {{ with $entry.date }}<div class="meta entry-date">{{ partial "util/time.html" . }}</div>{{ end }}
-{{ if or $entry.context (and (not .list) $entry.summary) $entry.links $role }}
+{{ if or $entry.context (and (not .list) $entry.summary) $entry.links $target }}
 <div class="entry-details">
   {{ with $entry.context }}<p class="entry-context">{{ . }}</p>{{ end }}
   {{ if not .list }}{{ with $entry.summary }}<p>{{ . }}</p>{{ end }}{{ end }}
@@ -23,6 +23,6 @@
       {{ range $i, $link := . }}{{ if $i }} · {{ end }}<a href="{{ partial "util/cv-link.html" $link.url }}">{{ or $link.label $link.url }}</a>{{ end }}
     </p>
   {{ end }}
-  {{ with $role }}<p class="meta role-reference-print">{{ i18n "role_reference_text" . }}</p>{{ end }}
+  {{ with $target }}<p class="meta role-reference-print">{{ .Text }}</p>{{ end }}
 </div>
 {{ end }}

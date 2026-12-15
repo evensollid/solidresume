@@ -12,6 +12,7 @@ core_competencies:
 
 experience:
   - company: "Initech"
+    id: "initech"
     start: "1999-01"
     end: "2001-05"
     tags: ["Prosessforenkling"]
@@ -72,7 +73,7 @@ sections:
         context: "Lunsjforedrag hos Initech"
         summary: "Brukte skriveren fra tredje etasje til å vise forskjellen på tom papirskuff og papirstopp."
         kind: "talk"
-        role_ref: "initech-printers"
+        role_ref: "initech"
   - title: "Utvalgte resultater"
     placement: highlights
     kind: work-highlight

@@ -17,6 +17,9 @@
   {{- $name = "" -}}
 {{- else if $employer.roles -}}
   {{- $inheritedTags = partial "util/experience-tags.html" $employer.tags -}}
+  {{- if and $employer.id (index .linkedHighlights $employer.id) (partialCached "util/settings.html" site site.Language.Name).jsonResumeReport -}}
+    {{- warnf "SolidResume JSON Resume: %s: omitted employer highlights for %q from work. Set json_resume_group to export them with the employer." .field $employer.id -}}
+  {{- end -}}
 {{- end -}}
 
 {{- $roles := slice -}}
@@ -24,10 +27,8 @@
 {{- range $j, $role := $employer.roles | default (slice $employer) -}}
   {{- $field := $.field -}}
   {{- if $employer.roles }}{{ $field = printf "%s.roles[%d]" $field $j }}{{ end -}}
-  {{- $linked := slice -}}
-  {{- with $role.id }}{{ $linked = index $.linkedHighlights . }}{{ end -}}
   {{- $item := partial "json-resume/work-entry.html" (dict "entry" $role "field" $field
-      "name" $name "position" $role.role "inheritedTags" $inheritedTags "extraHighlights" $linked) -}}
+      "name" $name "position" $role.role "inheritedTags" $inheritedTags "linkedHighlights" $.linkedHighlights) -}}
   {{- if $groupTitle -}}
     {{- if not $item.position -}}
       {{- errorf "SolidResume JSON Resume: %s.role needs a non-empty title to export grouped roles." $field -}}
@@ -41,7 +42,7 @@
 {{- $work := $roles -}}
 {{- if $groupTitle -}}
   {{- $group := partial "json-resume/work-entry.html" (dict "entry" $employer "field" .field
-      "name" $employer.company "position" $groupTitle "extraHighlights" $lines) -}}
+      "name" $employer.company "position" $groupTitle "linkedHighlights" .linkedHighlights "roleLines" $lines) -}}
   {{- $work = slice (merge $group (dict "custom" (dict "solidresume" (dict "roles" $roles)))) -}}
 {{- end -}}
 {{- return $work -}}

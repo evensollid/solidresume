@@ -1,0 +1,5 @@
+{{- printf "<h%d class=\"%s\"" .level .class | safeHTML -}}
+{{- with .id }}{{ printf " id=\"role-%s\" tabindex=\"-1\"" (. | htmlEscape) | safeHTML }}{{ end -}}
+{{- ">" | safeHTML -}}
+{{- if .id }}<span class="role-title-text">{{ .title }}</span>{{ else }}{{ .title }}{{ end -}}
+{{- printf "</h%d>" .level | safeHTML -}}

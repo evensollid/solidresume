@@ -16,6 +16,12 @@ other = "{{ with .Company }}{{ . }}の{{ end }}{{ .Role }}"
 [role_reference_text]
 other = "{{ with .Company }}{{ . }}の{{ end }}{{ .Role }}として"
 
+[employer_reference_link]
+other = "{{ .Company }}での職務経歴へ"
+
+[employer_reference_text]
+other = "勤務先：{{ .Company }}"
+
 [markdown_version]
 other = "Markdown"
 
@@ -86,7 +92,7 @@ other = "氏名の下の短い紹介文"
 other = "連絡先"
 
 [pdf_include_result_roles]
-other = "主な実績に関連する職務"
+other = "主な実績に関連する職務と勤務先"
 
 [pdf_include_tags]
 other = "職務経歴のタグ"

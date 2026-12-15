@@ -814,7 +814,7 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(Page(directory / "pdf/index.html", section_id="experience").content,
                          Page(directory / "index.html", section_id="experience").content)
         for label in ("Seksjoner", "Andre detaljer", "Profilbilde", "Kort introduksjon under navnet",
-                      "Kontaktinformasjon", "Stillingshenvisninger i utvalgte resultater",
+                      "Kontaktinformasjon", "Stillinger og arbeidsgivere i utvalgte resultater",
                       "Emneknagger i arbeidserfaring", "Bunntekst", "Tilbakestill", "Skriv ut / lagre PDF",
                       "Anslått antall A4-sider", "Endelige sideskift avhenger av marger og skalering.",
                       "Bruk nettleserens utskriftsfunksjon for å lagre hele CV-en som PDF."):
@@ -938,7 +938,7 @@ class SiteTests(unittest.TestCase):
         cv = {
             "profile": {"name": "Alex Rivera"},
             "experience": [
-                {"company": "Studio", "role": "Editor", "id": "studio-editor"},
+                {"company": "Studio", "role": "Editor", "id": "studio-editor", "roles": []},
                 {"company": "Northstar & Co", "roles": [
                     {"role": "Reporter"},
                     {"role": "Features lead", "id": "features-lead"},
@@ -988,6 +988,7 @@ class SiteTests(unittest.TestCase):
         headings = [attrs for tag, attrs in page.elements if tag in ("h3", "h4") and attrs.get("id") in roles]
         self.assertCountEqual([heading["id"] for heading in headings], roles)
         self.assertTrue(all(heading.get("tabindex") == "-1" for heading in headings))
+        self.assertTrue(all(heading["class"] == "role-title" for heading in headings))
         print_refs = [attrs for _, attrs in page.elements if "role-reference-print" in attrs.get("class", "").split()]
         self.assertEqual(len(print_refs), 2)
         self.assertIn("https://example.org/talk", [link["href"] for link in page.attributes("a")])
@@ -999,6 +1000,60 @@ class SiteTests(unittest.TestCase):
         self.assertIn("[Recording](<https://example.org/talk>)", markdown)
         self.assertRegex(markdown, r"(?m)^- [^\n]*Doubled subscriptions")
         self.assertIn("- **Released a free archive** – Open to all. No subscription required.", markdown)
+
+    def test_employer_reference_with_separate_json_roles(self):
+        site = self.standalone()
+        with (site / "hugo.toml").open("a") as config:
+            config.write('[params]\njsonResume = true\n[languages.nb]\nweight = 1\n')
+        company = "Nord & Sør [Media]"
+        result = {"title": "Åpnet arkivet", "role_ref": "sør.media"}
+        cv = {
+            "profile": {"name": "Alex"},
+            "experience": [{"company": company, "id": "sør.media",
+                            "roles": [{"role": "Redaktør"}, {"role": "Journalist"}]}],
+            "sections": [{"title": "Utvalgte resultater", "placement": "highlights",
+                          "kind": "work-highlight", "entries": [result]}],
+        }
+        (site / "data/cv/nb.json").write_text(json.dumps(cv))
+        build = self.build(site, report=True)
+        self.assertEqual(build.returncode, 0, build.stdout)
+        self.assertIn("json_resume_group", build.stdout)
+        page = Page(self.output / "index.html")
+        self.assertTrue(any("role-references" in s.get("src", "") for s in page.attributes("script")))
+        link, = [a for a in page.attributes("a") if unquote(a["href"]) == "#role-sør.media"]
+        self.assertEqual(link["aria-label"], f"Åpnet arkivet — Gå til arbeidserfaring hos {company}")
+        self.assertEqual(link["data-role-hint"], company)
+        target, = [(tag, attrs) for tag, attrs in page.elements if attrs.get("id") == "role-sør.media"]
+        self.assertEqual(target[0], "h3")
+        self.assertEqual(target[1]["class"], "employer-title")
+        self.assertEqual(target[1]["tabindex"], "-1")
+        self.assertIn(f"Hos {company}", Page(self.output / "pdf/index.html").content)
+        self.assertIn("- **Åpnet arkivet**  \n  Hos Nord & Sør \\[Media\\]", (self.output / "resume.md").read_text())
+        resume = json.loads((self.output / "resume.json").read_text())
+        self.assertEqual(resume["custom"]["solidresume"]["highlights"][0]["entries"], [result])
+        self.assertEqual(resume["work"], [{"name": company, "position": "Redaktør"},
+                                          {"name": company, "position": "Journalist"}])
+
+    def test_employer_ids_share_validation_with_role_ids(self):
+        site = self.standalone()
+        group = {"company": "Studio", "id": "studio", "roles": [{"role": "Editor"}]}
+        for experience, message in [
+            ([{**group, "roles": [{"id": "studio", "role": "Editor"}]}], "duplicate role id"),
+            ([group, {"id": "studio", "role": "Reporter"}], "duplicate role id"),
+            ([group, {**group, "company": "Press"}], "duplicate role id"),
+            ([{**group, "id": "bad id"}], "invalid role id"),
+            ([{**group, "id": 42}], "invalid role id"),
+            ([{**group, "roles": {"first": {"role": "Editor"}}}], "needs a roles list"),
+            ([{**group, "company": "  "}], "non-empty company name"),
+            ([{"id": "studio", "roles": group["roles"]}], "non-empty company name"),
+        ]:
+            with self.subTest(experience=experience):
+                cv = {"profile": {"name": "Alex"}, "experience": experience}
+                (site / "data/cv/en.json").write_text(json.dumps(cv))
+                build = self.build(site)
+                self.assertNotEqual(build.returncode, 0, build.stdout)
+                self.assertIn("data/cv/en", build.stdout)
+                self.assertIn(message, build.stdout)
 
     def test_invalid_role_references(self):
         site = self.standalone()
@@ -1434,7 +1489,7 @@ class SiteTests(unittest.TestCase):
         cv = {
             "profile": {"name": "Peter Gibbons"},
             "experience": [
-                {"company": "Initech", "start": "1998", "json_resume_group": "Four technical roles",
+                {"company": "Initech", "id": "initech", "start": "1998", "json_resume_group": "Four technical roles",
                  "summary": "Maintained the reporting system.",
                  "bullets": ["Updated **three** servers."], "tags": ["Reporting"],
                  "roles": [
@@ -1448,6 +1503,7 @@ class SiteTests(unittest.TestCase):
                 {"company": "Initrode", "role": "Junior Developer", "start": "1997", "end": "1998"},
             ],
             "sections": [{"title": "Results", "kind": "work-highlight", "entries": [
+                {"title": "Reduced costs", "summary": "Across four teams.", "role_ref": "initech"},
                 {"title": "Automated cover sheets", "role_ref": "software-engineer"},
             ]}],
         }
@@ -1476,6 +1532,7 @@ class SiteTests(unittest.TestCase):
                      "summary": "Maintained the reporting system.", "keywords": ["Reporting"],
                      "highlights": [
                          "Updated three servers.",
+                         "Reduced costs – Across four teams.",
                          f"{label} · 2001 – {present} · Senior Engineer",
                          f"{label} · {january} – 2001 · Software Engineer",
                          f"{label} · {january} – 2000 · Printer R&D lead (alongside Software Engineer)",

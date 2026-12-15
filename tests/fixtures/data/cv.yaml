@@ -10,6 +10,7 @@ en: &cv
   experience:
     - &employer
       company: Initech
+      id: initech
       start: "1999-01"
       end: "2001-05"
       tags: [Process Simplification]
@@ -66,7 +67,7 @@ en: &cv
       kind: work-highlight
       entries:
         - title: Fewer reminders
-          role_ref: initrode-developer
+          role_ref: initech
         - title: Twelve printers back in service
           role_ref: initech-printers
   spoken_languages: [{name: English, level: Native}]

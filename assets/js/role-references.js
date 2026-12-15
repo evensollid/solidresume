@@ -73,7 +73,7 @@
   function findRole(hash) {
     try {
       const target = document.getElementById(decodeURIComponent(hash.slice(1)));
-      return target?.classList.contains("role-title") ? target : null;
+      return target?.matches(".role-title, .employer-title") ? target : null;
     } catch {
       return null; // A shared URL may contain an invalid percent escape.
     }

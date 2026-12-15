@@ -16,6 +16,12 @@ other = "{{ with .Company }}{{ . }} · {{ end }}{{ .Role }}"
 [role_reference_text]
 other = "担任{{ with .Company }}{{ . }}的{{ end }}{{ .Role }}期间"
 
+[employer_reference_link]
+other = "跳转至在{{ .Company }}的工作经历"
+
+[employer_reference_text]
+other = "在{{ .Company }}任职期间"
+
 [markdown_version]
 other = "Markdown"
 
@@ -86,7 +92,7 @@ other = "姓名下方的简短介绍"
 other = "联系方式"
 
 [pdf_include_result_roles]
-other = "精选成果中的相关职位"
+other = "精选成果中的相关职位和雇主"
 
 [pdf_include_tags]
 other = "工作经历标签"
