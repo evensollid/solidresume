@@ -94,6 +94,9 @@ other = "Tags under erhvervserfaring"
 [pdf_include_footer]
 other = "Sidefod"
 
+[pdf_jump_print]
+other = "Hop til udskrivning"
+
 [pdf_print]
 other = "Udskriv / gem PDF"
 

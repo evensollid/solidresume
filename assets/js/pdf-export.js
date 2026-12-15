@@ -95,6 +95,7 @@
   const contentTitle = title.textContent;
   const showPages = toggle.textContent;
   const wrap = CSS.supports('column-wrap: wrap') && CSS.supports('column-height: 1px');
+  const paperLinks = wrap ? [] : paper.querySelectorAll('a[href]:not([tabindex])');
   let syncMeasurement;
   let pages = 0;
 
@@ -106,23 +107,28 @@
     viewport.style.setProperty('--stack-height', Math.ceil(stack.offsetHeight * scale) + 'px');
   }
 
+  // In the single-sheet view, Tab must not navigate to another column.
+  // A link can wrap across lines or even straddle a page break.
+  function syncPageLinks() {
+    if (wrap) return;
+    const sheet = pagination.hidden ? null : stack.getBoundingClientRect();
+    for (const link of paperLinks) {
+      const visible = !sheet || [...link.getClientRects()].some(rect =>
+        rect.right > sheet.left && rect.left < sheet.right);
+      if (visible) link.removeAttribute('tabindex');
+      else link.tabIndex = -1;
+    }
+  }
+
   function showPage(index) {
-    // Browsers without vertically wrapping columns show one sheet at a time.
     for (const button of pagination.children) button.removeAttribute('aria-current');
     pagination.children[index]?.setAttribute('aria-current', 'page');
     stack.style.setProperty('--page-offset', -index);
+    syncPageLinks();
   }
 
-  // Tab can move between links in different columns of the single-page view.
-  paper.addEventListener('focusin', event => {
-    if (pagination.hidden) return;
-    const origin = paper.parentElement.getBoundingClientRect().left;
-    const rect = event.target.getClientRects()[0];
-    const offset = rect.left + rect.width / 2 - origin;
-    showPage(Math.floor(offset / stack.getBoundingClientRect().width));
-  });
-
   function renderSheets() {
+    pagination.hidden = wrap || pages < 2 || !preview.classList.contains('pdf-paged');
     if (sheets.childElementCount !== pages) {
       sheets.replaceChildren();
       pagination.replaceChildren();
@@ -140,8 +146,7 @@
         }
       }
       showPage(0);
-    }
-    pagination.hidden = wrap || pages < 2 || !preview.classList.contains('pdf-paged');
+    } else syncPageLinks();
     fitSheets();
   }
 
@@ -153,7 +158,9 @@
   }
 
   function setPageCount(count) {
-    if (!count || count === pages) return;
+    if (!count) return;
+    // An edit can move a link to another sheet without changing the page count.
+    if (count === pages) return syncPageLinks();
     const first = !pages;
     pages = count;
     pageCount.classList.remove('error');

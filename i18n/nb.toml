@@ -87,6 +87,9 @@ other = "Emneknagger i arbeidserfaring"
 [pdf_include_footer]
 other = "Bunntekst"
 
+[pdf_jump_print]
+other = "Hopp til utskrift"
+
 [pdf_print]
 other = "Skriv ut / lagre PDF"
 

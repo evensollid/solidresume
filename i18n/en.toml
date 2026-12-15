@@ -87,6 +87,9 @@ other = "Work experience tags"
 [pdf_include_footer]
 other = "Footer"
 
+[pdf_jump_print]
+other = "Skip to print"
+
 [pdf_print]
 other = "Print / save PDF"
 

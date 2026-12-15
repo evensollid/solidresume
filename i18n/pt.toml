@@ -94,6 +94,9 @@ other = "Etiquetas de experiência profissional"
 [pdf_include_footer]
 other = "Rodapé"
 
+[pdf_jump_print]
+other = "Ir para o botão de impressão"
+
 [pdf_print]
 other = "Imprimir / salvar como PDF"
 

@@ -94,6 +94,9 @@ other = "Merki í starfsreynslu"
 [pdf_include_footer]
 other = "Síðufótur"
 
+[pdf_jump_print]
+other = "Fara á prenthnappinn"
+
 [pdf_print]
 other = "Prenta / vista sem PDF"
 

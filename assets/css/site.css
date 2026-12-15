@@ -68,7 +68,8 @@ h1, h2, h3, .cv-entry-heading { margin: 1.25rem 0 .5rem; }
     position: fixed;
     z-index: 1;
     box-sizing: border-box;
-    max-width: min(22rem, 100vw - 1rem);
+    width: max-content;
+    max-width: min(22rem, 100vw - 1rem, var(--hint-room, 22rem));
     padding: .4rem .65rem;
     border-radius: .3rem;
     background: var(--fg);
@@ -79,7 +80,7 @@ h1, h2, h3, .cv-entry-heading { margin: 1.25rem 0 .5rem; }
     text-wrap: balance;
   }
   /* Keep the hint open as the pointer crosses the gap from the title. */
-  .role-hint::after { content: ""; position: absolute; inset: -6px 0; }
+  .role-hint::after { content: ""; position: absolute; inset: -6px; }
   .role-highlight .role-title-text { background: #ffe678; color: #211b09; }
 }
 @media (pointer: coarse) {

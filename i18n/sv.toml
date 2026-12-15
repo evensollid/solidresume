@@ -94,6 +94,9 @@ other = "Taggar under arbetslivserfarenhet"
 [pdf_include_footer]
 other = "Sidfot"
 
+[pdf_jump_print]
+other = "Hoppa till utskrift"
+
 [pdf_print]
 other = "Skriv ut / spara PDF"
 

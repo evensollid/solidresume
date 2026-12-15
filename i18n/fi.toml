@@ -94,6 +94,9 @@ other = "Työkokemuksen avainsanat"
 [pdf_include_footer]
 other = "Alatunniste"
 
+[pdf_jump_print]
+other = "Siirry tulostuspainikkeeseen"
+
 [pdf_print]
 other = "Tulosta / tallenna PDF"
 

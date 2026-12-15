@@ -94,6 +94,9 @@ other = "職務経歴のタグ"
 [pdf_include_footer]
 other = "フッター"
 
+[pdf_jump_print]
+other = "印刷ボタンへ移動"
+
 [pdf_print]
 other = "印刷 / PDFとして保存"
 

@@ -94,6 +94,9 @@ other = "工作经历标签"
 [pdf_include_footer]
 other = "页脚"
 
+[pdf_jump_print]
+other = "跳至打印按钮"
+
 [pdf_print]
 other = "打印 / 保存为 PDF"
 

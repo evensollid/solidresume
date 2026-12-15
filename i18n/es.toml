@@ -94,6 +94,9 @@ other = "Etiquetas de experiencia laboral"
 [pdf_include_footer]
 other = "Pie de página"
 
+[pdf_jump_print]
+other = "Ir al botón de impresión"
+
 [pdf_print]
 other = "Imprimir / guardar como PDF"
 

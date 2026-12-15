@@ -94,6 +94,9 @@ other = "Tags bij werkervaring"
 [pdf_include_footer]
 other = "Voettekst"
 
+[pdf_jump_print]
+other = "Ga naar de afdrukknop"
+
 [pdf_print]
 other = "Afdrukken / opslaan als PDF"
 

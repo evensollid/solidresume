@@ -11,11 +11,29 @@
 
   function positionHint() {
     if (!hint.isConnected) return;
-    const rect = hint.parentElement.getBoundingClientRect();
-    const left = Math.min(rect.left, document.documentElement.clientWidth - hint.offsetWidth - 8);
-    const above = rect.top - hint.offsetHeight - 6;
-    hint.style.left = Math.max(8, left) + "px";
-    hint.style.top = (above >= 0 ? above : rect.bottom + 6) + "px";
+    const link = hint.parentElement;
+    const rect = link.getBoundingClientRect();
+    const entry = link.closest(".section-entry");
+    // A result can continue on the same line. Leave that text and the date column clear.
+    const summary = entry.querySelector(".section-entry-summary");
+    const room = rect.left - 6 - 8;
+    const canWrap = summary && room >= 12 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+    hint.style.setProperty("--hint-room", canWrap ? room + "px" : "");
+    const { width, height } = hint.getBoundingClientRect();
+    const edge = document.documentElement.clientWidth - width - 8;
+    let left;
+    let top = rect.top + (rect.height - height) / 2;
+    if (!summary && rect.right + 6 <= edge) {
+      left = rect.right + 6;
+    } else if (!entry.querySelector(".entry-date") && room >= width) {
+      left = rect.left - width - 6;
+    } else {
+      left = Math.max(8, Math.min(rect.left, edge));
+      top = rect.top >= height + 6 ? rect.top - height - 6 : rect.bottom + 6;
+    }
+    if (rect.bottom > 0 && rect.top < innerHeight) top = Math.max(0, Math.min(top, innerHeight - height));
+    hint.style.left = left + "px";
+    hint.style.top = top + "px";
   }
 
   for (const link of links) {
@@ -53,7 +71,12 @@
   }
 
   function findRole(hash) {
-    return document.getElementById(decodeURIComponent(hash.slice(1)));
+    try {
+      const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+      return target?.classList.contains("role-title") ? target : null;
+    } catch {
+      return null; // A shared URL may contain an invalid percent escape.
+    }
   }
 
   function showRole(heading) {
@@ -62,6 +85,23 @@
     jumpY = window.scrollY;
     highlighted = heading;
     heading.classList.add("role-highlight");
+  }
+
+  // Let the browser finish its initial fragment jump. Leave restored scroll positions alone.
+  const initial = findRole(location.hash);
+  if (initial && performance.getEntriesByType("navigation")[0]?.type === "navigate") {
+    const pending = new AbortController();
+    const { signal } = pending;
+    for (const type of ["pointerdown", "keydown", "wheel", "pagehide", "hashchange"]) {
+      window.addEventListener(type, () => pending.abort(), { signal, passive: true });
+    }
+    window.addEventListener("pageshow", async () => {
+      await document.fonts.ready;
+      requestAnimationFrame(() => {
+        if (!signal.aborted && initial.matches(":target")) showRole(initial);
+        pending.abort();
+      });
+    }, { once: true, signal });
   }
 
   document.addEventListener("pointerdown", clearOutside, true);
@@ -99,7 +139,7 @@
         }
       } else if (step > previous) {
         const heading = findRole(location.hash);
-        if (heading?.classList.contains("role-title")) showRole(heading);
+        if (heading) showRole(heading);
       }
     });
   });

@@ -94,6 +94,9 @@ other = "Schlagwörter zur Berufserfahrung"
 [pdf_include_footer]
 other = "Fußzeile"
 
+[pdf_jump_print]
+other = "Zum Drucken springen"
+
 [pdf_print]
 other = "Drucken / als PDF speichern"
 

@@ -295,11 +295,43 @@ test('result and talk titles link to roles with dismissible hints for mouse and 
   assert.match(await hint.textContent(), /arbeidsgruppen mot papirstopp hos Initech/);
   const box = await hint.boundingBox();
   assert.ok(box.x >= 0 && box.x + box.width <= 320);
+  const talk = await links.last().boundingBox();
+  assert.ok(box.y + box.height < talk.y || box.y > talk.y + talk.height);
   await page.keyboard.press('Escape');
   assert.ok(await hint.isHidden());
   assert.ok(await links.last().evaluate(link => document.activeElement === link));
   await page.keyboard.press('Enter');
   await page.locator('#role-initech-printers.role-highlight:focus').waitFor();
+});
+
+test('role hints use free space beside results and dated talks on wide screens', async t => {
+  const page = await openPage(t, { url: home });
+  const result = page.locator('.selected-results a.role-reference').last();
+  const talk = page.locator('.section-entry-dated a.role-reference').first();
+  const hint = page.locator('.role-hint');
+  await result.evaluate(link => {
+    const summary = document.createElement('span');
+    summary.className = 'section-entry-summary';
+    summary.textContent = ' – Åtte rundskriv ble erstattet av én påminnelse.';
+    link.parentElement.after(summary);
+    return document.fonts.ready;
+  });
+  await result.hover();
+  const left = await hint.boundingBox();
+  const title = await result.boundingBox();
+  assert.ok(left.x >= 0 && left.x + left.width < title.x);
+  assert.ok(left.y < title.y + title.height && left.y + left.height > title.y);
+  await page.mouse.move(left.x + left.width / 2, left.y + left.height / 2, { steps: 20 });
+  assert.ok(await hint.isVisible());
+  await page.keyboard.press('Escape');
+  assert.ok(await hint.isHidden());
+  await page.keyboard.press(engine === 'webkit' ? 'Alt+Tab' : 'Tab');
+  await talk.focus();
+  await hint.waitFor();
+  const right = await hint.boundingBox();
+  const heading = await talk.boundingBox();
+  assert.ok(right.x > heading.x + heading.width && right.x + right.width <= page.viewportSize().width);
+  assert.ok(right.y < heading.y + heading.height && right.y + right.height > heading.y);
 });
 
 test('the result arrow follows the same role link with a mouse or touch', async t => {
@@ -402,10 +434,47 @@ test('role history distinguishes results and talks that reference the same role'
   assert.equal(page.url(), home);
 });
 
-test('role deep links and modified clicks retain native navigation', async t => {
+test('direct role links center and highlight the role without adding history', async t => {
+  const url = home + '#role-initech-printers';
+  const page = await openPage(t);
+  await page.goto(url);
+  const heading = page.locator('#role-initech-printers.role-highlight:focus');
+  await heading.waitFor();
+  const box = await heading.boundingBox();
+  assert.ok(Math.abs(box.y + box.height / 2 - page.viewportSize().height / 2) <= 2);
+  assert.equal(await page.evaluate(() => history.state), null);
+  await page.goBack();
+  assert.equal(page.url(), pdf);
+});
+
+test('a direct role link does not take focus back after early interaction', async t => {
+  const page = await openPage(t);
+  await page.addInitScript(() => window.addEventListener('pageshow', () => {
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+    document.querySelector('.role-reference').focus();
+  }));
+  await page.goto(home + '#role-initech-printers');
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+  assert.equal(await page.locator('.role-highlight').count(), 0);
+  assert.ok(await page.locator('.role-reference').first().evaluate(link => link === document.activeElement));
+});
+
+test('malformed and unrelated fragments do not trigger role navigation', async t => {
+  for (const hash of ['#role-%ZZ', '#about']) {
+    const page = await openPage(t, { url: home + hash });
+    await page.evaluate(() => document.fonts.ready);
+    assert.equal(await page.locator('.role-highlight').count(), 0);
+    assert.equal(page.url(), home + hash);
+  }
+});
+
+test('modified clicks retain native navigation and Back restores a link on a role URL', async t => {
   const url = home + '#role-initech-printers';
   const page = await openPage(t, { url });
-  await page.locator('#role-initech-printers').waitFor();
+  await page.locator('#role-initech-printers.role-highlight:focus').waitFor();
   const prevented = await page.locator('.role-reference').first().evaluate(link => {
     const intercepted = [];
     for (const init of [{ metaKey: true }, { ctrlKey: true }, { shiftKey: true }, { altKey: true }, { button: 1 }]) {
@@ -440,6 +509,54 @@ async function waitForCounter(page) {
       && Number(document.querySelector('#pdf-page-count').value) > 0;
   });
 }
+
+test('the last PDF choice offers a keyboard shortcut that focuses print without printing', async t => {
+  for (const width of [390, 1360]) {
+    const page = await openPage(t, { width });
+    await waitForCounter(page);
+    const jump = page.getByRole('link', { name: 'Hopp til utskrift' });
+    assert.ok(await jump.evaluate(link => getComputedStyle(link).clipPath !== 'none'));
+    const summary = page.locator('#pdf-details summary');
+    if (width === 1360) await summary.click();
+    await page.locator('#pdf-details :is(summary, input:enabled):visible').last().focus();
+    await page.keyboard.press(engine === 'webkit' ? 'Alt+Tab' : 'Tab');
+    assert.ok(await jump.evaluate(link => {
+      const rect = link.getBoundingClientRect();
+      return link.matches(':focus-visible') && getComputedStyle(link).clipPath === 'none' &&
+        link.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
+    }));
+    await page.keyboard.press('Enter');
+    await page.locator('#pdf-print:focus').waitFor();
+    assert.equal(await page.evaluate(() => window.printed), undefined);
+  }
+});
+
+test('Tab and Shift+Tab stay on the selected A4 sheet until the reader changes pages', async t => {
+  const page = await openPage(t);
+  await waitForCounter(page);
+  const buttons = page.locator('.pdf-pagination button');
+  const skipped = page.locator('.pdf-paper a[tabindex="-1"]');
+  if (await page.locator('.pdf-pagination').isVisible()) {
+    const tab = engine === 'webkit' ? 'Alt+Tab' : 'Tab';
+    await buttons.last().press('Enter');
+    await page.keyboard.press(tab);
+    assert.equal(await buttons.last().getAttribute('aria-current'), 'page');
+    assert.ok(await page.locator('.pdf-paper a:focus').isVisible());
+    assert.equal(await page.locator('#contact a').first().getAttribute('tabindex'), '-1');
+    await page.keyboard.press('Shift+' + tab);
+    assert.ok(await buttons.last().evaluate(button => button.matches(':focus')));
+    await buttons.first().press('Enter');
+    await page.locator('#pdf-print').focus();
+    await page.keyboard.press('Shift+' + tab);
+    assert.equal(await buttons.first().getAttribute('aria-current'), 'page');
+    assert.ok(await page.locator('.pdf-paper a:focus').isVisible());
+    assert.equal(await page.locator('.site-footer a').last().getAttribute('tabindex'), '-1');
+  } else {
+    assert.equal(await skipped.count(), 0, 'Stacked sheets allow all links');
+  }
+  await page.locator('#pdf-toggle').click();
+  assert.equal(await skipped.count(), 0, 'Reading view restores all links');
+});
 
 test('filled PDF buttons use a dark keyboard focus ring outside the button', async t => {
   const page = await openPage(t);

@@ -94,6 +94,9 @@ other = "Mots-clés des expériences professionnelles"
 [pdf_include_footer]
 other = "Pied de page"
 
+[pdf_jump_print]
+other = "Aller au bouton d’impression"
+
 [pdf_print]
 other = "Imprimer / enregistrer en PDF"
 

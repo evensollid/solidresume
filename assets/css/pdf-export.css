@@ -136,6 +136,7 @@
   }
   .pdf-options summary:hover, .pdf-options label:has(:enabled):hover { color: var(--hero-bg); }
   .pdf-jump:not(:focus) { position: absolute; clip-path: inset(50%); pointer-events: none; }
+  .pdf-options details + .pdf-jump:focus { margin-block-start: .5rem; }
 
   .pdf-actions {
     display: grid;
