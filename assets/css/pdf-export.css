@@ -192,11 +192,13 @@
   }
 }
 @media screen and (width < 65rem), screen and (height < 33rem) {
-  .pdf-options { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  /* Let Reset move to the next line before it squeezes the back link. */
+  .pdf-options { display: flex; flex-wrap: wrap; column-gap: .4em; }
   #pdf-options:not([hidden]) { display: contents; }
-  .pdf-group-heading { grid-area: 1 / 2; }
+  .pdf-back, .pdf-group-heading { order: -1; }
+  .pdf-group-heading { margin-inline-start: auto; }
   .pdf-group-heading h2 { display: none; }
-  .pdf-options h1, .pdf-options p, .pdf-options details, .pdf-jump { grid-column: 1 / -1; }
+  .pdf-options h1, .pdf-options p, .pdf-options details, .pdf-jump { flex-basis: 100%; }
 }
 @media screen and (min-width: 65rem) and (min-height: 33rem) {
   .pdf-export {
@@ -265,7 +267,6 @@
   }
   .pdf-count { flex-direction: row; align-items: center; justify-content: space-between; gap: .5em; }
   #pdf-print { min-height: 44px; padding: .35em; }
-  .pdf-options { column-gap: .4em; }
   .pdf-options summary { min-height: 2.25em; column-gap: .25em; }
   .pdf-options label { gap: .35em; hyphens: auto; }
   .pdf-preview:not(.pdf-paged) .cv-hero-inner { grid-auto-flow: dense; }

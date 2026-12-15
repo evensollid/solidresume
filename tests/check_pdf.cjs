@@ -139,6 +139,15 @@ for (const size of [24, 32]) describe(`Firefox with a ${size}px default font`, {
     const font = (root, selector) => root.locator(selector).evaluate(el => parseFloat(getComputedStyle(el).fontSize));
     await waitForCounter(normal);
     await waitForCounter(large);
+    await large.evaluate(() => document.fonts.ready);
+    assert.equal(await large.locator('.pdf-back').evaluate(link => {
+      const text = link.lastChild;
+      const start = text.data.indexOf('Tilbake');
+      const word = document.createRange();
+      word.setStart(text, start);
+      word.setEnd(text, start + 'Tilbake'.length);
+      return word.getClientRects().length;
+    }), 1, 'Tilbake stays on one line');
     for (const panel of ['.pdf-workspace', '.pdf-actions']) {
       assert.ok(await large.locator(panel).evaluate(el => el.scrollWidth <= el.clientWidth), panel);
     }
