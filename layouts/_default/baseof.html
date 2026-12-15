@@ -4,13 +4,12 @@
 {{- $formats := partial "util/export-formats.html" . -}}
 {{- $translations := .Site.Home.AllTranslations -}}
 {{- $paletteName := lower (strings.TrimSpace (site.Params.palette | default "")) | default "petrol" -}}
-{{- $palette := hugo.Data.themes.modernresume -}}
-{{- if ne $paletteName "petrol" -}}
-  {{- with index hugo.Data.modernresume_palettes $paletteName -}}
-    {{- $palette = . -}}
-  {{- else -}}
-    {{- errorf "Unknown ModernResume palette %q. Set params.palette to petrol, skog, kobber, lavendel or mono." $paletteName -}}
-  {{- end -}}
+{{- $palettes := partialCached "util/palettes.html" . -}}
+{{- $palette := index $palettes $paletteName -}}
+{{- if not $palette -}}
+  {{- $names := slice -}}
+  {{- range $name, $_ := $palettes }}{{ $names = $names | append $name }}{{ end -}}
+  {{- errorf "Unknown ModernResume palette %q. Set params.palette to one of %s." $paletteName (delimit $names ", ") -}}
 {{- end -}}
 <!doctype html>
 <html lang="{{ $lang.Locale }}"{{ with $lang.Direction }} dir="{{ . }}"{{ end }} data-theme="modernresume" data-palette="{{ $paletteName }}">
@@ -29,30 +28,30 @@
   <link rel="icon" href="{{ "favicon.svg" | relURL }}" type="image/svg+xml">
 
   {{ $site := resources.Get "css/site.css" | minify | fingerprint }}
-  <link rel="stylesheet" href="{{ $site.RelPermalink }}" integrity="{{ $site.Data.Integrity }}" />
+  <link rel="stylesheet" href="{{ partial "util/asset-path.html" $site | relURL }}" integrity="{{ $site.Data.Integrity }}" />
 
   {{ $fonts := resources.Get "css/modernresume-fonts.css" | resources.ExecuteAsTemplate "css/modernresume-fonts-local.css" . }}
   {{ $layout := resources.Get "css/modernresume.css" | resources.ExecuteAsTemplate (printf "css/modernresume-%s-layout.css" $paletteName) $palette }}
   {{ $styles := slice $fonts $layout }}
   {{ if not $isPDF }}{{ $styles = $styles | append (resources.Get "css/modernresume-screen.css") }}{{ end }}
   {{ $modernCSS := $styles | resources.Concat (printf "css/modernresume-%s%s.css" $paletteName (cond $isPDF "-paper" "")) | minify | fingerprint }}
-  <link rel="stylesheet" href="{{ $modernCSS.RelPermalink }}" integrity="{{ $modernCSS.Data.Integrity }}" />
+  <link rel="stylesheet" href="{{ partial "util/asset-path.html" $modernCSS | relURL }}" integrity="{{ $modernCSS.Data.Integrity }}" />
   {{ $print := resources.Get "css/print.css" | minify | fingerprint }}
-  <link rel="stylesheet" href="{{ $print.RelPermalink }}" integrity="{{ $print.Data.Integrity }}"{{ if not $isPDF }} media="print"{{ end }} />
+  <link rel="stylesheet" href="{{ partial "util/asset-path.html" $print | relURL }}" integrity="{{ $print.Data.Integrity }}"{{ if not $isPDF }} media="print"{{ end }} />
 
   {{ if $isPDF }}
     {{ $controls := resources.Get "css/pdf-export.css" | minify | fingerprint }}
-    <link rel="stylesheet" href="{{ $controls.RelPermalink }}" integrity="{{ $controls.Data.Integrity }}">
+    <link rel="stylesheet" href="{{ partial "util/asset-path.html" $controls | relURL }}" integrity="{{ $controls.Data.Integrity }}">
     {{ $script := resources.Get "js/pdf-export.js" | minify | fingerprint }}
-    <script defer src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}"></script>
+    <script defer src="{{ partial "util/asset-path.html" $script | relURL }}" integrity="{{ $script.Data.Integrity }}"></script>
   {{ else }}
     {{ if and .IsHome $formats.printVersion }}
       {{ $script := resources.Get "js/print.js" | minify | fingerprint }}
-      <script defer src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}"></script>
+      <script defer src="{{ partial "util/asset-path.html" $script | relURL }}" integrity="{{ $script.Data.Integrity }}"></script>
     {{ end }}
     {{ if $cv._solidresume.hasRoleRefs }}
       {{ $script := resources.Get "js/role-references.js" | minify | fingerprint }}
-      <script defer src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}"></script>
+      <script defer src="{{ partial "util/asset-path.html" $script | relURL }}" integrity="{{ $script.Data.Integrity }}"></script>
     {{ end }}
   {{ end }}
 

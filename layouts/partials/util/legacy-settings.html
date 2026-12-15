@@ -1,0 +1,10 @@
+{{- $messages := slice -}}
+{{- if and (reflect.IsMap .Params.themes) (isset .Params.themes "default") -}}
+  {{- $messages = $messages | append "Remove params.themes.default. Use params.palette to choose a ModernResume palette." -}}
+{{- end -}}
+{{- if isset .Params "employmenthistory" -}}
+  {{- $messages = $messages | append "Remove params.employmentHistory. The separate employment overview has been retired." -}}
+{{- end -}}
+{{- with $messages -}}
+  {{- warnf "SolidResume (%s): %s" $.Language.Name (delimit . " ") -}}
+{{- end -}}

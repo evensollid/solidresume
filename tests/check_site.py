@@ -309,6 +309,35 @@ class SiteTests(unittest.TestCase):
             relative = urlsplit(url).path.removeprefix(urlsplit(BASE_URL).path)
             self.assertTrue((self.output / relative).is_file(), url)
 
+    def test_obsolete_settings_leave_production_exports_unchanged(self):
+        site = self.standalone()
+        config = site / "hugo.toml"
+        with config.open("a") as settings:
+            settings.write(
+                '[params]\npalette = "skog"\njsonResume = true\n'
+                '[languages.en]\nweight = 1\n[languages.nb]\nweight = 2\n'
+            )
+        for lang in ("en", "nb"):
+            (site / f"data/cv/{lang}.json").write_text(json.dumps({
+                "profile": {"name": f"Alex {lang}"}, "experience": [{"role": "Editor", "start": "2020"}],
+            }))
+        build = self.build(site)
+        self.assertEqual(build.returncode, 0, build.stdout)
+        files = ("index.html", "pdf/index.html", "resume.md", "resume.json")
+        expected = {folder / name: (folder / name).read_bytes()
+                    for folder in (self.output, self.output / "nb") for name in files}
+        with config.open("a") as settings:
+            settings.write(
+                '[params.themes]\ndefault = "radix"\n'
+                '[languages.nb.params]\nemploymentHistory = false\n'
+                '[languages.en.params]\nemploymentHistory = true\n'
+            )
+        build = self.build(site)
+        self.assertEqual(build.returncode, 0, build.stdout)
+        for path, content in expected.items():
+            with self.subTest(path=path.relative_to(self.output)):
+                self.assertEqual(path.read_bytes(), content)
+
     def test_intro_and_selected_results_without_summary(self):
         site = self.standalone()
         with (site / "hugo.toml").open("a") as config:
@@ -586,6 +615,29 @@ class SiteTests(unittest.TestCase):
                 directory = self.output if lang == "en" else self.output / lang
                 self.check_modernresume_palette(Page(directory / "index.html"), light, dark,
                                                 palette=palette or "petrol")
+
+    def test_petrol_palette_overrides(self):
+        site = self.standalone()
+        (site / "data/cv/en.yaml").write_text("profile:\n  name: Alex\n")
+        palette = Path("data/modernresume_palettes/petrol.yaml")
+        colors = (ROOT / palette).read_text().replace("#286983", "#124578").replace("#26233a", "#342178")
+        (site / palette).parent.mkdir()
+        (site / palette).write_text(colors)
+        build = self.build(site)
+        self.assertEqual(build.returncode, 0, build.stdout)
+        self.check_modernresume_palette(Page(self.output / "index.html"), "#124578", "#342178")
+
+        # Older sites can override a single color at the original path.
+        (site / "data/themes").mkdir()
+        legacy = site / "data/themes/modernresume.yaml"
+        legacy.write_text('tokens:\n  hero_bg: "#476921"\n')
+        build = self.build(site)
+        self.assertEqual(build.returncode, 0, build.stdout)
+        self.check_modernresume_palette(Page(self.output / "index.html"), "#476921", "#342178")
+        (site / palette).unlink()
+        build = self.build(site)
+        self.assertEqual(build.returncode, 0, build.stdout)
+        self.check_modernresume_palette(Page(self.output / "index.html"), "#476921", "#26233a")
 
     def test_unknown_palette_identifies_setting_and_value(self):
         site = self.standalone()
@@ -1096,6 +1148,46 @@ class SiteTests(unittest.TestCase):
         entry = (self.output / "resume.md").read_text().split("### Open editing")[1]
         self.assertRegex(entry, r"(?m)^2024-06-03$")
         self.assertIn("Editor", entry)
+
+    def test_assets_on_separate_language_hosts(self):
+        site = self.standalone()
+        homes = {"en": "https://en.example/english/", "nb": "https://nb.example/norsk/"}
+        cv = {
+            "profile": {"name": "Alex"},
+            "experience": [{"id": "editor", "role": "Editor"}],
+            "sections": [{"title": "Results", "entries": [{"title": "New edition", "role_ref": "editor"}]}],
+        }
+        with (site / "hugo.toml").open("a") as config:
+            config.write('[params]\nprintVersion = true\n')
+            for lang, home in homes.items():
+                config.write(f'[languages.{lang}]\nbaseURL = "{home}"\n')
+                (site / f"data/cv/{lang}.json").write_text(json.dumps(cv))
+        build = self.build(site)
+        self.assertEqual(build.returncode, 0, build.stdout)
+
+        for lang, home in homes.items():
+            host = self.output / lang
+            for view in ("", "pdf/"):
+                with self.subTest(language=lang, view=view):
+                    page = Page(host / view / "index.html")
+                    sheets = [link["href"] for link in page.attributes("link") if link["rel"] == "stylesheet"]
+                    scripts = [script["src"] for script in page.attributes("script") if "src" in script]
+                    self.assertTrue(sheets)
+                    self.assertCountEqual([Path(src).name.split(".")[0] for src in scripts],
+                                          ["pdf-export"] if view else ["print", "role-references"])
+                    fonts = set()
+                    for src in sheets + scripts:
+                        url = urljoin(home + view, src)
+                        self.assertTrue(url.startswith(home), url)
+                        asset = host / url.removeprefix(home)
+                        self.assertTrue(asset.is_file(), url)
+                        if src in sheets:
+                            for raw in re.findall(r"url\(\s*([^)]*\.woff2[\"']?)\s*\)", asset.read_text()):
+                                fonts.add(urljoin(url, raw.strip("\"'")))
+                    self.assertEqual(len(fonts), 4)
+                    for url in fonts:
+                        self.assertTrue(url.startswith(home + "fonts/"), url)
+                        self.assertEqual((host / url.removeprefix(home)).read_bytes()[:4], b"wOF2", url)
 
     def test_markdown_on_separate_language_hosts(self):
         site = self.standalone()

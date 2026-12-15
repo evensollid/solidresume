@@ -47,14 +47,8 @@
   .selected-results .result-list > li + li { margin-block-start: .7rem; }
   .selected-results .result-list > li:first-child { margin-block-start: 0; }
   .employer + .employer { margin-block-start: 1.625rem; padding-block-start: 1.625rem; }
-  .role {
-    margin-block-start: .9rem;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "title period" "description description" "tags tags";
-    column-gap: 1.5rem;
-  }
+  .role { margin-block-start: .9rem; }
   .role + .role { margin-block-start: 2rem; }
-  .role .period { justify-self: end; }
   .description { max-width: 60ch; }
   .description p { margin-block-start: .3rem; }
   .description .result-list,
@@ -88,6 +82,17 @@
 }
 
 @media screen and (width > 40rem) {
+  .role {
+    display: grid;
+    align-items: baseline;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "title period" "description description" "tags tags";
+    column-gap: 1.5rem;
+  }
+  .role-title { grid-area: title; }
+  .role .period { grid-area: period; justify-self: end; }
+  .description { grid-area: description; }
+  .role > .experience-tags { grid-area: tags; }
   .employer-header { display: flex; align-items: baseline; column-gap: 1.5rem; }
   .employer-header .period { flex: none; margin-inline-start: auto; }
 }
@@ -102,7 +107,6 @@
 }
 
 @media screen and (max-width: 40rem) {
-  .role { display: block; }
   .role .period { justify-self: start; }
   .earlier-roles li { display: block; }
 }

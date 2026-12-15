@@ -1,0 +1,6 @@
+{{- $palettes := hugo.Data.modernresume_palettes -}}
+{{- /* Preserve site overrides from before Petrol moved alongside the other palettes. */ -}}
+{{- with hugo.Data.themes.modernresume -}}
+  {{- $palettes = merge $palettes (dict "petrol" .) -}}
+{{- end -}}
+{{- return $palettes -}}

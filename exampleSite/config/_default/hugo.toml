@@ -5,25 +5,15 @@ defaultContentLanguageInSubdir = false
 enableRobotsTXT = true
 disableKinds = ["taxonomy", "term", "section"]
 
-[pagination]
-pagerSize = 1
-
 [outputs]
-home = ["HTML", "RSS"]
+home = ["HTML"]
 
 [params]
 printVersion = true
-markdownResume = true
 jsonResume = true
 
 [params.author]
 image = "img/pgibbons.jpg"
-
-[privacy.youTube]
-disable = true
-
-[privacy.x]
-disable = true
 
 [languages]
   [languages.en]

@@ -1,3 +1,6 @@
+{{- if hugo.IsServer -}}
+  {{- partial "util/legacy-settings.html" site -}}
+{{- end -}}
 {{- $cv := index (hugo.Data.cv | default dict) . -}}
 {{- $name := "" -}}
 {{- if and (reflect.IsMap $cv) (reflect.IsMap $cv.profile) (eq (printf "%T" $cv.profile.name) "string") -}}

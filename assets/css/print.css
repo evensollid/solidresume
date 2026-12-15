@@ -13,7 +13,6 @@
   --compact-role-gap: .15rem;
 }
 body { background: var(--bg); color: var(--fg); line-height: 1.32; }
-.container { max-width: none; margin: 0; padding: 0; }
 a { color: inherit; text-decoration: none; }
 .no-print, .lang-switcher { display: none !important; }
 
@@ -59,11 +58,11 @@ a { color: inherit; text-decoration: none; }
 .role-title[id] { outline: none; }
 
 /* Use the printable width for prose and let long roles flow across pages. */
-.description, .entry-details, .section-entry-list,
+.entry-details, .section-entry-list,
 .employer > p, .employer > .result-list { max-width: none; }
 .employer + .employer { margin-block-start: .65rem; padding-block-start: .55rem; }
 .roles-heading { margin-block-start: .5rem; }
-.role { display: block; margin-block-start: .2rem; }
+.role { margin-block-start: .2rem; }
 .role + .role { margin-block-start: .4rem; }
 .employer-title, .role-title { display: inline; }
 .employer-header .period, .role > .period { display: inline-block; }

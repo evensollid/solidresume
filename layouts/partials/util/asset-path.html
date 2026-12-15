@@ -1,0 +1,4 @@
+{{- /* Shared resources can carry the default host's base path. Keep only the
+       asset directory and the published, fingerprinted filename. */ -}}
+{{- $dir := strings.TrimPrefix "/" (path.Dir .Name) -}}
+{{- return (path.Join $dir (path.Base .RelPermalink)) -}}

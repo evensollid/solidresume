@@ -1,7 +1,7 @@
 {{- $defaultPalette := . -}}
-{{- $palettes := merge (dict "petrol" hugo.Data.themes.modernresume) hugo.Data.modernresume_palettes -}}
+{{- $palettes := partialCached "util/palettes.html" . -}}
 {{- $styles := resources.Get "css/palette-preview.css" | resources.ExecuteAsTemplate "css/palette-preview.css" $palettes | minify | fingerprint -}}
-<link rel="stylesheet" media="screen" href="{{ $styles.RelPermalink }}" integrity="{{ $styles.Data.Integrity }}">
+<link rel="stylesheet" media="screen" href="{{ partial "util/asset-path.html" $styles | relURL }}" integrity="{{ $styles.Data.Integrity }}">
 <form id="palette-preview" class="no-print" hidden>
   <fieldset id="preview-palette">
     <legend>{{ i18n "preview_palette" }}</legend>
@@ -27,4 +27,4 @@
 </form>
 
 {{- $script := resources.Get "js/palette-preview.js" | minify | fingerprint -}}
-<script defer src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}"></script>
+<script defer src="{{ partial "util/asset-path.html" $script | relURL }}" integrity="{{ $script.Data.Integrity }}"></script>

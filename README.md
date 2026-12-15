@@ -70,7 +70,7 @@ SolidResume v0.9.17 requires Hugo 0.158.0 or later and Go 1.25 or later. The sta
 
 ### Local test site (exampleSite)
 
-The example site builds the module from the current checkout. To preview the sample CVs locally or build a static copy, see the [example site guide](exampleSite/README.md). To run the integration tests, install Node.js 20 or later, run `npm ci --prefix tests --ignore-scripts` once, then run `python3 tests/check_site.py` from the repository root. The suite builds your example site and validates its JSON exports. Tests for specific CV content use fixed data in `tests/fixtures/`, so you can change the example profile and languages in a fork. It also checks that contact icons render when a site installs the theme from a Go module archive.
+The example site builds the module from the current checkout. To preview the sample CVs locally or build a static copy, see the [example site guide](exampleSite/README.md). To run the integration tests, install Node.js 20 or later, run `npm ci --prefix tests --ignore-scripts` once, then run `python3 tests/check_site.py` from the repository root. The suite builds your example site and validates its JSON exports. Tests for specific CV content use fixed data in `tests/fixtures/`, so you can change the example profile and languages in a fork. The suite also checks that contact icons render when a site installs the theme from a Go module archive.
 
 ## Configuration Boundary
 
@@ -82,6 +82,8 @@ Use boolean values for `pdfResume`, `markdownResume`, `jsonResume`, `jsonResumeR
 
 Every CV uses ModernResume and follows the reader’s light or dark preference. In light mode, all five palettes share an off-white page and a light gray selected results panel. **Petrol**, the default, has a teal header in light mode and pale turquoise accents on deep plum in dark mode. **Skog** uses forest green, **Kobber** copper brown, and **Lavendel** violet. **Mono** uses neutral grays throughout, including the portrait and role highlights. [Example site](exampleSite/README.md)
 
+If you used an older release, remove `[params.themes]` and its `default` key. Remove `employmentHistory` as well. The separate employment overview has been retired. During local preview, `hugo server` reports these settings for each affected language.
+
 Choose a palette in your site’s `hugo.toml` under `[params]`. The accepted names are `petrol`, `skog`, `kobber`, `lavendel` and `mono`.
 
 ```toml
@@ -89,7 +91,9 @@ Choose a palette in your site’s `hugo.toml` under `[params]`. The accepted nam
 palette = "skog"
 ```
 
-To customize the colors, copy the selected palette file into the same path in your Hugo site. Edit `tokens` for light mode and `dark_tokens` for dark mode. The `hero_bg`, `hero_fg` and `hero_muted` values set the header colors. The `panel_bg`, `result_heading` and `result_marker` values control the selected results panel. [Petrol](data/themes/modernresume.yaml) · [Other palette files](data/modernresume_palettes)
+To customize the colors, copy the selected palette file into the same path in your Hugo site. Edit `tokens` for light mode and `dark_tokens` for dark mode. The `hero_bg`, `hero_fg` and `hero_muted` values set the header colors. The `panel_bg`, `result_heading` and `result_marker` values control the selected results panel. [Petrol](data/modernresume_palettes/petrol.yaml) · [All palette files](data/modernresume_palettes)
+
+If you customized Petrol in `data/themes/modernresume.yaml`, move your overrides to `data/modernresume_palettes/petrol.yaml`. The previous path still works and takes precedence for overlapping values while both files exist.
 
 Mono was designed for SolidResume. The other palettes use colors from three MIT-licensed projects. Petrol uses Rosé Pine, Skog and Kobber use Radix Colors, and Lavendel uses Catppuccin. [Rosé Pine palette](https://rosepinetheme.com/palette/) and [license](static/licenses/rose-pine.txt) · [Radix Colors](https://www.radix-ui.com/colors) and [license](static/licenses/radix-colors.txt) · [Catppuccin palette](https://catppuccin.com/palette/) and [license](static/licenses/catppuccin.txt)
 
@@ -268,7 +272,7 @@ items:
 - `label` is required. Each entry in `labels` overrides the text for one configured language code. In the example, the Norwegian CV displays “Personlig nettside” and every other language displays “Personal website”.
 - Omit `url` for plain text such as a location. Use an absolute web address for a website or social profile, `mailto:` for email and `tel:` for a phone number. Give each account its own row, including multiple accounts on the same service.
 - Set `icon` to an Outline icon name from Tabler’s catalog. Hugo embeds the selected SVG from the version of Tabler Icons pinned by SolidResume. A missing or unknown name leaves the label and link usable. [Browse Tabler Icons](https://tabler.io/icons)
-- ModernResume uses `hero_muted` for contact links in the header. Printed CVs include the address beside a short web link label. Markdown uses ordinary links.
+- Contact links inherit the header text color, `hero_fg`. The language switcher and the employer and location line use `hero_muted`. Printed CVs include the address beside a short web link label. Markdown uses ordinary links.
 - The optional `kind` field identifies your `website` or a personal `profile` for JSON Resume and structured data. Leave it out for links such as a project repository. Email addresses and phone numbers are recognized from their URLs.
 
 When the site has a shared `items` list, it supplies all contact entries. Move any contacts you want to publish from `profile.email`, `profile.url`, `profile.links`, `contact.email` and `contact.website` into this list. Set `items: []` to hide contacts across all languages. If the file or the `items` key is absent, each CV uses its original per-language contact fields, including the `label` and `url` pairs in `profile.links`.

@@ -6,10 +6,7 @@ a { color: var(--accent); text-underline-offset: .15em; }
 footer a { color: inherit; }
 .site-footer { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; }
 .footer-credit { margin-inline-start: auto; text-align: end; }
-.container {
-  max-width: 840px; margin: 2rem auto; padding: 0 1rem;
-  overflow-wrap: anywhere;
-}
+.container { overflow-wrap: anywhere; }
 h1, h2, h3, .cv-entry-heading { margin: 1.25rem 0 .5rem; }
 #experience > .section-title { margin-bottom: 1.5rem; }
 .employer + .employer {
@@ -22,7 +19,7 @@ h1, h2, h3, .cv-entry-heading { margin: 1.25rem 0 .5rem; }
 .roles-heading + .role { margin-block-start: .4rem; }
 .employer > p, .employer > .result-list { box-sizing: border-box; max-width: 65ch; }
 .employer > p { margin: .25rem 0 0; }
-.role, .section-entry-dated {
+.section-entry-dated {
   display: grid;
   grid-template-columns: 10.3rem minmax(0, 1fr);
   grid-template-areas: "period title" ". description";
@@ -30,10 +27,10 @@ h1, h2, h3, .cv-entry-heading { margin: 1.25rem 0 .5rem; }
   align-items: baseline;
   margin-block-start: 1rem;
 }
-.role-title, .section-entry-dated .entry-title { grid-area: title; margin: 0; }
-.period { grid-area: period; font-variant-numeric: tabular-nums; }
+.role-title { margin: 0; }
+.section-entry-dated .entry-title { grid-area: title; }
+.period { font-variant-numeric: tabular-nums; }
 .period time { white-space: nowrap; }
-.description { grid-area: description; max-width: 62ch; }
 .description p, .description .list { margin: .2rem 0 0; }
 .description .list { padding-inline-start: 1em; }
 .experience-tags {
@@ -52,8 +49,6 @@ h1, h2, h3, .cv-entry-heading { margin: 1.25rem 0 .5rem; }
   border-radius: .3rem;
   padding: .1rem .45rem;
 }
-.role { grid-template-areas: "period title" ". description" ". tags"; }
-.role > .experience-tags { grid-area: tags; }
 .section-entry { margin-block-start: 1rem; }
 .section-entry .entry-title { margin-block: 0; }
 .entry-date { grid-area: period; font-variant-numeric: tabular-nums; }
@@ -80,7 +75,7 @@ h1, h2, h3, .cv-entry-heading { margin: 1.25rem 0 .5rem; }
   .role-reference::after { inset: 50% auto auto 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
 }
 @media screen and (max-width: 40rem) {
-  .role, .section-entry-dated { display: block; }
+  .section-entry-dated { display: block; }
   .employer-header .period, .role .period, .entry-date { margin-block-start: .125rem; }
 }
 .section { padding: 1rem 0; border-top: 1px solid var(--border); }
@@ -105,6 +100,3 @@ h1, h2, h3, .cv-entry-heading { margin: 1.25rem 0 .5rem; }
 .list { margin: .5rem 0 0 0; padding-left: 1.25rem; }
 .skills-list { display: flex; flex-wrap: wrap; gap: .3rem; list-style: none; padding: 0; }
 .skills-list li { border: 1px solid var(--border); border-radius: .5rem; padding: .15rem .5rem; }
-@media (max-width: 600px){
-  .container { margin: 1rem auto; }
-}
