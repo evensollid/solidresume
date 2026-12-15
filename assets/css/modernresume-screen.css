@@ -113,6 +113,14 @@
 }
 
 @media screen and (max-width: 32.5rem) {
+  /* Fill the space beside the profile with the portrait, leaving the next row for contact links. */
+  .cv-hero-inner { grid-auto-flow: dense; }
+  .cv-profile { display: contents; }
+  .cv-profile > p { grid-column: 1; }
+  .cv-profile > p + :is(.profile-place, .profile-intro) { margin-block-start: 0; }
+  .cv-profile > .contact-items { grid-column: 1 / -1; order: 1; margin-block-start: .25rem; }
+  .cv-profile:has(p + p) + .author-img { grid-row: span 2; }
+  .cv-profile:has(p + p + p) + .author-img { grid-row: span 3; }
   .cv-hero h1 { font-size: clamp(1.6875rem, 8.3vw, 2.25rem); }
   .profile-place { font-size: .9375rem; }
   .cv-hero .author-img {

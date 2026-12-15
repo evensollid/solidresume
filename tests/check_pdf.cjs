@@ -124,6 +124,23 @@ test('without JavaScript the system still controls colors and the button stays h
   assert.notEqual(await headerColor(page), dark);
 });
 
+test('mobile contact links use the full width below the portrait and wrap long addresses', async t => {
+  const page = await openPage(t, { url: home, width: 320, hasTouch: true });
+  await page.evaluate(() => document.fonts.ready);
+  const email = page.locator('#contact a[href^="mailto:"] span');
+  const photo = await page.locator('.author-img').boundingBox();
+  const contact = await page.locator('#contact').boundingBox();
+  assert.ok(contact.y >= photo.y + photo.height);
+  assert.ok(contact.x + contact.width >= photo.x + photo.width - 1);
+  const lines = () => email.evaluate(el => Math.round(el.offsetHeight / parseFloat(getComputedStyle(el).lineHeight)));
+  assert.equal(await lines(), 1);
+  await email.evaluate(el => { el.textContent = 'verylongaddress'.repeat(5) + '@example.com'; });
+  assert.ok(await lines() > 1);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.locator('.author-img').evaluate(el => el.remove());
+  assert.equal((await page.locator('#contact').boundingBox()).width, contact.width);
+});
+
 test('a role highlight survives a one-pixel adjustment in either direction', async t => {
   const page = await openPage(t, { url: home });
   const highlights = await page.locator('a.role-reference').first().evaluate(link => {
