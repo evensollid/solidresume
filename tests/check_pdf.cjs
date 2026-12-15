@@ -139,6 +139,78 @@ test('a role highlight survives a one-pixel adjustment in either direction', asy
   assert.deepEqual(highlights, [true, true, false]);
 });
 
+test('role history restores the result, its scroll position and the next tab stop', async t => {
+  const page = await openPage(t, { url: home });
+  const results = page.locator('.selected-results .role-reference');
+  await page.evaluate(() => {
+    history.replaceState({ existing: true }, '');
+    return document.fonts.ready;
+  });
+  await results.first().evaluate(link => link.scrollIntoView({ block: 'center' }));
+  await results.first().focus();
+  const before = await page.evaluate(() => ({ y: scrollY, length: history.length }));
+  await page.keyboard.press('Enter');
+  for (let round = 0; round < 2; round++) {
+    if (round) await page.goForward();
+    await page.locator('#role-initrode-developer.role-highlight:focus').waitFor();
+    assert.equal(page.url(), home + '#role-initrode-developer');
+    await page.goBack();
+    await results.first().and(page.locator(':focus')).waitFor();
+    await page.waitForFunction(y => Math.abs(scrollY - y) <= 1, before.y);
+    assert.equal(await page.locator('.role-highlight').count(), 0);
+    assert.equal(await page.evaluate(() => history.state.existing), true);
+    assert.equal(await page.evaluate(() => history.length), before.length + 1);
+    await page.keyboard.press(engine === 'webkit' ? 'Alt+Tab' : 'Tab');
+    assert.ok(await results.nth(1).evaluate(link => link === document.activeElement));
+  }
+});
+
+test('role history distinguishes results and talks that reference the same role', async t => {
+  const page = await openPage(t, { url: home });
+  const links = page.locator('.role-reference[href="#role-initech-printers"]');
+  assert.equal(await links.count(), 2);
+  for (const link of await links.all()) {
+    await link.press('Enter');
+    await page.locator('#role-initech-printers:focus').waitFor();
+  }
+  for (const link of [links.last(), links.first()]) {
+    await page.goBack();
+    await link.and(page.locator(':focus')).waitFor();
+  }
+  assert.equal(page.url(), home);
+});
+
+test('role deep links and modified clicks retain native navigation', async t => {
+  const url = home + '#role-initech-printers';
+  const page = await openPage(t, { url });
+  await page.locator('#role-initech-printers').waitFor();
+  const prevented = await page.locator('.role-reference').first().evaluate(link => {
+    const intercepted = [];
+    for (const init of [{ metaKey: true }, { ctrlKey: true }, { shiftKey: true }, { altKey: true }, { button: 1 }]) {
+      document.addEventListener('click', event => {
+        intercepted.push(event.defaultPrevented);
+        event.preventDefault(); // Observe the handler without opening another window.
+      }, { once: true });
+      link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ...init }));
+    }
+    return intercepted;
+  });
+  assert.deepEqual(prevented, [false, false, false, false, false]);
+  assert.equal(page.url(), url);
+  assert.equal(await page.evaluate(() => history.state), null);
+  const first = page.locator('.role-reference').first();
+  await first.evaluate(link => {
+    document.getElementById(link.hash.slice(1)).id = 'role-utvikler-Øst';
+    link.hash = '#role-utvikler-Øst';
+  });
+  await first.press('Enter');
+  await page.goBack();
+  await first.and(page.locator(':focus')).waitFor();
+  assert.equal(page.url(), url);
+  await page.goForward();
+  await page.locator('#role-utvikler-Øst.role-highlight:focus').waitFor();
+});
+
 async function waitForCounter(page) {
   await page.waitForFunction(() => {
     const doc = document.querySelector('.pdf-measure-frame')?.contentDocument;
