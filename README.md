@@ -22,7 +22,7 @@ To offer a machine-readable download beside the Markdown version, enable the [JS
 
 ### Use the module in your own Hugo site
 
-SolidResume v0.9.16 requires Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is sufficient. If upgrading from v0.2.0, update Hugo first, replace `languageCode` with `locale` and rename each configured language’s `languageName` to `label`.
+SolidResume v0.9.17 requires Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is sufficient. If upgrading from v0.2.0, update Hugo first, replace `languageCode` with `locale` and rename each configured language’s `languageName` to `label`.
 
 1. Create a site and initialize its module. Use your site's repository path if you have one.
 
@@ -44,7 +44,7 @@ SolidResume v0.9.16 requires Hugo 0.158.0 or later and Go 1.25 or later. The sta
 3. Install the published release. To preview ModernResume, use the [local test site](#local-test-site-examplesite).
 
    ```bash
-   hugo mod get github.com/evensollid/SolidResume@v0.9.16
+   hugo mod get github.com/evensollid/SolidResume@v0.9.17
    hugo mod tidy
    ```
 
