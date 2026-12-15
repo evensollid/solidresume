@@ -1269,7 +1269,7 @@ class SiteTests(unittest.TestCase):
                     scripts = [script["src"] for script in page.attributes("script") if "src" in script]
                     self.assertTrue(sheets)
                     self.assertCountEqual([Path(src).name.split(".")[0] for src in scripts],
-                                          ["pdf-export"] if view else ["color-mode", "print", "role-references"])
+                                          ["pdf-export"] if view else ["color-mode", "pdf-return", "print", "role-references"])
                     fonts = set()
                     for src in sheets + scripts:
                         url = urljoin(home + view, src)

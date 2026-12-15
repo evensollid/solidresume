@@ -53,6 +53,10 @@
     {{ $script := resources.Get "js/pdf-export.js" | minify | fingerprint }}
     <script defer src="{{ partial "util/asset-path.html" $script | relURL }}" integrity="{{ $script.Data.Integrity }}"></script>
   {{ else }}
+    {{ if and .IsHome $formats.pdf }}
+      {{ $script := resources.Get "js/pdf-return.js" | minify | fingerprint }}
+      <script defer src="{{ partial "util/asset-path.html" $script | relURL }}" integrity="{{ $script.Data.Integrity }}"></script>
+    {{ end }}
     {{ if and .IsHome $formats.printVersion }}
       {{ $script := resources.Get "js/print.js" | minify | fingerprint }}
       <script defer src="{{ partial "util/asset-path.html" $script | relURL }}" integrity="{{ $script.Data.Integrity }}"></script>

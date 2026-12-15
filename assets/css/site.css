@@ -70,7 +70,9 @@ h1, h2, h3, .cv-entry-heading { margin: 1.25rem 0 .5rem; }
     box-sizing: border-box;
     width: max-content;
     max-width: min(22rem, 100vw - 1rem, var(--hint-room, 22rem));
-    padding: .4rem .65rem;
+    /* Measure whole words for side placement, but let long URLs fit the screen. */
+    overflow-wrap: break-word;
+    padding: .4rem .5rem;
     border-radius: .3rem;
     background: var(--fg);
     color: var(--bg);

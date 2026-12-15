@@ -2,7 +2,7 @@
 <footer class="section meta site-footer">
   {{ if and .IsHome (or $formats.pdf $formats.markdown $formats.resume $formats.printVersion) -}}
   <div class="cv-exports no-print">
-    {{ with $formats.pdf }}<a href="{{ .RelPermalink }}">{{ i18n "pdf_customize" }}</a>{{ end }}
+    {{ with $formats.pdf }}<a id="pdf-customize" href="{{ .RelPermalink }}">{{ i18n "pdf_customize" }}</a>{{ end }}
     {{ if $formats.printVersion }}<button id="print-cv" type="button" hidden>{{ i18n "print_cv" }}</button>{{ end }}
     {{ with $formats.markdown }}<a href="{{ .RelPermalink }}" type="text/markdown">{{ i18n "markdown_version" }}</a>{{ end }}
     {{ with $formats.resume }}<a href="{{ .RelPermalink }}" type="application/json">JSON Resume</a>{{ end }}

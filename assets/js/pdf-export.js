@@ -71,6 +71,17 @@
     measureSelection();
   }
 
+  // A long omission summary can shrink on opening, or the list can scroll
+  // back on closing. Never apply a second click to a different control.
+  let clickedSummary;
+  options.addEventListener('click', event => {
+    if (event.detail === 1) clickedSummary = event.target.closest('summary');
+    if (event.detail > 1 && clickedSummary && !clickedSummary.contains(event.target)) {
+      event.preventDefault();
+      clickedSummary.focus({ preventScroll: true });
+    }
+  });
+
   options.addEventListener('change', () => {
     updatePreview();
     const omitted = inputs.flatMap((input, index) => input.checked ? [] : [input.dataset.include || index]);
@@ -250,11 +261,26 @@
   updateLayout();
   desktop.addEventListener('change', updateLayout);
   new ResizeObserver(() => requestAnimationFrame(fitSheets)).observe(viewport);
+
+  // Consume the click once so a later direct visit starts at the top of the CV.
+  // Use the localized referrer as a fallback when storage is unavailable.
+  const back = document.querySelector('.pdf-back');
+  const source = document.referrer && new URL(document.referrer);
+  if (source && source.origin === back.origin && source.pathname === back.pathname) back.hash = 'pdf-customize';
+  try {
+    const key = 'solidresume.pdfOrigin:' + location.pathname;
+    const offset = sessionStorage.getItem(key);
+    if (offset !== null) {
+      sessionStorage.removeItem(key);
+      back.hash = 'pdf-customize';
+      sessionStorage.setItem('solidresume.pdfReturn:' + back.pathname, offset);
+    }
+  } catch { /* Storage is optional. */ }
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing ||
         event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    document.querySelector('.pdf-back').click();
+    back.click();
   });
   // Keep restored form controls and the document in sync after back navigation.
   window.addEventListener('pageshow', updatePreview);

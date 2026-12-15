@@ -378,6 +378,42 @@ test('role hints use free space beside results and dated talks on wide screens',
   assert.ok(right.y < heading.y + heading.height && right.y + right.height > heading.y);
 });
 
+test('role hints leave headings readable and keep whole words at intermediate widths', async t => {
+  const page = await openPage(t, { url: home });
+  const result = page.locator('.selected-results a.role-reference').first();
+  await result.evaluate(link => {
+    const summary = document.createElement('span');
+    summary.className = 'section-entry-summary';
+    summary.textContent = ' – En kort oppsummering på samme linje.';
+    link.parentElement.after(summary);
+    return document.fonts.ready;
+  });
+  for (const width of [1100, 1024, 960, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    await result.evaluate(el => el.scrollIntoView({ block: 'center' }));
+    await result.hover();
+    const hint = page.locator('.role-hint');
+    await hint.waitFor();
+    const box = await hint.boundingBox();
+    const title = await result.boundingBox();
+    const heading = await page.locator('.selected-results h2').evaluate(el => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return range.getBoundingClientRect().toJSON();
+    });
+    assert.ok(box.x >= 0 && box.x + box.width <= width);
+    assert.ok(box.x + box.width <= heading.left || box.x >= heading.right ||
+      box.y + box.height <= heading.top || box.y >= heading.bottom, 'Section heading is clear at ' + width);
+    if (width === 1100) assert.ok(box.x + box.width < title.x, 'Use the available side margin');
+    assert.equal(await hint.evaluate(el => {
+      const word = document.createRange();
+      word.setStart(el.firstChild, 0);
+      word.setEnd(el.firstChild, 'Juniorutvikler'.length);
+      return word.getClientRects().length;
+    }), 1, 'Juniorutvikler stays in one piece at ' + width);
+  }
+});
+
 test('the result arrow follows the same role link with a mouse or touch', async t => {
   for (const hasTouch of [false, true]) {
     const page = await openPage(t, { url: home, width: hasTouch ? 320 : 1280, hasTouch });
@@ -657,22 +693,61 @@ test('closed PDF groups identify restored omissions and exclude unavailable deta
   assert.equal(await page.locator('.pdf-omitted:visible').count(), 0);
 });
 
-test('both PDF summaries stay reachable while scrolling the choices on a laptop', async t => {
+test('double-clicking the PDF details heading never changes or saves a choice', async t => {
+  const page = await openPage(t);
+  await waitForCounter(page);
+  const heading = page.locator('#pdf-details summary');
+  const omitted = () => page.locator('#pdf-options input:not(:checked)').evaluateAll(
+    inputs => inputs.map(el => el.dataset.include));
+  for (const [width, height] of [[1360, 900], [1360, 768], [1280, 720]]) {
+    await page.setViewportSize({ width, height });
+    // Both clicks must land at the same coordinates, even if the heading moves.
+    await heading.dblclick({ delay: 50 });
+    assert.deepEqual(await omitted(), [], `${width} × ${height}`);
+    assert.equal(await page.locator('#pdf-details[open]').count(), 0);
+  }
+  await heading.click();
+  await page.locator('[data-include=".site-footer"]').uncheck();
+  await page.locator('[data-include$=".profile-intro"]').uncheck();
+  await page.reload();
+  await waitForCounter(page);
+  // The bottom of the two-line omission note becomes a checkbox when it opens.
+  await heading.scrollIntoViewIfNeeded();
+  const box = await heading.boundingBox();
+  await page.mouse.dblclick(box.x + 90, box.y + box.height - 5, { delay: 50 });
+  if (await heading.evaluate(el => el.parentElement.open)) {
+    // Closing at the end of the list can put a section under the pointer.
+    await page.locator('#pdf-details input').last().scrollIntoViewIfNeeded();
+    await heading.dblclick({ delay: 50 });
+  }
+  await page.reload();
+  await waitForCounter(page);
+  assert.deepEqual(await omitted(), ['.cv-profile .profile-intro', '.site-footer']);
+});
+
+test('both PDF groups scroll together on a laptop while print stays reachable', async t => {
   const page = await openPage(t, { viewport: { width: 1280, height: 720 } });
   await waitForCounter(page);
-  const summaries = page.locator('.pdf-options summary');
-  const visible = () => summaries.evaluateAll(items => items.length === 2 && items.every(el => {
+  const heading = page.locator('#pdf-details summary');
+  await heading.scrollIntoViewIfNeeded();
+  const before = await heading.boundingBox();
+  await heading.click();
+  assert.ok(Math.abs((await heading.boundingBox()).y - before.y) < 1);
+  assert.equal(await page.locator('#pdf-options details[open]').count(), 2);
+  const reachable = el => {
     const r = el.getBoundingClientRect();
     return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
-  }));
-  assert.ok(await visible());
-  await page.locator('#pdf-sections input').last().uncheck();
-  assert.ok(await visible());
-  await page.locator('#pdf-details summary').click();
-  await page.locator('#pdf-details input').last().uncheck();
-  assert.ok(await visible());
-  await page.locator('#pdf-sections input').first().check();
-  assert.ok(await visible());
+  };
+  const choices = page.locator('#pdf-options input');
+  const span = () => choices.evaluateAll(inputs =>
+    inputs.at(-1).getBoundingClientRect().top - inputs[0].getBoundingClientRect().top);
+  const distance = await span();
+  for (const item of await page.locator('#pdf-options summary, #pdf-options input').all()) {
+    await item.scrollIntoViewIfNeeded();
+    assert.ok(await item.evaluate(reachable));
+    assert.ok(await page.locator('#pdf-print').evaluate(reachable));
+    assert.ok(Math.abs(await span() - distance) < 1, 'First and last choices move together');
+  }
 });
 
 test('PDF selections update a single measuring copy and survive printing', async t => {
@@ -784,6 +859,35 @@ test('PDF saving guidance follows the layout and stays out of the printed CV', a
   }
   await page.emulateMedia({ media: 'print' });
   assert.ok(await hint.isHidden());
+});
+
+test('Back to CV and Escape return to the export link across PDF jumps and reloads', async t => {
+  for (const width of [390, 1360]) {
+    const page = await openPage(t, { url: home, width });
+    const link = page.locator('#pdf-customize');
+    await page.evaluate(() => document.fonts.ready);
+    if (width === 390) await link.evaluate(el => { el.rel = 'noreferrer'; });
+    await link.evaluate(el => el.scrollIntoView({ block: 'end' }));
+    const y = await page.evaluate(() => scrollY);
+    await link.click();
+    await waitForCounter(page);
+    if (width === 390) {
+      await page.locator('.pdf-jump[href="#pdf-preview-title"]').press('Enter');
+      await page.locator('#pdf-preview-title:focus').waitFor();
+      await page.keyboard.press('Escape');
+    } else {
+      await page.reload();
+      await waitForCounter(page);
+      await page.locator('.pdf-jump[href="#pdf-print"]').press('Enter');
+      await page.locator('#pdf-print:focus').waitFor();
+      await page.locator('.pdf-back').click();
+    }
+    await page.waitForURL(home + '#pdf-customize');
+    await page.evaluate(() => document.fonts.ready);
+    await page.locator('#pdf-customize:focus').waitFor();
+    const restored = await page.evaluate(() => scrollY);
+    assert.ok(Math.abs(restored - y) <= 1, `${width}px: expected ${y}, got ${restored}`);
+  }
 });
 
 test('mobile A4 view, per-language choices, Escape and direct print work under CSP', async t => {

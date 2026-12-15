@@ -9,6 +9,22 @@
   hint.className = "role-hint no-print";
   hint.setAttribute("aria-hidden", "true");
 
+  function fitHint() {
+    if (!hint.isConnected) return;
+    const link = hint.parentElement;
+    const room = link.getBoundingClientRect().left - 6 - 8;
+    hint.style.removeProperty("--hint-room");
+    if (room > 0 && link.closest(".section-entry").querySelector(".section-entry-summary")) {
+      // Allow wrapping at word boundaries without squeezing the hint into a tall strip.
+      const preferred = hint.getBoundingClientRect().width;
+      hint.style.width = "min-content";
+      const minimum = hint.getBoundingClientRect().width;
+      hint.style.width = "";
+      if (room >= Math.max(minimum, preferred / 2)) hint.style.setProperty("--hint-room", room + "px");
+    }
+    positionHint();
+  }
+
   function positionHint() {
     if (!hint.isConnected) return;
     const link = hint.parentElement;
@@ -17,8 +33,6 @@
     // A result can continue on the same line. Leave that text and the date column clear.
     const summary = entry.querySelector(".section-entry-summary");
     const room = rect.left - 6 - 8;
-    const canWrap = summary && room >= 12 * parseFloat(getComputedStyle(document.documentElement).fontSize);
-    hint.style.setProperty("--hint-room", canWrap ? room + "px" : "");
     const { width, height } = hint.getBoundingClientRect();
     const edge = document.documentElement.clientWidth - width - 8;
     let left;
@@ -29,7 +43,17 @@
       left = rect.left - width - 6;
     } else {
       left = Math.max(8, Math.min(rect.left, edge));
-      top = rect.top >= height + 6 ? rect.top - height - 6 : rect.bottom + 6;
+      // Use the space after a short section title before covering the result below.
+      const range = document.createRange();
+      range.selectNodeContents(entry.closest("section").querySelector("h2"));
+      const heading = range.getBoundingClientRect();
+      const above = rect.top - height - 6;
+      if (above >= Math.max(0, heading.bottom)) top = above;
+      else if (above >= 0 && heading.right + 8 <= Math.min(edge, rect.right)) {
+        left = heading.right + 8;
+        top = above;
+      } else if (rect.bottom + 6 + height <= innerHeight) top = rect.bottom + 6;
+      else top = heading.top - height - 6;
     }
     if (rect.bottom > 0 && rect.top < innerHeight) top = Math.max(0, Math.min(top, innerHeight - height));
     hint.style.left = left + "px";
@@ -40,7 +64,7 @@
     function showHint() {
       hint.textContent = link.dataset.roleHint;
       link.append(hint);
-      positionHint();
+      fitHint();
     }
     link.addEventListener("pointerenter", event => {
       if (event.pointerType === "mouse") showHint();
@@ -58,7 +82,7 @@
   document.addEventListener("keydown", event => {
     if (event.key === "Escape") hint.remove();
   });
-  window.addEventListener("resize", positionHint);
+  window.addEventListener("resize", fitHint);
   window.addEventListener("scroll", positionHint, { passive: true });
 
   function clearHighlight() {
