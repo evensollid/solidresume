@@ -279,6 +279,27 @@ test('result and talk titles link to roles with dismissible hints for mouse and 
   await page.locator('#role-initech-printers.role-highlight:focus').waitFor();
 });
 
+test('the result arrow follows the same role link with a mouse or touch', async t => {
+  for (const hasTouch of [false, true]) {
+    const page = await openPage(t, { url: home, width: hasTouch ? 320 : 1280, hasTouch });
+    const item = page.locator('.selected-results li').first();
+    const link = item.locator('a.role-reference');
+    await page.evaluate(() => document.fonts.ready);
+    const [x, y] = await item.evaluate(li => {
+      li.scrollIntoView({ block: 'center' });
+      const rect = li.getBoundingClientRect();
+      const style = getComputedStyle(li);
+      // The chevron sits about one em before the first line of text.
+      return [rect.left - parseFloat(style.fontSize), rect.top + parseFloat(style.lineHeight) / 2];
+    });
+    if (hasTouch) await page.touchscreen.tap(x, y);
+    else await page.mouse.click(x, y);
+    await page.locator('#role-initrode-developer.role-highlight:focus').waitFor();
+    await page.goBack();
+    await link.and(page.locator(':focus')).waitFor();
+  }
+});
+
 test('print and PDF retain titles without interactive role controls', async t => {
   const page = await openPage(t, { url: home, width: 390 });
   const title = page.locator('.selected-results .entry-title').first();
@@ -396,6 +417,71 @@ async function waitForCounter(page) {
       && Number(document.querySelector('#pdf-page-count').value) > 0;
   });
 }
+
+test('filled PDF buttons use a dark keyboard focus ring outside the button', async t => {
+  const page = await openPage(t);
+  await waitForCounter(page);
+  await page.keyboard.press('Tab');
+  for (const button of await page.locator('#pdf-print, .pdf-pagination [aria-current]').all()) {
+    await button.focus();
+    assert.ok(await button.evaluate(el => {
+      const style = getComputedStyle(el);
+      return el.matches(':focus-visible') && parseFloat(style.outlineWidth) >= 2 &&
+        parseFloat(style.outlineOffset) > 0 && style.outlineColor === style.backgroundColor;
+    }));
+  }
+});
+
+test('closed PDF groups identify restored omissions and exclude unavailable details', async t => {
+  const page = await openPage(t, { width: 390 });
+  await waitForCounter(page);
+  const details = page.locator('#pdf-details');
+  const sections = page.locator('#pdf-sections');
+  const note = details.locator('.pdf-omitted');
+  assert.equal(await page.locator('.pdf-omitted:visible').count(), 0);
+  await details.locator('summary').click();
+  await details.locator('[data-include$=".contact-items"]').uncheck();
+  await page.reload();
+  await waitForCounter(page);
+  assert.ok(await note.isVisible());
+  assert.match(await note.innerText(), /Utelatt.*Kontaktinformasjon/);
+  await note.click();
+  assert.ok(await note.isHidden());
+  await details.locator('[data-include=".experience-tags"]').uncheck();
+  await details.locator('summary').click();
+  assert.match(await note.innerText(), /Emneknagger/);
+  await sections.locator('summary').click();
+  await sections.getByLabel('Erfaring', { exact: true }).uncheck();
+  await sections.locator('summary').click();
+  assert.match(await sections.locator('.pdf-omitted').innerText(), /Erfaring/);
+  assert.doesNotMatch(await note.innerText(), /Emneknagger/);
+  await note.click();
+  await details.locator('[data-include$=".author-img"]').uncheck();
+  await details.locator('[data-include$=".profile-intro"]').uncheck();
+  await page.reload();
+  await waitForCounter(page);
+  assert.match(await note.innerText(), /Kontaktinformasjon.*\+1/);
+  await page.locator('#pdf-reset').click();
+  assert.equal(await page.locator('.pdf-omitted:visible').count(), 0);
+});
+
+test('both PDF summaries stay reachable while scrolling the choices on a laptop', async t => {
+  const page = await openPage(t, { viewport: { width: 1280, height: 720 } });
+  await waitForCounter(page);
+  const summaries = page.locator('.pdf-options summary');
+  const visible = () => summaries.evaluateAll(items => items.length === 2 && items.every(el => {
+    const r = el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+  }));
+  assert.ok(await visible());
+  await page.locator('#pdf-sections input').last().uncheck();
+  assert.ok(await visible());
+  await page.locator('#pdf-details summary').click();
+  await page.locator('#pdf-details input').last().uncheck();
+  assert.ok(await visible());
+  await page.locator('#pdf-sections input').first().check();
+  assert.ok(await visible());
+});
 
 test('PDF selections update a single measuring copy and survive printing', async t => {
   const page = await openPage(t);

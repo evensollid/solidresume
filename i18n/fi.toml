@@ -73,6 +73,9 @@ other = "Osiot"
 [pdf_details]
 other = "Lisätiedot"
 
+[pdf_omitted]
+other = "Jätetty pois"
+
 [pdf_include_photo]
 other = "Profiilikuva"
 

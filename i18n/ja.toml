@@ -73,6 +73,9 @@ other = "セクション"
 [pdf_details]
 other = "その他の項目"
 
+[pdf_omitted]
+other = "除外項目"
+
 [pdf_include_photo]
 other = "プロフィール写真"
 

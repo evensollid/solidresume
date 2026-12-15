@@ -7,6 +7,7 @@
   const pageCount = document.getElementById('pdf-page-count');
   const desktop = matchMedia('(min-width: 65rem) and (min-height: 33rem)');
   const numbers = new Intl.NumberFormat(document.documentElement.lang);
+  const listFormat = new Intl.ListFormat(document.documentElement.lang, { type: 'unit' });
   const storageKey = 'solidresume.pdf:' + location.pathname;
 
   // Build choices from the localized CV, including repeated or custom sections.
@@ -42,10 +43,20 @@
   } catch { /* The browser may disallow storage. */ }
 
   function showSelection(group) {
-    const available = group.querySelectorAll('input:enabled');
-    const selected = group.querySelectorAll('input:enabled:checked');
+    const available = [...group.querySelectorAll('input:enabled')];
+    const omitted = available.filter(input => !input.checked);
     group.querySelector('.pdf-selected').textContent =
-      numbers.format(selected.length) + ' / ' + numbers.format(available.length);
+      numbers.format(available.length - omitted.length) + ' / ' + numbers.format(available.length);
+
+    // Never hide missing contact information behind the remaining count.
+    const note = group.querySelector('.pdf-omitted');
+    const shown = omitted.slice(0, 2);
+    const priority = omitted.find(input => input.hasAttribute('data-summary-priority'));
+    if (priority && !shown.includes(priority)) shown[1] = priority;
+    const remaining = omitted.length - shown.length;
+    note.querySelector('span').textContent = listFormat.format(shown.map(input => input.labels[0].textContent.trim())) +
+      (remaining ? ' +' + numbers.format(remaining) : '');
+    note.hidden = !omitted.length;
   }
 
   function updatePreview() {

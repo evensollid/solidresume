@@ -73,6 +73,9 @@ other = "Kaflar"
 [pdf_details]
 other = "Aðrar upplýsingar"
 
+[pdf_omitted]
+other = "Sleppt"
+
 [pdf_include_photo]
 other = "Prófílmynd"
 

@@ -63,7 +63,10 @@
     cursor: pointer;
   }
   .pdf-export :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-  .pdf-back, .pdf-jump, .pdf-return, .pdf-group-heading, .pdf-options summary, .pdf-preview-heading,
+  #pdf-print:focus-visible, .pdf-pagination [aria-current]:focus-visible {
+    outline-color: var(--hero-bg);
+  }
+  .pdf-back, .pdf-jump, .pdf-return, .pdf-group-heading, .pdf-preview-heading,
   .pdf-count, .pdf-pagination { display: flex; align-items: center; gap: .75rem; }
   .pdf-back, .pdf-jump, .pdf-return, .pdf-options label, .pdf-options summary,
   .pdf-pagination button, #pdf-print { font-size: 1.125em; }
@@ -84,20 +87,28 @@
   .pdf-options details { border-block-start: 1px solid var(--rule); }
   .pdf-options details:last-of-type { border-block-end: 1px solid var(--rule); }
   .pdf-options summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    column-gap: .75rem;
     min-height: 3.65rem;
     list-style: none;
     font-weight: 600;
     cursor: pointer;
   }
   .pdf-options summary::-webkit-details-marker { display: none; }
-  .pdf-selected {
-    margin-inline-start: auto;
+  .pdf-selected, .pdf-omitted {
     font-size: calc(1em / 1.125);
     font-weight: 450;
     color: var(--secondary);
+  }
+  .pdf-selected {
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
+  .pdf-omitted { grid-column: 1 / -1; margin-block: .2em .7em; }
+  .pdf-options details[open] .pdf-omitted { display: none; }
+  .pdf-options details:not([open]) summary:has(.pdf-omitted:not([hidden])) { padding-block-start: .65em; }
   .pdf-options svg { flex: none; }
   .pdf-options details[open] summary svg { transform: rotate(180deg); }
   .pdf-options label {
@@ -205,6 +216,24 @@
   }
   .pdf-options { padding-inline: .5rem; padding-block-end: .5rem; }
   .pdf-options h1 { margin-block-end: 1.5rem; }
+  /* Scroll the choices, keeping both summaries reachable above the print bar.
+     Older browsers can still scroll the whole sidebar. */
+  @supports selector(details::details-content) {
+    .pdf-options, #pdf-options:not([hidden]), .pdf-options details[open] {
+      display: flex;
+      flex-direction: column;
+    }
+    #pdf-options { min-height: 0; }
+    .pdf-options > :not(#pdf-options), .pdf-group-heading,
+    .pdf-options details:not([open]), .pdf-options summary { flex: none; }
+    .pdf-options details[open] { min-height: calc(3.65rem + 44px); }
+    .pdf-options details[open]::details-content {
+      overflow-y: auto;
+      margin-inline: -.5rem;
+      padding-inline: .5rem;
+      scroll-padding-block: .4rem;
+    }
+  }
   .pdf-preview { grid-area: 1 / 2 / 3 / 3; padding-inline: var(--gutter); }
   .pdf-preview-heading { margin-block-start: 0; }
   .pdf-actions {
@@ -217,6 +246,11 @@
   .pdf-count { flex-direction: row; align-items: center; justify-content: space-between; gap: .5rem; }
   .pdf-count label { font-size: 1.05em; }
   .pdf-return { display: none; }
+}
+@media screen and (min-width: 65rem) and (33rem <= height < 40rem) {
+  .pdf-options { padding-block-start: .5rem; }
+  .pdf-options h1 { margin-block: .125em .25em; }
+  .pdf-actions { padding-block: .75rem; gap: .5rem; }
 }
 @media screen and (max-height: 25rem) {
   .pdf-actions { padding-block: .5rem; }
@@ -232,7 +266,7 @@
   .pdf-count { flex-direction: row; align-items: center; justify-content: space-between; gap: .5em; }
   #pdf-print { min-height: 44px; padding: .35em; }
   .pdf-options { column-gap: .4em; }
-  .pdf-options summary { min-height: 2.25em; gap: .25em; }
+  .pdf-options summary { min-height: 2.25em; column-gap: .25em; }
   .pdf-options label { gap: .35em; hyphens: auto; }
   .pdf-preview:not(.pdf-paged) .cv-hero-inner { grid-auto-flow: dense; }
   .pdf-preview:not(.pdf-paged) .cv-hero h1,

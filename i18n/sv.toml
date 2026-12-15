@@ -73,6 +73,9 @@ other = "Avsnitt"
 [pdf_details]
 other = "Övriga detaljer"
 
+[pdf_omitted]
+other = "Utelämnat"
+
 [pdf_include_photo]
 other = "Profilbild"
 

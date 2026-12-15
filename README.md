@@ -81,7 +81,7 @@ Open **Customize PDF** in the CV footer or [try it in the demo](https://evensoll
 
 Choose **Show A4 pages** on smaller screens to check page breaks. The preview estimates the page count at 100% scale. Select **Print / save PDF** and check the final margins and scale in your browser’s print dialog.
 
-The browser remembers your choices for each CV and language in the current tab when session storage is available. **Reset** includes everything again. The optional **Print full CV** button always prints the complete CV.
+The browser remembers your choices for each CV and language in the current tab when session storage is available. Each collapsed group lists up to two omissions, always including contact information if you left it out. Open the group to review all choices. **Reset** includes everything again. The optional **Print full CV** button always prints the complete CV.
 
 ## CV data format
 
@@ -159,7 +159,7 @@ sections:
 
 - Give each section and entry a `title`. The other entry fields are optional. Use `layout: list` for compact bullets or `placement: highlights` for a list near the top of the CV.
 - To link an entry to a job, match `role_ref` to an `id` on a single or nested role. Each ID must be unique within its language file. Start with a letter or digit, then use letters, digits, periods, underscores or hyphens.
-- On the web, the link takes readers to the role and highlights its title. In print and Markdown, readers see the role and employer beneath the entry. The `kind` field controls the [JSON Resume export](#exporting-custom-sections).
+- On the web, select a linked title or the arrow beside a selected result to jump to the highlighted role. In print and Markdown, readers see the role and employer beneath the entry. The `kind` field controls the [JSON Resume export](#exporting-custom-sections).
 
 ### Education, projects, skills and languages
 

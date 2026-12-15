@@ -73,6 +73,9 @@ other = "Rubriques"
 [pdf_details]
 other = "Détails supplémentaires"
 
+[pdf_omitted]
+other = "Éléments omis"
+
 [pdf_include_photo]
 other = "Photo de profil"
 

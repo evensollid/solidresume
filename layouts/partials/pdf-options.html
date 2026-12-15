@@ -13,14 +13,15 @@
     {{ range slice "sections" "details" }}
     <details id="pdf-{{ . }}">
       <summary>
-        {{ i18n (printf "pdf_%s" .) }}
+        <span>{{ i18n (printf "pdf_%s" .) }}</span>
         <span class="pdf-selected"></span>
         {{ partialCached "contact-icon.html" "chevron-down" "chevron-down" }}
+        <span class="pdf-omitted" hidden>{{ i18n "pdf_omitted" }} · <span></span></span>
       </summary>
       {{ if eq . "details" }}
       <label><input type="checkbox" checked data-include=".cv-hero .author-img"> {{ i18n "pdf_include_photo" }}</label>
       <label><input type="checkbox" checked data-include=".cv-profile .profile-intro"> {{ i18n "pdf_include_intro" }}</label>
-      <label><input type="checkbox" checked data-include=".cv-profile .contact-items"> {{ i18n "pdf_include_contact" }}</label>
+      <label><input type="checkbox" checked data-include=".cv-profile .contact-items" data-summary-priority> {{ i18n "pdf_include_contact" }}</label>
       <label><input type="checkbox" checked data-include=".selected-results .role-reference-print"> {{ i18n "pdf_include_result_roles" }}</label>
       <label><input type="checkbox" checked data-include=".experience-tags"> {{ i18n "pdf_include_tags" }}</label>
       <label><input type="checkbox" checked data-include=".site-footer"> {{ i18n "pdf_include_footer" }}</label>

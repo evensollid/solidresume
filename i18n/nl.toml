@@ -73,6 +73,9 @@ other = "Onderdelen"
 [pdf_details]
 other = "Aanvullende details"
 
+[pdf_omitted]
+other = "Weggelaten"
+
 [pdf_include_photo]
 other = "Profielfoto"
 

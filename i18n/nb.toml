@@ -66,6 +66,9 @@ other = "Seksjoner"
 [pdf_details]
 other = "Andre detaljer"
 
+[pdf_omitted]
+other = "Utelatt"
+
 [pdf_include_photo]
 other = "Profilbilde"
 

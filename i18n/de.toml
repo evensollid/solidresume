@@ -73,6 +73,9 @@ other = "Abschnitte"
 [pdf_details]
 other = "Weitere Details"
 
+[pdf_omitted]
+other = "Ausgelassen"
+
 [pdf_include_photo]
 other = "Profilfoto"
 

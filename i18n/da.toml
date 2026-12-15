@@ -73,6 +73,9 @@ other = "Afsnit"
 [pdf_details]
 other = "Andre detaljer"
 
+[pdf_omitted]
+other = "Udeladt"
+
 [pdf_include_photo]
 other = "Profilbillede"
 

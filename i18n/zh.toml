@@ -73,6 +73,9 @@ other = "章节"
 [pdf_details]
 other = "其他详细信息"
 
+[pdf_omitted]
+other = "已排除"
+
 [pdf_include_photo]
 other = "个人照片"
 

@@ -66,6 +66,9 @@ other = "Sections"
 [pdf_details]
 other = "Additional details"
 
+[pdf_omitted]
+other = "Omitted"
+
 [pdf_include_photo]
 other = "Profile photo"
 

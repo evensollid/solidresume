@@ -147,8 +147,12 @@ body {
   border-block-start: .15em solid currentColor;
   color: var(--result-marker);
 }
-.selected-results .result-list { padding-inline-start: 1.65em; }
+.selected-results .result-list {
+  --result-indent: 1.65em;
+  padding-inline-start: var(--result-indent);
+}
 .selected-results .result-list > li::before {
+  pointer-events: none;
   inset-inline-end: calc(100% + .82em);
   box-sizing: border-box;
   inline-size: .46em;
@@ -156,6 +160,13 @@ body {
   border: solid currentColor;
   border-width: 2px 2px 0 0;
   transform: translateY(-50%) rotate(45deg);
+}
+@media screen {
+  /* Extend only the first line of a linked title over its existing marker. */
+  .selected-results .role-reference {
+    margin-inline-start: calc(-1 * var(--result-indent));
+    padding-inline-start: var(--result-indent);
+  }
 }
 .selected-results > .section-title { color: var(--result-heading); }
 .competency-list, .earlier-roles {
