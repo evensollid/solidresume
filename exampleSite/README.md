@@ -8,7 +8,9 @@ The example imports the module from the parent checkout through a local `replace
 
 Each translation uses the ModernResume theme. A one-line introduction sits under Peter’s role. A short About section and two selected results introduce his work before the detailed job history. Follow a result’s role link to see where it happened.
 
-Use the palette picker above the example CV to try Petrol, Skog, Kobber, Lavendel and Mono. Choose Mono for a grayscale CV. The palette stays selected in the current tab when you switch languages. Use the moon or sun beside the languages to switch between dark and light mode. Choosing your device’s current mode restores automatic switching.
+Use the palette picker above the example CV to try Petrol, Skog, Kobber, Lavendel and Mono. Choose Mono for a grayscale CV. The palette stays selected in the current tab when you switch languages.
+
+Switch languages at the top left of the CV. Use the moon or sun at the top right to switch between dark and light mode. Choosing your device’s current mode restores automatic switching.
 
 The screenshots show the Norwegian CV with the default Petrol palette. [Desktop preview](screenshots/modernresume-desktop.png) · [Mobile preview](screenshots/modernresume-mobile.png) · [Configure your own CV](../README.md#modernresume)
 

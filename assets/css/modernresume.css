@@ -100,7 +100,8 @@ body {
   overflow-wrap: anywhere;
 }
 .lang-switcher {
-  text-align: end;
+  margin-inline-end: auto;
+  text-align: start;
   font-size: .8125rem;
   line-height: 1.5;
   color: var(--hero-muted);

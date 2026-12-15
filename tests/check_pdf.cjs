@@ -100,19 +100,28 @@ test('mobile demo shows the current palette in one row and keeps the choice on r
   assert.ok(await group.isHidden());
 });
 
+test('languages and color mode align with opposite header edges on mobile and desktop', async t => {
+  for (const width of [320, 1280]) {
+    const page = await openPage(t, { url: home, width, hasTouch: width === 320 });
+    const row = await page.locator('.cv-tools').boundingBox();
+    const nav = await page.locator('.lang-switcher').boundingBox();
+    const toggle = page.locator('#color-mode-toggle');
+    const button = await toggle.boundingBox();
+    const icon = await toggle.locator('svg:visible').boundingBox();
+    assert.ok(Math.abs(nav.x - row.x) < 1);
+    assert.ok(Math.abs(icon.x + icon.width - (row.x + row.width)) < 1);
+    if (await page.evaluate(() => matchMedia('(pointer: coarse)').matches)) {
+      assert.ok(button.width >= 44 && button.height >= 44);
+    }
+    assert.ok(icon.x >= nav.x + nav.width + 18 && button.x + button.width <= width);
+  }
+});
+
 test('color mode survives a language switch, returns to the system and keeps print light', async t => {
   const page = await openPage(t, { url: home, colorScheme: 'light', width: 320, hasTouch: true });
   const toggle = page.locator('#color-mode-toggle');
   const light = await headerColor(page);
   assert.equal(await toggle.getAttribute('aria-label'), 'Bytt til mørk modus');
-  const nav = await page.locator('.lang-switcher').boundingBox();
-  const button = await toggle.boundingBox();
-  const icon = await toggle.locator('svg:visible').boundingBox();
-  if (await page.evaluate(() => matchMedia('(pointer: coarse)').matches)) {
-    assert.ok(button.width >= 44 && button.height >= 44);
-  }
-  assert.ok(icon.x >= nav.x + nav.width + 18 && button.x + button.width <= 320);
-
   await toggle.press('Enter');
   const dark = await headerColor(page);
   assert.notEqual(dark, light);
