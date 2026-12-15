@@ -89,6 +89,12 @@
 
   sectionOptions.hidden = sections.length === 0;
   options.addEventListener('change', updatePreview);
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    document.querySelector('.pdf-back').click();
+  });
   // Keep restored form controls and the document in sync after back navigation.
   window.addEventListener('pageshow', updatePreview);
   document.getElementById('pdf-print').addEventListener('click', () => {

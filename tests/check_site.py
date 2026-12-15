@@ -601,7 +601,9 @@ class SiteTests(unittest.TestCase):
         home = Page(directory / "index.html")
         export = Page(directory / "pdf/index.html")
         self.assertEqual(export.attributes("html")[0]["lang"], "nb")
-        self.assertIn(home_url, [urljoin(export_url, a["href"]) for a in export.attributes("a")])
+        back = next(a for a in export.attributes("a") if "pdf-back" in a.get("class", "").split())
+        self.assertEqual(urljoin(export_url, back["href"]), home_url)
+        self.assertEqual(back.get("aria-keyshortcuts"), "Escape")
         self.assertFalse({export_url, home_url + "resume.md", home_url + "resume.json"} &
                          {urljoin(export_url, a["href"]) for a in export.footer_links})
         for text in ("Peter Gibbons", "Utvalgte resultater", "Tolv skrivere tilbake i bruk",
