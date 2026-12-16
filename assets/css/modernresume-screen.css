@@ -66,6 +66,7 @@
   main.container { padding-block: clamp(1.8rem, 4vw, 3rem) 1.5rem; }
   main .section { border: 0; padding: 0; }
   main .section + .section { margin-block-start: clamp(1.65rem, 3.2vw, 2.5rem); }
+  main .section + .site-footer { margin-block-start: clamp(2.5rem, 4.5vw, 3.5rem); }
   .section > .section-title { margin: 0 0 .85rem; }
   #about p, #projects p { max-width: 70ch; margin-block: .4rem 0; }
   main .selected-results {
