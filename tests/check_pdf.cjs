@@ -884,7 +884,8 @@ test('Back to CV and Escape return to the export link across PDF jumps and reloa
     if (width === 390) await link.evaluate(el => { el.rel = 'noreferrer'; });
     await link.evaluate(el => el.scrollIntoView({ block: 'end' }));
     const y = await page.evaluate(() => scrollY);
-    await link.click();
+    // A fractional pixel at the viewport edge can make Playwright scroll again before clicking.
+    await link.click({ scroll: 'none' });
     await waitForCounter(page);
     if (width === 390) {
       await page.locator('.pdf-jump[href="#pdf-preview-title"]').press('Enter');
