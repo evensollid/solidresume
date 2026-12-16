@@ -20,6 +20,8 @@ SolidResume is an open-source [Hugo](https://gohugo.io/) theme that turns one YA
 
 [Publish from a GitHub fork](#publish-from-a-github-fork) without installing anything locally, or [use the Hugo module](#use-the-module-in-your-own-hugo-site) to build your own site.
 
+Once you have a fork or a site with the module installed, you can [set up your CV with an agent](#set-up-your-cv-with-an-agent) or edit the files yourself.
+
 ### Publish from a GitHub fork
 
 1. [Fork SolidResume](https://github.com/evensollid/solidresume/fork). In your fork, go to **Settings → Pages** and select **GitHub Actions** as the source. Enable workflows in **Actions** if prompted.
@@ -72,6 +74,24 @@ Install Hugo 0.158.0 or later and Go 1.25 or later. The standard Hugo edition is
 6. Set `baseURL` in `hugo.toml` to your public address, including any project path such as `https://username.github.io/my-cv/`. Run `hugo --minify` and publish the contents of `public/` to your static host. For automated deployment, see [Hugo’s GitHub Pages guide](https://gohugo.io/host-and-deploy/deploy-to-github-pages/).
 
 Hugo records the module version in `go.mod`. Repeat the two `hugo mod` commands in step 3 to update it. Run `hugo mod graph` to inspect the dependencies or `hugo mod vendor` to keep a local copy for offline builds.
+
+### Set up your CV with an agent
+
+The optional [SolidResume setup skill](skills/solidresume-setup/SKILL.md) checks your installation, then helps you review one job at a time. Start with a PDF, a Word document, pasted text or a blank CV. The agent can also update an existing CV or translate it.
+
+In a fork or clone, ask your agent to read `skills/solidresume-setup/SKILL.md`. For any installation, an agent with web access can read the skill directly from GitHub.
+
+> Read https://github.com/evensollid/solidresume/blob/main/skills/solidresume-setup/SKILL.md and follow it to help me set up my CV.
+
+Or install the skill with the [Skills CLI](https://github.com/vercel-labs/skills) and ask your agent to use `solidresume-setup`.
+
+```sh
+npx skills add evensollid/solidresume --skill solidresume-setup
+```
+
+To use a specific release, append `@<tag>` to `evensollid/solidresume` in the command or replace `main` in the prompt with a [tag](https://github.com/evensollid/solidresume/tags) that includes the skill.
+
+Give the agent your local site path or GitHub repository URL when prompted. Keep source documents outside the repository and review what will be public before sharing your changes.
 
 ## Tailor a PDF
 

@@ -620,6 +620,30 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(download.returncode, 0, download.stderr)
         return (cache / "cache/download").as_uri()
 
+    def test_setup_skill_examples(self):
+        skill = ROOT / "skills/solidresume-setup"
+        if not skill.is_dir():
+            self.skipTest("This checkout omits the optional setup skill")
+        guide = (skill / "references/cv-content.md").read_text(encoding="utf-8")
+        cv, contacts = re.findall(r"^```yaml\n(.*?)^```$", guide, re.M | re.S)
+        site = self.standalone()
+        (site / "data/cv/en.yaml").write_text(cv, encoding="utf-8")
+        (site / "data/contact.yaml").write_text(contacts, encoding="utf-8")
+        with (site / "hugo.toml").open("a") as config:
+            config.write("[params]\njsonResume = true\n")
+        build = self.build(site)
+        self.assertEqual(build.returncode, 0, build.stdout)
+        self.check_export_links(self.output, BASE_URL, True)
+
+        page = Page(self.output / "index.html")
+        resume = json.loads((self.output / "resume.json").read_text())
+        self.assertIn("mailto:" + resume["basics"]["email"], [a["href"] for a in page.header_links])
+        result = resume["custom"]["solidresume"]["highlights"][0]["entries"][0]
+        self.assertIn(result["title"], resume["work"][0]["highlights"])
+        anchor = "role-" + result["role_ref"]
+        self.assertIn("#" + anchor, [a["href"] for a in page.attributes("a")])
+        self.assertIn(anchor, [attrs.get("id") for _, attrs in page.elements])
+
     def test_contact_icons_from_module_archive(self):
         site = self.standalone(local_replace=False)
         proxy = self.package_module(site)
