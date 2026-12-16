@@ -901,8 +901,8 @@ test('Back to CV and Escape return to the export link across PDF jumps and reloa
     await page.waitForURL(home + '#pdf-customize');
     await page.evaluate(() => document.fonts.ready);
     await page.locator('#pdf-customize:focus').waitFor();
-    const restored = await page.evaluate(() => scrollY);
-    assert.ok(Math.abs(restored - y) <= 1, `${width}px: expected ${y}, got ${restored}`);
+    // Firefox can finish its fragment scroll after both focus and font loading.
+    await page.waitForFunction(expected => Math.abs(scrollY - expected) <= 1, y);
   }
 });
 
