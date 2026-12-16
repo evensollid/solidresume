@@ -1,0 +1,14 @@
+{{- $date := "" -}}
+{{- if ne .profile.updated nil -}}
+  {{- $date = strings.TrimSpace (printf "%v" .profile.updated) -}}
+  {{- if eq (printf "%T" .profile.updated) "time.Time" -}}
+    {{- $date = .profile.updated.Format "2006-01-02" -}}
+  {{- end -}}
+  {{- if and $date (or
+    (not (findRE `^[0-9]{4}-[0-9]{2}-[0-9]{2}$` $date))
+    (hasPrefix $date "0000-")
+    (not (try (time.AsTime $date)).Value)) -}}
+    {{- errorf "SolidResume: data/cv/%s.profile.updated must be a valid calendar date in YYYY-MM-DD format." site.Language.Name -}}
+  {{- end -}}
+{{- end -}}
+{{- return $date -}}

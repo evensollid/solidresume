@@ -28,6 +28,8 @@ class Page(HTMLParser):
         super().__init__()
         self.elements = []
         self.content = []
+        self.in_main = False
+        self.main_content = []
         self.in_header = False
         self.header_links = []
         self.in_footer = False
@@ -45,7 +47,9 @@ class Page(HTMLParser):
             if not self.section_depth:
                 return
         self.elements.append((tag, attrs))
-        if tag == "header":
+        if tag == "main":
+            self.in_main = True
+        elif tag == "header":
             self.in_header = True
         elif tag == "a" and self.in_header:
             self.header_links.append(attrs)
@@ -62,7 +66,9 @@ class Page(HTMLParser):
                 return
             if tag == "section":
                 self.section_depth -= 1
-        if tag == "header":
+        if tag == "main":
+            self.in_main = False
+        elif tag == "header":
             self.in_header = False
         elif tag == "footer":
             self.in_footer = False
@@ -72,6 +78,8 @@ class Page(HTMLParser):
             return
         if data.strip():
             self.content.append(data.strip())
+            if self.in_main:
+                self.main_content.append(data.strip())
 
     def attributes(self, tag):
         return [attrs for name, attrs in self.elements if name == tag]
@@ -164,7 +172,7 @@ class SiteTests(unittest.TestCase):
                                         ("resume.json", "application/json", json_enabled)]:
             with self.subTest(export=filename):
                 expected = [urljoin(home_url, filename)] if enabled else []
-                alternates = [urljoin(home_url, link["href"]) for link in page.attributes("link")
+                alternates = [link["href"] for link in page.attributes("link")
                               if link.get("rel") == "alternate" and link.get("type") == mime]
                 self.assertEqual(alternates, expected)
                 for links in (page.footer_links, page.attributes("a")):
@@ -222,8 +230,9 @@ class SiteTests(unittest.TestCase):
                 name = "ピーター・ギボンズ" if path == "ja" else "Peter Gibbons"
                 self.assertEqual(resume["basics"]["name"], name)
                 self.check_profile_page(page, home, path or "en", name, BASE_URL)
-                self.assertEqual(page.descriptions(), [resume["basics"]["summary"]] * 2)
+                self.assertEqual(page.descriptions(), ["Software Engineer · Austin — I automate reporting."] * 2)
                 self.assertEqual(resume["meta"]["canonical"], home + "resume.json")
+                self.assertEqual(resume["meta"]["source"], home)
                 self.assertEqual(resume["meta"]["language"], path or "en")
                 self.assertIn(role, [job["position"] for job in resume["work"]])
                 section_ids = [attrs.get("id") for attrs in page.attributes("section")]
@@ -241,7 +250,19 @@ class SiteTests(unittest.TestCase):
                 self.assertEqual(len(resume["work"]), 4)
                 intro = resume["basics"]["custom"]["solidresume"]["intro"]
                 self.assertNotEqual(intro, resume["basics"]["summary"])
-                for exported in (markdown, " ".join(page.content)):
+                self.assertIn(name, page.main_content)
+                self.assertIn("peter.gibbons@example.com", page.main_content)
+                self.assertIn("Perl", page.main_content)
+                self.assertNotIn("Hugo", page.main_content)
+                self.assertNotIn(customize, page.main_content)
+                self.assertEqual(len(page.attributes("main")), 1)
+                self.assertEqual(page.attributes("article")[0]["aria-labelledby"], page.attributes("h1")[0]["id"])
+                jobs = [job.get("custom", {}).get("solidresume", {}) for job in resume["work"]]
+                self.assertEqual(jobs[1], {"id": "initech-printers", "employerId": "initech"})
+                self.assertEqual(jobs[2], {"id": "initrode-developer"})
+                for entry in selected["entries"]:
+                    self.assertTrue(any(entry["role_ref"] in job.values() for job in jobs))
+                for exported in (markdown, " ".join(page.main_content)):
                     self.assertLess(exported.index(intro), exported.index(resume["basics"]["summary"]))
                     self.assertEqual(exported.count(selected["title"]), 1)
                     self.assertLess(exported.index(selected["title"]), exported.index(resume["work"][0]["summary"]))
@@ -409,6 +430,118 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(basics["label"], profile["role"])
         self.assertEqual(basics["custom"]["solidresume"], {"company": "City Press", "intro": profile["intro"]})
 
+    def test_profile_metadata_uses_only_public_cv_fields(self):
+        site = self.standalone()
+        config = site / "hugo.toml"
+        config.write_text(config.read_text() + '[params]\njsonResume = true\n[params.author]\nimage = "/img/me.jpg"\n')
+        cv = {
+            "profile": {"name": "Alex & Kim", "role": "R&D lead", "location": "Oslo",
+                        "intro": "I build tools.", "summary": "I work on </script> & HTML.",
+                        "private_note": "Private draft"},
+            "core_competencies": ["Automation", "Go"],
+            "tag_sections": [{"title": "Tools", "tags": ["Go", "SQL"]}],
+            "skills": ["SQL", "Teaching"],
+            "spoken_languages": [{"name": "English", "level": "Native"}, {"name": "English"}, {"name": "  "}],
+            "education": [{"school": "North College"}, {"school": "North College"}, {"degree": "BA"}],
+        }
+        (site / "data/cv/en.json").write_text(json.dumps(cv))
+        build = self.build(site)
+        self.assertEqual(build.returncode, 0, build.stdout)
+        html = self.output / "index.html"
+        page = Page(html)
+        title = "Alex & Kim – R&D lead | CV"
+        self.assertIn(title, page.content)
+        self.assertEqual(page.descriptions(), ["R&D lead · Oslo — I build tools."] * 2)
+        meta = {m.get("property", m.get("name")): m.get("content") for m in page.attributes("meta")}
+        self.assertEqual(meta["og:title"], title)
+        self.assertEqual(meta["og:url"], BASE_URL)
+        person = page.structured_data()["mainEntity"]
+        self.assertEqual(person["description"], cv["profile"]["summary"])
+        self.assertEqual(person["knowsAbout"], ["Automation", "Go", "SQL", "Teaching"])
+        self.assertEqual(person["knowsLanguage"], ["English"])
+        self.assertEqual(person["alumniOf"], [{"@type": "EducationalOrganization", "name": "North College"}])
+        basics = json.loads((self.output / "resume.json").read_text())["basics"]
+        for image in (meta["og:image"], meta["twitter:image"], person["image"], basics["image"]):
+            self.assertEqual(image, BASE_URL + "img/me.jpg")
+        self.assertNotIn("Private draft", html.read_text())
+        self.assertFalse((self.output / "llms.txt").exists())
+        self.assertNotIn("dateModified", page.structured_data())
+        self.assertIsNone(ElementTree.parse(self.output / "sitemap.xml").find(".//{*}lastmod"))
+        self.assertFalse(any(a.get("hreflang") == "x-default" for a in page.attributes("link")))
+        pdf = Page(self.output / "pdf/index.html")
+        self.assertIn({"name": "robots", "content": "noindex"}, pdf.attributes("meta"))
+        self.assertFalse(any(s.get("type") == "application/ld+json" for s in pdf.attributes("script")))
+
+    def test_language_specific_updates_and_discovery(self):
+        site = self.standalone()
+        config = site / "hugo.toml"
+        config.write_text('enableRobotsTXT = true\ndefaultContentLanguage = "nb"\n' + config.read_text() +
+                          '[outputs]\nhome = ["HTML", "LLMs"]\n[params]\njsonResume = true\n'
+                          '[languages.en]\nweight = 1\nlocale = "en-GB"\n[languages.en.params]\njsonResume = false\n'
+                          '[languages.nb]\nweight = 2\n')
+        (site / "data/cv/nb.yaml").write_text("profile:\n  name: Alex\n  updated: 2024-02-29\n")
+        (site / "data/cv/en.yaml").write_text("profile:\n  name: Alex\n")
+        build = self.build(site)
+        self.assertEqual(build.returncode, 0, build.stdout)
+        self.assertIn(f"Sitemap: {BASE_URL}sitemap.xml", (self.output / "robots.txt").read_text().splitlines())
+        index = ElementTree.parse(self.output / "sitemap.xml")
+        self.assertCountEqual([node.text for node in index.findall(".//{*}loc")],
+                              [BASE_URL + lang + "/sitemap.xml" for lang in ("en", "nb")])
+        alternates = {"nb": BASE_URL, "en-GB": BASE_URL + "en/", "x-default": BASE_URL}
+        for lang, directory, updated in [("nb", self.output, "2024-02-29"), ("en", self.output / "en", None)]:
+            page = Page(directory / "index.html")
+            self.assertEqual(page.structured_data().get("dateModified"), updated)
+            self.assertEqual([m["content"] for m in page.attributes("meta") if m.get("name") == "dcterms.modified"],
+                             [updated] if updated else [])
+            self.assertEqual({a["hreflang"]: a["href"] for a in page.attributes("link") if "hreflang" in a},
+                             alternates)
+            sitemap = ElementTree.parse(self.output / lang / "sitemap.xml")
+            entry, = sitemap.findall("{*}url")
+            self.assertEqual(entry.findtext("{*}loc"), page.structured_data()["url"])
+            self.assertEqual(entry.findtext("{*}lastmod"), updated)
+            self.assertEqual({a.get("hreflang"): a.get("href") for a in entry.findall("{*}link")}, alternates)
+            llms = (directory / "llms.txt").read_text()
+            self.assertTrue(llms.startswith("# Alex\n"))
+            self.assertCountEqual(re.findall(r"\]\(([^)]+)\)", llms),
+                                  [BASE_URL + path for path in ("", "resume.md", "resume.json", "en/", "en/resume.md")])
+        self.assertIn("· nb · Oppdatert 2024-02-29", (self.output / "resume.md").read_text())
+        self.assertTrue((self.output / "en/resume.md").read_text().endswith("· en-GB\n"))
+        meta = json.loads((self.output / "resume.json").read_text())["meta"]
+        self.assertEqual(meta["lastModified"], "2024-02-29")
+
+    def test_update_rejects_incomplete_or_invalid_days(self):
+        site = self.standalone()
+        for date in ("2025-02-29", "2024-01", "yesterday", "0000-01-01"):
+            with self.subTest(date=date):
+                (site / "data/cv/en.json").write_text(json.dumps({"profile": {"name": "Alex", "updated": date}}))
+                build = self.build(site)
+                self.assertNotEqual(build.returncode, 0)
+                self.assertIn("data/cv/en.profile.updated", build.stdout)
+
+    def test_custom_section_anchors(self):
+        site = self.standalone()
+        cv = {
+            "profile": {"name": "Alex"},
+            "sections": [{"title": "News!", "entries": [{"title": "First"}]},
+                         {"title": "News", "entries": [{"title": "Second"}]},
+                         {"title": "講演", "entries": [{"title": "Third"}]}],
+            "tag_sections": [{"id": "news", "title": "Latest news", "tags": ["Broadcasting"]}],
+        }
+        data = site / "data/cv/en.json"
+        data.write_text(json.dumps(cv))
+        build = self.build(site)
+        self.assertEqual(build.returncode, 0, build.stdout)
+        for path in ("index.html", "pdf/index.html"):
+            ids = [section["id"] for section in Page(self.output / path).attributes("section")
+                   if "section" in section.get("class", "").split()]
+            self.assertEqual(ids, ["section-news-2", "section-news-3", "section-講演", "section-news"])
+        for anchor, message in [("news", "duplicate section id"), ("two words", "invalid section id")]:
+            cv["sections"][0]["id"] = anchor
+            data.write_text(json.dumps(cv))
+            build = self.build(site)
+            self.assertNotEqual(build.returncode, 0)
+            self.assertIn(message, build.stdout)
+
     def test_multilingual_project_site(self):
         site = self.standalone()
         with (site / "hugo.toml").open("a") as config:
@@ -436,10 +569,11 @@ class SiteTests(unittest.TestCase):
                 self.assertFalse(any("role-references" in s.get("src", "") for s in page.attributes("script")))
                 links = page.attributes("link")
                 alternates = {a["hreflang"]: a["href"] for a in links if a["rel"] == "alternate" and "hreflang" in a}
-                self.assertEqual(alternates, {key: BASE_URL + p for key, p in paths.items()})
+                self.assertEqual(alternates, {"en": BASE_URL, "nb": BASE_URL + "nb/", "x-default": BASE_URL})
                 nav = {urljoin(BASE_URL + path, a["href"]) for a in page.attributes("a")}
                 if lang == "en":
-                    self.assertEqual((html.parent / "resume.md").read_text(), "# Alex en\n")
+                    self.assertEqual((html.parent / "resume.md").read_text(),
+                                     f"# Alex en\n\n[Online CV](<{BASE_URL}>) · en\n")
                 for key, dest in paths.items():
                     if key != lang:
                         self.assertIn(BASE_URL + dest, nav)
@@ -897,6 +1031,8 @@ class SiteTests(unittest.TestCase):
         home = BASE_URL + "nb/"
         expected = {home + "portfolio/", home + "notes/?year=2024#talks",
                     BASE_URL + "files/slides.pdf", "https://example.org/recording"}
+        markdown = (self.output / "nb/resume.md").read_text()
+        self.assertEqual(set(re.findall(r"\]\(<([^>]+)>\)", markdown)), expected | {home})
         for view in ("", "pdf/"):
             with self.subTest(view=view):
                 page = Page(self.output / "nb" / view / "index.html")
@@ -1031,8 +1167,10 @@ class SiteTests(unittest.TestCase):
         self.assertIn("- **Åpnet arkivet**  \n  Hos Nord & Sør \\[Media\\]", (self.output / "resume.md").read_text())
         resume = json.loads((self.output / "resume.json").read_text())
         self.assertEqual(resume["custom"]["solidresume"]["highlights"][0]["entries"], [result])
-        self.assertEqual(resume["work"], [{"name": company, "position": "Redaktør"},
-                                          {"name": company, "position": "Journalist"}])
+        self.assertEqual(resume["work"], [
+            {"name": company, "position": role, "custom": {"solidresume": {"employerId": "sør.media"}}}
+            for role in ("Redaktør", "Journalist")
+        ])
 
     def test_employer_ids_share_validation_with_role_ids(self):
         site = self.standalone()
@@ -1306,7 +1444,9 @@ class SiteTests(unittest.TestCase):
                 {"language": other, "url": f"https://{other}.example/resume.json"}
             ])
             self.assertEqual(list(host.rglob("resume.md")), [host / "resume.md"])
-            self.assertEqual((host / "resume.md").read_text(), f"# Alex {lang}\n")
+            label = "Online CV" if lang == "en" else "CV på nett"
+            self.assertEqual((host / "resume.md").read_text(), f"# Alex {lang}\n\n[{label}](<{home}>) · {lang}\n")
+            self.assertEqual(resume["meta"]["source"], home)
             self.assertIn("/resume.md", [a["href"] for a in Page(host / "index.html").attributes("a")])
 
     def test_blank_summary_and_standalone_skills_across_formats(self):
@@ -1537,7 +1677,7 @@ class SiteTests(unittest.TestCase):
                          f"{label} · {january} – 2001 · Software Engineer",
                          f"{label} · {january} – 2000 · Printer R&D lead (alongside Software Engineer)",
                          f"{label} · Support Engineer",
-                     ], "custom": {"solidresume": {"roles": roles}}},
+                     ], "custom": {"solidresume": {"roles": roles, "employerId": "initech"}}},
                     {"name": "Initrode", "position": "Junior Developer", "startDate": "1997", "endDate": "1998"},
                 ])
 
@@ -1691,7 +1831,8 @@ class SiteTests(unittest.TestCase):
                              for attrs in page.attributes("ul")))
         self.assertEqual((self.output / "resume.md").read_text(),
                          "# Alex Rivera\n\n## Experience\n\n### Northstar\n\n#### Editor\n\n#### Writer"
-                         "\n\n### Studio\n\n#### Producer\n\n### Agency\n\n#### Reporter\n")
+                         "\n\n### Studio\n\n#### Producer\n\n### Agency\n\n#### Reporter\n"
+                         f"\n[Online CV](<{BASE_URL}>) · en\n")
         resume = json.loads((self.output / "resume.json").read_text())
         self.assertFalse(any("keywords" in job for job in resume["work"]))
         self.assertNotIn("skills", resume)
@@ -2001,7 +2142,8 @@ class SiteTests(unittest.TestCase):
                             self.assertIn("https://new.example/", content)
                     if not current:
                         self.assertNotRegex(html, r'\bid=["\']?contact\b')
-                        self.assertEqual(markdown, "# Alex\n")
+                        self.assertNotIn("## ", markdown)
+                        self.assertTrue(markdown.startswith("# Alex\n\n["))
                         self.assertEqual(json.loads(resume)["basics"], {"name": "Alex"})
 
     def test_invalid_shared_contacts_identify_the_field(self):

@@ -22,6 +22,15 @@ other = "跳转至在{{ .Company }}的工作经历"
 [employer_reference_text]
 other = "在{{ .Company }}任职期间"
 
+[cv_title]
+other = "简历"
+
+[online_cv]
+other = "在线简历"
+
+[updated]
+other = "更新日期"
+
 [markdown_version]
 other = "Markdown"
 

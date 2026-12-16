@@ -244,6 +244,21 @@ test('without JavaScript the system still controls colors and the button stays h
   assert.notEqual(await headerColor(page), dark);
 });
 
+test('the visible main text contains the complete CV without JavaScript', async t => {
+  const page = await openPage(t, { url: home, javaScriptEnabled: false });
+  const main = page.locator('main');
+  const text = await main.innerText();
+  for (const value of ['Peter Gibbons', 'Software Engineer', 'Austin', 'peter.gibbons@example.com',
+    'Automating reporting workflows', 'Tolv skrivere tilbake i bruk', 'Initech', 'jan. 1999',
+    'Moved reconciliation to the nightly batch.', 'Perl', 'SQL', 'Engelsk']) {
+    assert.ok(text.includes(value), value);
+  }
+  assert.equal(await main.locator('footer').count(), 0);
+  assert.equal(await main.locator('time[datetime="1999-01"]').innerText(), 'jan. 1999');
+  const result = main.locator('.selected-results a[href="#role-initech-printers"]');
+  assert.equal((await result.innerText()).trim(), 'Tolv skrivere tilbake i bruk');
+});
+
 test('footer dots separate only visible export options', async t => {
   const page = await openPage(t, { url: home });
   const options = page.locator('.cv-exports > :visible');

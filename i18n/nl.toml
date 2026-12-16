@@ -22,6 +22,15 @@ other = "Ga naar de werkervaring bij {{ .Company }}"
 [employer_reference_text]
 other = "Bij {{ .Company }}"
 
+[cv_title]
+other = "CV"
+
+[online_cv]
+other = "Online cv"
+
+[updated]
+other = "Bijgewerkt op"
+
 [markdown_version]
 other = "Markdown"
 

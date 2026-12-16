@@ -30,7 +30,7 @@
       {{- end -}}
       {{- with partial "util/presentation-tags.html" (dict "items" $section.tags "field" (print $field ".tags")) -}}
         {{- if and (eq (printf "%T" $section.title) "string") (strings.TrimSpace $section.title) -}}
-          {{- $sections = $sections | append (dict "title" (strings.TrimSpace $section.title) "tags" .) -}}
+          {{- $sections = $sections | append (merge $section (dict "title" (strings.TrimSpace $section.title) "tags" .)) -}}
         {{- else -}}
           {{- errorf "SolidResume: provide a non-empty title for %s." $field -}}
         {{- end -}}

@@ -1,0 +1,35 @@
+{{- /* Follow Hugo's sitemap defaults, with the CV's own revision date and fallback language. */ -}}
+{{ printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  {{- range where .Pages "Sitemap.Disable" "ne" true }}
+    {{- if not .Permalink }}{{ continue }}{{ end }}
+    {{- $updated := "" }}
+    {{- if .IsHome }}
+      {{- /* Hugo may infer the home page's Lastmod from an unrelated child page. */ -}}
+      {{- $cv := partialCached "util/cv.html" .Language.Name .Language.Name }}
+      {{- $updated = $cv._solidresume.updated }}
+    {{- else if not .Lastmod.IsZero }}
+      {{- $updated = .Lastmod.Format "2006-01-02T15:04:05-07:00" | safeHTML }}
+    {{- end }}
+  <url>
+    <loc>{{ .Permalink }}</loc>
+    {{- with $updated }}
+    <lastmod>{{ . }}</lastmod>
+    {{- end }}
+    {{- with .Sitemap.ChangeFreq }}
+    <changefreq>{{ . }}</changefreq>
+    {{- end }}
+    {{- if ge .Sitemap.Priority 0.0 }}
+    <priority>{{ .Sitemap.Priority }}</priority>
+    {{- end }}
+    {{- if .IsTranslated }}
+      {{- range .AllTranslations }}
+    <xhtml:link rel="alternate" hreflang="{{ .Language.Locale }}" href="{{ .Permalink }}" />
+      {{- end }}
+      {{- if .IsHome }}
+    <xhtml:link rel="alternate" hreflang="x-default" href="{{ hugo.Sites.Default.Home.Permalink }}" />
+      {{- end }}
+    {{- end }}
+  </url>
+  {{- end }}
+</urlset>

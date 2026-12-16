@@ -2,6 +2,7 @@
 profile:
   name: "Peter Gibbons"
   role: "Software Engineer"
+  updated: "2026-12-15"
   location: "Austin, TX"
   intro: "I build tools that get office work out of the way."
   summary: "At Initech and Initrode I worked with the people who filed reports and repaired printers. Watching them work usually revealed which part of the process we could remove."
@@ -51,8 +52,10 @@ earlier_experience:
 
 tag_sections:
   - title: "Tools"
+    id: "tools"
     tags: ["Perl", "SQL", "Unix shell"]
   - title: "Methods"
+    id: "methods"
     tags: ["Regression testing", "Root cause analysis"]
 
 education:
@@ -68,6 +71,7 @@ projects:
 
 sections:
   - title: "Talks and workshops"
+    id: "talks"
     entries:
       - title: "What does PC LOAD LETTER actually mean?"
         date: "2000-04"
@@ -76,6 +80,7 @@ sections:
         kind: "talk"
         role_ref: "initech"
   - title: "Selected results"
+    id: "results"
     placement: highlights
     kind: work-highlight
     entries:

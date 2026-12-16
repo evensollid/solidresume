@@ -1,0 +1,14 @@
+{{- /* Resolve static paths against the site root, including any project prefix, once per language. */ -}}
+{{- $image := strings.TrimSpace (.site.Params.author.image | default "") -}}
+{{- with (try (urls.Parse $image)).Value -}}
+  {{- if and $image (ne $image "#") (not .IsAbs) -}}
+    {{- $base := urls.Parse $.site.BaseURL -}}
+    {{- if or .Host (hasPrefix $image $base.Path) -}}
+      {{- $image = ($base.ResolveReference .).String -}}
+    {{- else -}}
+      {{- $image = strings.TrimPrefix "/" $image | absURL -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $url := partial "json-resume/url.html" (dict "value" $image "field" "params.author.image" "quiet" (not .warn)) -}}
+{{- return (cond (gt (len (findRE `(?i)^https?://` $url)) 0) $url "") -}}

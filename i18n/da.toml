@@ -22,6 +22,15 @@ other = "Gå til erhvervserfaring hos {{ .Company }}"
 [employer_reference_text]
 other = "Hos {{ .Company }}"
 
+[cv_title]
+other = "CV"
+
+[online_cv]
+other = "CV på nettet"
+
+[updated]
+other = "Opdateret"
+
 [markdown_version]
 other = "Markdown"
 

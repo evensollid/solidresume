@@ -22,6 +22,15 @@ other = "{{ .Company }}での職務経歴へ"
 [employer_reference_text]
 other = "勤務先：{{ .Company }}"
 
+[cv_title]
+other = "履歴書"
+
+[online_cv]
+other = "オンライン履歴書"
+
+[updated]
+other = "更新日"
+
 [markdown_version]
 other = "Markdown"
 

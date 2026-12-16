@@ -6,7 +6,7 @@ enableRobotsTXT = true
 disableKinds = ["taxonomy", "term", "section"]
 
 [outputs]
-home = ["HTML"]
+home = ["HTML", "LLMs"]
 
 [params]
 printVersion = true

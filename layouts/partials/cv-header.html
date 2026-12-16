@@ -28,7 +28,7 @@
     </div>
     {{ end }}
 
-    <h1>{{ $cv.profile.name }}</h1>
+    <h1 id="cv-name">{{ $cv.profile.name }}</h1>
     {{ if or $cv.profile.role $cv.profile.company $cv.profile.location $cv.profile.intro $cv._solidresume.contactItems }}
     <div class="cv-profile">
       {{ with $cv.profile.role }}<p class="profile-role">{{ . }}</p>{{ end }}

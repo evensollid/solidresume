@@ -17,3 +17,9 @@ isPlainText = true
 [outputFormats.JSONResume]
 mediaType = "application/json"
 isPlainText = true
+
+[outputFormats.LLMs]
+mediaType = "text/plain"
+baseName = "llms"
+isPlainText = true
+notAlternative = true

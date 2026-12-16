@@ -24,6 +24,7 @@
 
 {{- $roles := slice -}}
 {{- $lines := slice -}}
+{{- $employerID := and $employer.roles $employer.id -}}
 {{- range $j, $role := $employer.roles | default (slice $employer) -}}
   {{- $field := $.field -}}
   {{- if $employer.roles }}{{ $field = printf "%s.roles[%d]" $field $j }}{{ end -}}
@@ -35,6 +36,10 @@
     {{- end -}}
     {{- $item = merge $item (partial "json-resume/text-fields.html" (dict "id" $role.id "note" $role.json_resume_note)) -}}
     {{- $lines = $lines | append (partial "json-resume/role-line.html" $item) -}}
+  {{- else if $item -}}
+    {{- with partial "json-resume/text-fields.html" (dict "id" $role.id "employerId" $employerID) -}}
+      {{- $item = merge $item (dict "custom" (dict "solidresume" .)) -}}
+    {{- end -}}
   {{- end -}}
   {{- with $item }}{{ $roles = $roles | append . }}{{ end -}}
 {{- end -}}
@@ -43,6 +48,8 @@
 {{- if $groupTitle -}}
   {{- $group := partial "json-resume/work-entry.html" (dict "entry" $employer "field" .field
       "name" $employer.company "position" $groupTitle "linkedHighlights" .linkedHighlights "roleLines" $lines) -}}
-  {{- $work = slice (merge $group (dict "custom" (dict "solidresume" (dict "roles" $roles)))) -}}
+  {{- $details := dict "roles" $roles -}}
+  {{- with $employerID }}{{ $details = merge $details (dict "employerId" .) }}{{ end -}}
+  {{- $work = slice (merge $group (dict "custom" (dict "solidresume" $details))) -}}
 {{- end -}}
 {{- return $work -}}

@@ -69,10 +69,13 @@
 
   {{ if not $isPDF }}
     {{ partial "head/ld-json.html" . }}
-    {{ with $formats.markdown }}<link rel="alternate" type="text/markdown" href="{{ .RelPermalink }}" />{{ end }}
-    {{ with $formats.resume }}<link rel="alternate" type="application/json" href="{{ .RelPermalink }}" />{{ end }}
+    {{ with $formats.markdown }}<link rel="alternate" type="text/markdown" href="{{ .Permalink }}" />{{ end }}
+    {{ with $formats.resume }}<link rel="alternate" type="application/json" href="{{ .Permalink }}" />{{ end }}
     {{ range $translations }}
       <link rel="alternate" hreflang="{{ .Language.Locale }}" href="{{ .Permalink }}" />
+    {{ end }}
+    {{ if .IsTranslated }}
+      <link rel="alternate" hreflang="x-default" href="{{ hugo.Sites.Default.Home.Permalink }}" />
     {{ end }}
   {{ end }}
 </head>
@@ -95,12 +98,17 @@
   {{ else if templates.Exists "partials/palette-preview.html" }}
     {{ partial "palette-preview.html" $paletteName }}
   {{ end }}
-  {{ partial "cv-header.html" (dict "cv" $cv "page" . "showColorModeToggle" $showColorModeToggle) }}
-  <main class="container">
-    {{ block "main" . }}{{ end }}
-
-    {{ partial "footer.html" . }}
+  <main>
+    <article aria-labelledby="cv-name">
+      {{ partial "cv-header.html" (dict "cv" $cv "page" . "showColorModeToggle" $showColorModeToggle) }}
+      <div class="container cv-sections">
+        {{ block "main" . }}{{ end }}
+      </div>
+    </article>
   </main>
+  <div class="container">
+    {{ partial "footer.html" . }}
+  </div>
   {{ if $isPDF }}
             </div>
           </div>

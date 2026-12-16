@@ -1,6 +1,7 @@
 profile:
   name: "Peter Gibbons"
   role: "Programmerer"
+  updated: "2026-12-15"
   location: "Austin, Texas"
   intro: "Jeg lager verktøy som gir folk mindre kontorarbeid."
   summary: "Hos Initech og Initrode jobbet jeg sammen med dem som leverte rapporter og reparerte skrivere. Når jeg så hvordan de jobbet, fant vi ofte et ledd vi kunne sløyfe."
@@ -50,8 +51,10 @@ earlier_experience:
 
 tag_sections:
   - title: "Verktøy"
+    id: "tools"
     tags: ["Perl", "SQL", "Unix-skall"]
   - title: "Metoder"
+    id: "methods"
     tags: ["Regresjonstesting", "Årsaksanalyse"]
 
 education:
@@ -67,6 +70,7 @@ projects:
 
 sections:
   - title: "Foredrag og verksteder"
+    id: "talks"
     entries:
       - title: "Hva betyr egentlig PC LOAD LETTER?"
         date: "2000-04"
@@ -75,6 +79,7 @@ sections:
         kind: "talk"
         role_ref: "initech"
   - title: "Utvalgte resultater"
+    id: "results"
     placement: highlights
     kind: work-highlight
     entries:

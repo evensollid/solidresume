@@ -22,6 +22,15 @@ other = "Skoða starfsreynslu hjá {{ .Company }}"
 [employer_reference_text]
 other = "Hjá {{ .Company }}"
 
+[cv_title]
+other = "Ferilskrá"
+
+[online_cv]
+other = "Ferilskrá á netinu"
+
+[updated]
+other = "Uppfært"
+
 [markdown_version]
 other = "Markdown"
 

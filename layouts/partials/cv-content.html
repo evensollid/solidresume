@@ -1,4 +1,5 @@
 {{ $cv := partialCached "util/cv.html" .Site.Language.Name .Site.Language.Name }}
+{{ $cv = merge $cv (partialCached "util/section-anchors.html" $cv .Site.Language.Name) }}
 {{ partial "profile-sections.html" $cv }}
 
 {{ with $cv.experience }}
@@ -65,7 +66,7 @@
 {{ end }}
 
 {{ range $cv.tag_sections }}
-  <section class="section tag-section">
+  <section class="section tag-section" id="{{ .anchor }}">
     <h2 class="section-title">{{ .title }}</h2>
     {{ partial "tag-list.html" (dict "items" .tags "class" "skills-list") }}
   </section>

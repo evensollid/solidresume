@@ -1,0 +1,37 @@
+{{- /* Reserve author-supplied IDs before deriving any from translated headings. */ -}}
+{{- $groups := dict "sections" .sections "tag_sections" .tag_sections -}}
+{{- $used := newScratch -}}
+{{- range $key, $items := $groups -}}
+  {{- range $i, $item := $items -}}
+    {{- if and (eq $key "sections") (not .entries) }}{{ continue }}{{ end -}}
+    {{- if isset . "id" -}}
+      {{- if not (and (eq (printf "%T" .id) "string") (findRE `^[\p{L}\p{N}][\p{L}\p{M}\p{N}_.-]*$` .id)) -}}
+        {{- errorf "SolidResume: invalid section id %v in data/cv/%s.%s[%d]. Start with a letter or number and use only letters, numbers, dots, underscores or hyphens." .id site.Language.Name $key $i -}}
+      {{- else if $used.Get .id -}}
+        {{- errorf "SolidResume: duplicate section id %q in data/cv/%s.%s[%d]." .id site.Language.Name $key $i -}}
+      {{- else -}}
+        {{- $used.Set .id true -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $anchored := newScratch -}}
+{{- range $key, $items := $groups -}}
+  {{- range $items -}}
+    {{- if and (eq $key "sections") (not .entries) }}{{ continue }}{{ end -}}
+    {{- $id := .id -}}
+    {{- if not $id -}}
+      {{- $words := findRE `[\p{L}\p{N}][\p{L}\p{M}\p{N}]*` (lower .title) -}}
+      {{- $base := string (delimit $words "-") | default "untitled" -}}
+      {{- $id = $base -}}
+      {{- range $i := len $used.Values -}}
+        {{- if not ($used.Get $id) }}{{ break }}{{ end -}}
+        {{- $id = printf "%s-%d" $base (add $i 2) -}}
+      {{- end -}}
+      {{- $used.Set $id true -}}
+    {{- end -}}
+    {{- $anchored.Add $key (slice (merge . (dict "anchor" (print "section-" $id)))) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $anchored.Values -}}

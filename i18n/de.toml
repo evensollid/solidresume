@@ -22,6 +22,15 @@ other = "Zur Berufserfahrung bei {{ .Company }}"
 [employer_reference_text]
 other = "Bei {{ .Company }}"
 
+[cv_title]
+other = "Lebenslauf"
+
+[online_cv]
+other = "Online-Lebenslauf"
+
+[updated]
+other = "Aktualisiert am"
+
 [markdown_version]
 other = "Markdown"
 

@@ -1,7 +1,8 @@
-{{- $format := .OutputFormats.Get "JSONResume" -}}
-{{- $meta := dict "language" .Language.Locale "canonical" $format.Permalink -}}
+{{- $format := .page.OutputFormats.Get "JSONResume" -}}
+{{- $meta := dict "language" .page.Language.Locale "canonical" $format.Permalink "source" .page.Site.Home.Permalink -}}
+{{- with .updated }}{{ $meta = merge $meta (dict "lastModified" .) }}{{ end -}}
 {{- $translations := slice -}}
-{{- range .Translations -}}
+{{- range .page.Translations -}}
   {{- $locale := .Language.Locale -}}
   {{- with .OutputFormats.Get "JSONResume" -}}
     {{- $translations = $translations | append (dict "language" $locale "url" .Permalink) -}}

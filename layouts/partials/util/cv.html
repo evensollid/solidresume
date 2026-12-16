@@ -20,5 +20,8 @@
   {{- $contacts = partial "util/legacy-contact.html" (dict "cv" $cv "lang" . "warn" $settings.jsonResume) -}}
 {{- end -}}
 {{- $metadata := partial "util/contact-metadata.html" (dict "contacts" $contacts "warn" $settings.jsonResume) -}}
-{{- $relations = merge $relations (dict "contact" $metadata "contactItems" $contacts.items) -}}
+{{- $relations = merge $relations (dict
+    "contact" $metadata "contactItems" $contacts.items
+    "image" (partial "util/profile-image.html" (dict "site" site "warn" $settings.jsonResume))
+    "updated" (partial "util/updated.html" $cv)) -}}
 {{- return (merge (dict "_solidresume" $relations) $cv) -}}

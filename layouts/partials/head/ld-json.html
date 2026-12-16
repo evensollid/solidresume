@@ -6,11 +6,39 @@
 {{ with $cv.profile.role }}
   {{ $person = merge $person (dict "jobTitle" .) }}
 {{ end }}
+{{ with or $cv.profile.summary $cv.profile.intro }}
+  {{ $person = merge $person (dict "description" .) }}
+{{ end }}
+{{ with $cv._solidresume.image }}
+  {{ $person = merge $person (dict "image" .) }}
+{{ end }}
 {{ with $cv.profile.company }}
   {{ $person = merge $person (dict "worksFor" (dict "@type" "Organization" "name" .)) }}
 {{ end }}
 {{ with $cv.profile.location }}
   {{ $person = merge $person (dict "homeLocation" (dict "@type" "Place" "name" .)) }}
+{{ end }}
+{{ $topics := $cv.core_competencies | default slice }}
+{{ range $cv.tag_sections }}{{ $topics = $topics | append .tags }}{{ end }}
+{{ with $cv.skills }}{{ $topics = $topics | append . }}{{ end }}
+{{ with uniq $topics }}
+  {{ $person = merge $person (dict "knowsAbout" .) }}
+{{ end }}
+{{ $languages := slice }}
+{{ range $cv.spoken_languages }}
+  {{ with strings.TrimSpace (.name | default "") }}{{ $languages = $languages | append . }}{{ end }}
+{{ end }}
+{{ with $languages }}
+  {{ $person = merge $person (dict "knowsLanguage" (uniq .)) }}
+{{ end }}
+{{ $schools := slice }}
+{{ range $cv.education }}
+  {{ with strings.TrimSpace (.school | default "") }}
+    {{ $schools = $schools | append (dict "@type" "EducationalOrganization" "name" .) }}
+  {{ end }}
+{{ end }}
+{{ with $schools }}
+  {{ $person = merge $person (dict "alumniOf" (uniq .)) }}
 {{ end }}
 {{ $contact := $cv._solidresume.contact }}
 {{ with $contact.email }}
@@ -35,4 +63,7 @@
   "inLanguage" .Language.Locale
   "mainEntity" $person
 }}
+{{ with $cv._solidresume.updated }}
+  {{ $page = merge $page (dict "dateModified" .) }}
+{{ end }}
 <script type="application/ld+json">{{ $page | jsonify | safeJS }}</script>

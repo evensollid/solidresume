@@ -2,7 +2,7 @@
 {{- $promoted := eq $section.placement "highlights" -}}
 {{- $list := or $promoted (eq $section.layout "list") -}}
 {{ with $section.entries }}
-<section class="section cv-section{{ if $promoted }} selected-results{{ end }}">
+<section class="section cv-section{{ if $promoted }} selected-results{{ end }}" id="{{ $section.anchor }}">
   <h2 class="section-title">{{ $section.title }}</h2>
   {{ if $list }}<ul class="section-entry-list{{ if $promoted }} result-list{{ end }}" role="list">{{ end }}
   {{ range . }}

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+{{ with or (.Site.GetPage "/_sitemapindex") (.Site.GetPage "/_sitemap") }}
+Sitemap: {{ .Permalink }}
+{{ end -}}

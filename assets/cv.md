@@ -16,7 +16,11 @@
 {{- define "cv-link" -}}
   {{- $label := or .label .name .url -}}
   {{- if .url -}}
-    [{{ template "cv-text" $label }}](<{{ replace (replace .url "<" "%3C") ">" "%3E" }}>)
+    {{- $href := strings.TrimSpace .url -}}
+    {{- with (try (urls.Parse $href)).Value -}}
+      {{- if not .IsAbs }}{{ $href = ((urls.Parse site.Home.Permalink).ResolveReference .).String }}{{ end -}}
+    {{- end -}}
+    [{{ template "cv-text" $label }}](<{{ replace (replace $href "<" "%3C") ">" "%3E" }}>)
   {{- else -}}
     {{ template "cv-text" $label }}
   {{- end -}}
@@ -189,3 +193,5 @@
 {{ range . }}
 - {{ template "cv-text" .name }}{{ with .level }} — {{ template "cv-text" . }}{{ end }}
 {{- end }}{{ end }}
+
+{{ template "cv-link" (dict "url" site.Home.Permalink "label" (i18n "online_cv")) }} · {{ site.Language.Locale }}{{ with ._solidresume.updated }} · {{ i18n "updated" }} {{ . }}{{ end }}

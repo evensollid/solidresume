@@ -4,8 +4,8 @@
 {{- $extra := partial "json-resume/sections.html" (dict "cv" $cv "lang" $lang) -}}
 {{- $resume := newScratch -}}
 {{- $resume.Set "$schema" "https://cdn.jsdelivr.net/npm/@jsonresume/schema@1.11.0/schema.json" -}}
-{{- $resume.Set "meta" (partial "json-resume-meta.html" .) -}}
-{{- $resume.Set "basics" (partial "json-resume/basics.html" (dict "cv" $cv "page" .)) -}}
+{{- $resume.Set "meta" (partial "json-resume-meta.html" (dict "page" . "updated" $cv._solidresume.updated)) -}}
+{{- $resume.Set "basics" (partial "json-resume/basics.html" $cv) -}}
 
 {{- range $i, $employer := $cv.experience -}}
   {{- $field := printf "%s.experience[%d]" $source $i -}}

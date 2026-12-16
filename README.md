@@ -23,7 +23,7 @@ SolidResume is an open-source [Hugo](https://gohugo.io/) theme that turns one YA
 ### Publish from a GitHub fork
 
 1. [Fork SolidResume](https://github.com/evensollid/solidresume/fork). In your fork, go to **Settings → Pages** and select **GitHub Actions** as the source. Enable workflows in **Actions** if prompted.
-2. Replace the sample [English CV](exampleSite/data/cv/en.yaml) and any other translations you want to publish in `exampleSite/data/cv/`. Update the [shared contact links](exampleSite/data/contact.yaml).
+2. Replace the sample [English CV](exampleSite/data/cv/en.yaml) and any other translations you want to publish in `exampleSite/data/cv/`. Set or remove `profile.updated` in each file and update the [shared contact links](exampleSite/data/contact.yaml).
 3. In [`exampleSite/config/_default/hugo.toml`](exampleSite/config/_default/hugo.toml), set the site title, remove unused languages and set `defaultContentLanguage` to one you kept. Replace `exampleSite/static/img/pgibbons.jpg` with your portrait or remove the `[params.author]` block to omit the photo.
 4. Choose a [palette](#modernresume) in the [configuration](#configuration). To hide the demo’s palette picker, remove `exampleSite/layouts/partials/palette-preview.html`.
 5. Commit to `main`. Open **Actions → Check and publish the example CV** and follow the deployment link when the workflow finishes. Later pushes to `main` update the site automatically.
@@ -98,6 +98,7 @@ profile:
   name: "Peter Gibbons"
   role: "Software Engineer"
   location: "Austin, TX"
+  updated: "2026-12-15"
   intro: "I build tools that get office work out of the way."
   summary: "I work with the people who file reports to find steps we can remove."
 
@@ -148,6 +149,7 @@ experience:
 
 sections:
   - title: "Selected results"
+    id: "results"
     placement: highlights
     entries:
       - title: "Reduced costs across two teams"
@@ -167,6 +169,7 @@ sections:
 ```
 
 - Give each section and entry a `title`. The other entry fields are optional. Use `layout: list` for compact bullets or `placement: highlights` for a list near the top of the CV.
+- Set `id: "results"` to make the section linkable at `#section-results`. You can reuse the same ID across translations. Within each language, IDs must be unique across `sections` and `tag_sections`. Without an ID, SolidResume uses the heading and adds a number for repeats. Set an explicit ID to keep shared links working when you rename a heading.
 - The first result links to the [Initech heading](https://evensollid.github.io/solidresume/#role-initech). The second links to [Chair, Anti-Printer-Jam Working Group](https://evensollid.github.io/solidresume/#role-initech-printers). Select a result or press Enter on its link to highlight the heading. Use Back to return to the result.
 - An employer ID requires a company name and a nonempty `roles` list. A role ID requires a role title. All IDs must be unique across employers and roles in the same language file. Start with a letter or digit, then use letters, digits, periods, underscores or hyphens.
 - Print, PDF and Markdown show “At Initech” beneath the first result and the role and employer beneath the second. The `kind` field controls the [JSON Resume export](#exporting-custom-sections).
@@ -238,7 +241,7 @@ To add Norwegian to an English site, create `data/cv/nb.yaml` with the Norwegian
 
 By default, English lives at the site root and Norwegian at `nb/`. To make Norwegian the default, set `defaultContentLanguage = "nb"`. To give every language its own subdirectory, set `defaultContentLanguageInSubdir = true`. Put these settings above all table headings in `hugo.toml`.
 
-The header links the translations. Each page has its own canonical URL, alternate language links and structured data describing the same person.
+The header links the translations. Each page has its own canonical URL, alternate language links and structured data describing the same person. On multilingual sites, the `x-default` link points to the default language.
 
 Built-in interface translations cover Chinese (`zh`), Danish (`da`), Dutch (`nl`), English (`en`), Finnish (`fi`), French (`fr`), German (`de`), Icelandic (`is`), Japanese (`ja`), Norwegian Bokmål (`nb`), Portuguese (`pt`), Spanish (`es`) and Swedish (`sv`). To add or override labels, create `i18n/<lang>.toml` using the [English strings](i18n/en.toml) as a guide.
 
@@ -253,7 +256,7 @@ Set these options under `[params]` in `hugo.toml`. Override them for one languag
 | `palette` | `"petrol"` | [Colors](#modernresume) for light and dark mode |
 | `showColorModeToggle` | `true` | Light and dark mode button in the header |
 | `author.image` | None | Portrait URL or a path relative to `static/` |
-| `siteDescription` | `profile.summary`, then `profile.intro` | Search and social sharing description |
+| `siteDescription` | Role, company and location followed by the introduction or summary | Search and social sharing description |
 | `employmentDateFormat` | `"month-year"` | [Employment dates](#employment-date-format) on screen and in print |
 | `pdfResume` | `true` | [PDF settings](#tailor-a-pdf) at `pdf/` and the **Customize PDF** link |
 | `printVersion` | `false` | **Print full CV** button when JavaScript is available |
@@ -264,6 +267,35 @@ Set these options under `[params]` in `hugo.toml`. Override them for one languag
 Use booleans for switches. Environment overrides also accept the strings `"true"` and `"false"`. Each enabled Markdown or JSON download has a footer link and an alternate link in the page metadata.
 
 When you remove a language or disable an export, build into a fresh directory or run `hugo --cleanDestinationDir` in a directory reserved for Hugo output. Make sure your host removes files that are no longer in the build.
+
+### Search and machine-readable CVs
+
+The page title uses your name, role and the local word for CV. Write a short `profile.intro` about the work you do, or set `siteDescription` per language for a custom search description. Your portrait also supplies the image for link previews.
+
+The HTML contains your complete CV without JavaScript. Its [ProfilePage metadata](https://developers.google.com/search/docs/appearance/structured-data/profile-page) describes your public profile, skills, schools and spoken languages. Each Markdown download links back to its HTML page, identifies its language and resolves relative links against that page.
+
+Set `profile.updated` to the day you last revised that translation, in `YYYY-MM-DD` format. The date appears in the HTML metadata, JSON-LD, sitemap and enabled downloads. Omit it to leave the date unspecified. Rebuilding the site never advances it.
+
+The example enables two optional outputs in `hugo.toml`. Put `enableRobotsTXT` above the first table. If you already configure `outputs.home`, add `"LLMs"` to its list to keep your existing formats.
+
+```toml
+enableRobotsTXT = true
+
+[outputs]
+home = ["HTML", "LLMs"]
+```
+
+- `llms.txt` lists the HTML pages and enabled Markdown and JSON downloads for all languages. Hugo places a copy next to each language’s home page. This optional directory is for tools that read it. [Google Search ignores it](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide).
+- `robots.txt` allows crawling and links to the sitemap when enabled. Crawlers check [the root of the host](https://developers.google.com/crawling/docs/robots-txt/create-robots-txt). For a GitHub Pages project at `https://username.github.io/my-cv/`, put crawler rules at `https://username.github.io/robots.txt` if you control it. You can also submit `https://username.github.io/my-cv/sitemap.xml` in Google Search Console.
+
+To allow ChatGPT search and opt out of OpenAI training crawls, copy the theme’s [robots template](layouts/robots.txt) to `layouts/robots.txt` in your site and add this group above the existing wildcard group. The wildcard still allows `OAI-SearchBot`. See [OpenAI’s crawler documentation](https://developers.openai.com/api/docs/bots).
+
+```text
+User-agent: GPTBot
+Disallow: /
+```
+
+Crawl rules cannot keep a public CV private. Only publish contact details you want to share.
 
 ### ModernResume
 
@@ -283,7 +315,7 @@ For custom colors, copy a [palette file](data/modernresume_palettes) to the same
 
 ## JSON Resume export
 
-Set `jsonResume = true` under `[params]` to publish a machine-readable [JSON Resume](https://jsonresume.org/schema) for each language. [View the demo export](https://evensollid.github.io/solidresume/resume.json). Each file links to itself in `meta.canonical` and to other available translations in `meta.translations`.
+Set `jsonResume = true` under `[params]` to publish a machine-readable [JSON Resume](https://jsonresume.org/schema) for each language. [View the demo export](https://evensollid.github.io/solidresume/resume.json). Each file links to itself in `meta.canonical`, to its HTML page in `meta.source` and to available JSON translations in `meta.translations`. If supplied, `profile.updated` becomes `meta.lastModified`.
 
 | CV data | JSON Resume output |
 | --- | --- |
@@ -333,6 +365,8 @@ Set `kind` on a section or override it on an individual entry. This lets you cho
 | `free` (default) | Skips the standard JSON Resume fields. Use this to opt out of an inherited kind. |
 
 Sections with `placement: highlights` also appear in `custom.solidresume.highlights`, including `free` entries. Each group keeps its title, kind and ordered entries. Entries retain their title, kind, date, context, summary, `role_ref` and links.
+
+To resolve a `role_ref`, look for `custom.solidresume.id` or `custom.solidresume.employerId` on a `work` item. Grouped positions keep their individual IDs in `custom.solidresume.roles[].id`. The same reference links to `#role-<id>` on the HTML page.
 
 When exporting one job per role, there’s no shared `work` item. Employer references stay in selected results, and SolidResume leaves employer-wide highlights out of individual roles. Set [`json_resume_group`](#grouped-employment-in-json-resume) to include them in `work`.
 

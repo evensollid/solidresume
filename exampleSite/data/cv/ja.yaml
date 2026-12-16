@@ -1,6 +1,7 @@
 profile:
   name: "ピーター・ギボンズ"
   role: "ソフトウェアエンジニア"
+  updated: "2026-12-15"
   location: "テキサス州オースティン"
   intro: "職場の事務作業を減らすためのツールを開発しています。"
   summary: "イニテックとイニトロードで、報告書を提出する社員やプリンタの修理担当者と仕事をしてきました。現場で手順を一緒にたどると、省ける作業が見えてきます。"
@@ -50,8 +51,10 @@ earlier_experience:
 
 tag_sections:
   - title: "ツール"
+    id: "tools"
     tags: ["Perl", "SQL", "Unixシェル"]
   - title: "手法"
+    id: "methods"
     tags: ["回帰テスト", "根本原因分析"]
 
 education:
@@ -67,6 +70,7 @@ projects:
 
 sections:
   - title: "講演・ワークショップ"
+    id: "talks"
     entries:
       - title: "「PC LOAD LETTER」ってどういう意味？"
         date: "2000-04"
@@ -75,6 +79,7 @@ sections:
         kind: "talk"
         role_ref: "initech"
   - title: "主な成果"
+    id: "results"
     placement: highlights
     kind: work-highlight
     entries:

@@ -22,6 +22,15 @@ other = "Go to work experience at {{ .Company }}"
 [employer_reference_text]
 other = "At {{ .Company }}"
 
+[cv_title]
+other = "CV"
+
+[online_cv]
+other = "Online CV"
+
+[updated]
+other = "Updated"
+
 [markdown_version]
 other = "Markdown"
 

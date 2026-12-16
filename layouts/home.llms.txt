@@ -1,0 +1,18 @@
+{{- /* A small directory of public CV formats. Each translation controls its own exports. */ -}}
+{{- $cv := partialCached "util/cv.html" .Language.Name .Language.Name -}}
+# {{ replaceRE `\s+` " " $cv.profile.name }}
+{{ with or $cv.profile.intro $cv.profile.role }}
+> {{ replaceRE `\s+` " " . }}
+{{ end }}
+{{- range .AllTranslations }}
+{{- $formats := partial "util/export-formats.html" . }}
+## {{ .Language.Locale }}
+
+- [{{ i18n "online_cv" }}]({{ .Permalink }})
+{{- with $formats.markdown }}
+- [Markdown]({{ .Permalink }})
+{{- end }}
+{{- with $formats.resume }}
+- [JSON Resume]({{ .Permalink }})
+{{- end }}
+{{ end -}}

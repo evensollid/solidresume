@@ -22,6 +22,15 @@ other = "Siirry työkokemukseen ({{ .Company }})"
 [employer_reference_text]
 other = "Työnantaja · {{ .Company }}"
 
+[cv_title]
+other = "Ansioluettelo"
+
+[online_cv]
+other = "Ansioluettelo verkossa"
+
+[updated]
+other = "Päivitetty"
+
 [markdown_version]
 other = "Markdown"
 
