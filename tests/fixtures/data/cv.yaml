@@ -106,6 +106,10 @@ ja:
   profile:
     <<: *profile
     name: ピーター・ギボンズ
+  core_competencies:
+    - { label: 報告業務の自動化, icon: report-analytics }
+    - { label: 既存業務システムの保守, icon: database-cog }
+    - { label: オフィス機器の障害調査, icon: printer }
   experience:
     - <<: *employer
       roles:

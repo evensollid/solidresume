@@ -259,6 +259,56 @@ test('the visible main text contains the complete CV without JavaScript', async 
   assert.equal((await result.innerText()).trim(), 'Tolv skrivere tilbake i bruk');
 });
 
+test('competency labels stand out from tool and experience tags in both color modes', async t => {
+  const page = await openPage(t, { url: home });
+  const appearance = selector => page.locator(selector).first().evaluate(el => {
+    const style = getComputedStyle(el);
+    return { font: style.fontFamily, size: parseFloat(style.fontSize), weight: Number(style.fontWeight),
+      fill: style.backgroundColor, border: parseFloat(style.borderTopWidth) };
+  });
+  for (const colorScheme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme });
+    const label = await appearance('.competency-list li');
+    assert.match(label.font, /\bInter\b/i);
+    assert.equal(label.border, 0);
+    for (const selector of ['.experience-tags li', '.skills-list li']) {
+      const tag = await appearance(selector);
+      assert.match(tag.font, /JetBrains Mono/i);
+      assert.ok(tag.border > 0 && tag.fill !== label.fill);
+      assert.ok(label.size > tag.size && label.weight > tag.weight);
+    }
+  }
+});
+
+test('competencies wrap on narrow screens and stay text-only in print and PDF', async t => {
+  for (const url of [home, base + 'ja/']) {
+    const page = await openPage(t, { url });
+    const list = page.locator('.competency-list');
+    const labels = () => list.locator('li').evaluateAll(items => items.map(item => item.innerText.trim()));
+    const expected = await labels();
+    assert.equal(await list.locator('svg:visible').count(), url === home ? 0 : 3);
+    await page.emulateMedia({ media: 'print' });
+    assert.equal(await list.locator('svg:visible').count(), 0);
+    assert.deepEqual(await labels(), expected);
+    await page.emulateMedia({ media: 'screen' });
+    await list.evaluate(el => {
+      const items = [...el.children];
+      for (let i = items.length; i < 15; i++) el.append(items[i % items.length].cloneNode(true));
+      el.lastElementChild.lastElementChild.append('LongUnbrokenCompetency'.repeat(4));
+      return document.fonts.ready;
+    });
+    for (const width of [320, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      assert.ok(await list.evaluate(el => el.scrollWidth <= el.clientWidth));
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
+    await page.goto(url + 'pdf/');
+    await waitForCounter(page);
+    assert.equal(await list.locator('svg').count(), 0);
+    assert.deepEqual(await labels(), expected);
+  }
+});
+
 test('footer dots separate only visible export options', async t => {
   const page = await openPage(t, { url: home });
   const options = page.locator('.cv-exports > :visible');

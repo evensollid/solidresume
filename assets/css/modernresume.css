@@ -174,12 +174,6 @@ body {
   padding: 0;
   list-style: none;
 }
-.competency-list > li { display: inline; }
-.competency-list > li + li::before {
-  content: "·" / "";
-  padding-inline: .5em;
-  color: var(--muted);
-}
 .earlier-roles li {
   display: flex;
   justify-content: space-between;

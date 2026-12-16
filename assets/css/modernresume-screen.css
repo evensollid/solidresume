@@ -78,6 +78,48 @@
   .selected-results .result-list { max-width: 72ch; margin-block: 0; }
   .selected-results .result-list > li + li { margin-block-start: .7rem; }
   .selected-results .result-list > li:first-child { margin-block-start: 0; }
+
+  /* Give areas of expertise more weight than the small, outlined tool tags. */
+  .competency-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .55em;
+    font-weight: 570;
+    line-height: 1.4;
+    letter-spacing: -.01em;
+  }
+  .competency-list li { min-inline-size: 0; text-wrap: balance; }
+  .competency-list:not(.competency-list--icons) li {
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    padding: .42em .76em;
+    border-radius: .35rem;
+    background: color-mix(in srgb, var(--accent) 13%, var(--bg));
+    color: color-mix(in srgb, var(--accent) 53%, var(--fg));
+  }
+  .competency-list--icons {
+    display: grid;
+    gap: 1em 1.5em;
+    letter-spacing: normal;
+  }
+  .competency-list--icons li {
+    display: flex;
+    gap: .75em;
+    align-items: center;
+  }
+  .competency-list--icons svg {
+    flex: none;
+    width: 1.5em;
+    height: 1.5em;
+    color: var(--accent);
+    stroke-width: 1.75;
+  }
+  .competency-list:has(> :nth-child(4)) { font-size: .95rem; }
+  .competency-list--icons:has(> :nth-child(4)) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15em), 1fr));
+    font-weight: 510;
+  }
+
   .employer + .employer { margin-block-start: 1.625rem; padding-block-start: 1.625rem; }
   .role { margin-block-start: .9rem; }
   .role + .role { margin-block-start: 2rem; }
@@ -115,6 +157,20 @@
 
 @media screen and (min-width: 40rem) {
   :root { --headline-size: 1.25rem; }
+  .competency-list--icons:not(:has(> :nth-child(4))) {
+    grid-template-columns: repeat(auto-fit, minmax(28%, 1fr));
+    font-size: 1.0625rem;
+  }
+  .competency-list--icons:not(:has(> :nth-child(4))) li {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .52em;
+  }
+  .competency-list--icons:not(:has(> :nth-child(4))) svg {
+    width: 1.9em;
+    height: 1.9em;
+    margin-inline-start: -.1em;
+  }
   .profile-role {
     text-wrap: wrap;
     text-wrap: pretty;

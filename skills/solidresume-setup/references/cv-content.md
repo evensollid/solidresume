@@ -62,11 +62,12 @@ spoken_languages:
 - For several positions with one employer, replace the top-level `role` with a `roles` list. Give each role its own title and dates. Keep only shared details on the employer. Preserve legitimate overlaps.
 - A `role_ref` must resolve in this language's `experience` to a titled position or a named employer with a nonempty `roles` list. Keep IDs stable and unique across employers and roles. Use short strings starting with a letter or digit, followed by letters, digits, hyphens, dots or underscores.
 - `earlier_experience` displays only role, company and dates. Before shortening an existing job, explain which details would disappear and agree how to handle incoming links. Keep it detailed if a result should still point to it.
-- `placement: highlights` puts results near the top. A link jumps to the job on the web and shows its context in print. For JSON Resume, `kind: work-highlight` requires a `role_ref`. Omit that kind for unlinked results or set `kind: free` to override a section's `work-highlight`. Employer-wide results enter the standard work history only with `json_resume_group`. Core competencies are plain strings without links.
+- `placement: highlights` puts results near the top. A link jumps to the job on the web and shows its context in print. For JSON Resume, `kind: work-highlight` requires a `role_ref`. Omit that kind for unlinked results or set `kind: free` to override a section's `work-highlight`. Employer-wide results enter the standard work history only with `json_resume_group`.
 
 ### Other fields
 
 - `profile.intro` appears under the name. `profile.summary` supplies About. Optional `profile.company` and `profile.location` are public. If using `profile.updated`, give the actual revision date of that translation in `YYYY-MM-DD`. Clear sample dates.
+- Use plain strings for `core_competencies` by default. From v1.2.0, each item can instead have a `label` and a Tabler Outline `icon`. Give every item a valid icon to use the icon layout. Preserve icon names when translating labels and check Hugo’s build warnings.
 - Use `projects` for items with `name`, `url` and `summary`. Use `skills` for a single text list or `tag_sections` with `title` and `tags` for named groups.
 - For other work, use `sections` with a localized `title` and titled `entries`. Entries can include `date`, `context`, `summary` and `links` with `label` and `url`. Set `kind` on a section or entry for JSON Resume (`talk`, `publication`, `award`, `certificate` or `free`). Keep explicit section IDs unique across `sections` and `tag_sections`.
 

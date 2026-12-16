@@ -15,6 +15,16 @@
 {{ with .core_competencies }}
 <section class="section" id="core-competencies">
   <h2 class="section-title">{{ i18n "core_competencies" }}</h2>
-  {{ partial "tag-list.html" (dict "items" . "class" "competency-list") }}
+  {{ $icons := and (ne page.Type "solidresume-pdf") $._solidresume.competencyIcons }}
+  <ul class="competency-list{{ if $icons }} competency-list--icons{{ end }}" role="list">
+    {{ range $i, $label := . }}
+      <li>
+        {{/* Preserve word boundaries in minified HTML without indenting the first line. */}}
+        {{- if $i }}<span hidden>&thinsp;</span>{{ end -}}
+        {{- if $icons }}{{ index $icons $i }}{{ end -}}
+        <span>{{ $label }}</span>
+      </li>
+    {{ end }}
+  </ul>
 </section>
 {{ end }}

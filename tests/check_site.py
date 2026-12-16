@@ -1473,6 +1473,83 @@ class SiteTests(unittest.TestCase):
             self.assertEqual(resume["meta"]["source"], home)
             self.assertIn("/resume.md", [a["href"] for a in Page(host / "index.html").attributes("a")])
 
+    def test_core_competencies_across_formats(self):
+        site = self.standalone()
+        config = site / "hugo.toml"
+        settings = config.read_text() + "[params]\njsonResume = true\n"
+        labels = ["Reporting", "R&D"]
+        with_icons = [{"label": " Reporting ", "icon": " report "}, {"label": "R&D", "icon": "book"},
+                      {"label": " "}, "Reporting"]
+        for items, icons, minified in [
+            ([" Reporting ", "R&D", "", "Reporting"], False, True),
+            ([{"label": "Reporting"}, {"label": "R&D", "icon": " "}], False, True),
+            (with_icons, True, True),
+            (with_icons, True, False),
+        ]:
+            with self.subTest(items=items, minified=minified):
+                config.write_text(settings + ("" if minified else "[minify]\ndisableHTML = true\n"))
+                cv = {"profile": {"name": "Alex"}, "core_competencies": items}
+                (site / "data/cv/en.json").write_text(json.dumps(cv))
+                build = self.build(site)
+                self.assertEqual(build.returncode, 0, build.stdout)
+                for view in ("index.html", "pdf/index.html"):
+                    path = self.output / view
+                    section = Page(path, section_id="core-competencies")
+                    self.assertEqual(section.content, ["Core competencies", *labels])
+                    listing = section.attributes("ul")[0]
+                    self.assertEqual(listing.get("role"), "list")
+                    classes = listing["class"].split()
+                    self.assertIn("competency-list", classes)
+                    show_icons = icons and view == "index.html"
+                    self.assertEqual("competency-list--icons" in classes, show_icons)
+                    self.assertEqual(len(section.attributes("svg")), len(labels) if show_icons else 0)
+                    for svg in section.attributes("svg"):
+                        self.assertEqual(svg.get("aria-hidden"), "true")
+                    body = re.search(r'<ul\b[^>]*\bcompetency-list\b[^>]*>(.*?)</ul>', path.read_text(), re.S)
+                    text = unescape(re.sub(r'<[^>]+>', '', body[1]))
+                    self.assertEqual(" ".join(text.split()), "Reporting R&D")
+                person = Page(self.output / "index.html").structured_data()["mainEntity"]
+                self.assertEqual(person["knowsAbout"], labels)
+                self.assertIn("## Core competencies\n\nReporting · R&D\n", (self.output / "resume.md").read_text())
+                resume = json.loads((self.output / "resume.json").read_text())
+                self.assertEqual(resume["skills"], [{"name": label} for label in labels])
+
+    def test_core_competency_icon_fallback(self):
+        site = self.standalone()
+        for item, reason in [
+            ("Research", "Research"),
+            ({"label": "Research", "icon": "missing-icon"}, "missing-icon"),
+        ]:
+            with self.subTest(item=item):
+                cv = {"profile": {"name": "Alex"},
+                      "core_competencies": [{"label": "Reporting", "icon": "report"}, item]}
+                (site / "data/cv/en.json").write_text(json.dumps(cv))
+                build = self.build(site, report=True)
+                self.assertEqual(build.returncode, 0, build.stdout)
+                warnings = [line for line in build.stdout.splitlines() if "core_competencies" in line]
+                self.assertEqual(len(warnings), 1, build.stdout)
+                self.assertIn("data/cv/en", warnings[0])
+                self.assertIn(reason, warnings[0])
+                section = Page(self.output / "index.html", section_id="core-competencies")
+                self.assertEqual(section.content, ["Core competencies", "Reporting", "Research"])
+                self.assertNotIn("competency-list--icons", section.attributes("ul")[0]["class"].split())
+                self.assertFalse(section.attributes("svg"))
+
+    def test_invalid_core_competencies(self):
+        site = self.standalone()
+        for items, field in [
+            ("Reporting", "core_competencies"), ([42], "core_competencies[0]"),
+            ([{"icon": "report"}], "core_competencies[0].label"),
+            ([{"label": False}], "core_competencies[0].label"),
+            ([{"label": "Reporting", "icon": 42}], "core_competencies[0].icon"),
+        ]:
+            with self.subTest(items=items):
+                cv = {"profile": {"name": "Alex"}, "core_competencies": items}
+                (site / "data/cv/en.json").write_text(json.dumps(cv))
+                build = self.build(site)
+                self.assertNotEqual(build.returncode, 0, build.stdout)
+                self.assertIn(f"data/cv/en.{field}", build.stdout)
+
     def test_blank_summary_and_standalone_skills_across_formats(self):
         site = self.standalone()
         with (site / "hugo.toml").open("a") as config:

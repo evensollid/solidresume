@@ -1,0 +1,47 @@
+{{- /* Keep the ordered text list for every export. Only the web page uses the SVGs. */ -}}
+{{- $labels := slice -}}
+{{- $icons := slice -}}
+{{- $missing := "" -}}
+{{- $unknown := "" -}}
+{{- if not (reflect.IsSlice .items) -}}
+  {{- errorf "SolidResume: %s must be a list of text labels or entries with label and icon." .field -}}
+{{- else -}}
+  {{- range $i, $item := .items -}}
+    {{- $label := $item -}}
+    {{- $icon := "" -}}
+    {{- if reflect.IsMap $item -}}
+      {{- $label = $item.label -}}
+      {{- if ne (printf "%T" $label) "string" -}}
+        {{- errorf "SolidResume: %s[%d].label must be text." $.field $i -}}
+        {{- continue -}}
+      {{- end -}}
+      {{- if isset $item "icon" -}}
+        {{- if ne (printf "%T" $item.icon) "string" -}}
+          {{- errorf "SolidResume: %s[%d].icon must be a Tabler Outline icon name." $.field $i -}}
+          {{- continue -}}
+        {{- end -}}
+        {{- $icon = strings.TrimSpace $item.icon -}}
+      {{- end -}}
+    {{- else if ne (printf "%T" $item) "string" -}}
+      {{- errorf "SolidResume: %s[%d] must be text or an entry with a label." $.field $i -}}
+      {{- continue -}}
+    {{- end -}}
+    {{- $label = strings.TrimSpace $label -}}
+    {{- if or (not $label) (in $labels $label) }}{{ continue }}{{ end -}}
+    {{- $labels = $labels | append $label -}}
+    {{- if $icon -}}
+      {{- with partialCached "contact-icon.html" $icon $icon -}}
+        {{- $icons = $icons | append . -}}
+      {{- else -}}
+        {{- $unknown = printf "unknown Tabler Outline icon %q for %q" $icon $label -}}
+      {{- end -}}
+    {{- else if not $missing -}}
+      {{- $missing = printf "missing icon for %q" $label -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if or $unknown (and $icons $missing) -}}
+  {{- warnf "SolidResume: %s: %s. Showing all competencies as labels. Give each item a valid icon or omit all icons." .field (or $unknown $missing) -}}
+  {{- $icons = slice -}}
+{{- end -}}
+{{- return (dict "labels" $labels "icons" $icons) -}}

@@ -144,9 +144,42 @@ earlier_experience:
     end: "1997-05"
 ```
 
-- Put your main areas of work in `core_competencies`. Use `summary` on each role for its scope, `bullets` for contributions and `tags` for tools or responsibilities. Double asterisks in bullets add bold text on the web, in print and in Markdown.
+- Put your main areas of work in [`core_competencies`](#core-competencies). Use `summary` on each role for its scope, `bullets` for contributions and `tags` for tools or responsibilities. Double asterisks in bullets add bold text on the web, in print and in Markdown.
 - For several positions at one employer, replace `role` with a `roles` list. Put shared dates, descriptions, bullets and tags on the employer, then add the details of each role in the order you want. Dates can overlap. An optional `roles_heading` introduces the list. See the [grouped roles example](#grouped-employment-in-json-resume).
 - Use `earlier_experience` for a compact list of older jobs with just the role, employer and dates.
+
+### Core competencies
+
+SolidResume chooses the layout from each language’s CV data. You don’t need a setting in `hugo.toml`.
+
+**Text labels** are the default in the [demo](https://evensollid.github.io/solidresume/). Their larger type and tinted backgrounds distinguish your main areas of work from the smaller, outlined tags for tools and methods.
+
+![Three core competencies shown as filled labels in the Petrol palette](exampleSite/screenshots/competencies-labels.png)
+
+```yaml
+core_competencies:
+  - "Automating reporting workflows"
+  - "Maintaining legacy applications"
+  - "Diagnosing recurring equipment faults"
+```
+
+**Icons with text** appear when every entry has a `label` and a valid [Tabler Outline](https://tabler.io/icons) `icon`. On wider screens, up to three competencies get larger icons above the text. Longer lists and narrow screens use smaller icons beside the text.
+
+![The same competencies with report, database and printer icons above the text](exampleSite/screenshots/competencies-icons.png)
+
+```yaml
+core_competencies:
+  - label: "Automating reporting workflows"
+    icon: report-analytics
+  - label: "Maintaining legacy applications"
+    icon: database-cog
+  - label: "Diagnosing recurring equipment faults"
+    icon: printer
+```
+
+If only some entries have icons or Hugo can’t find an icon, it warns you and displays the entire list as text labels. Fix the missing or unknown name before publishing with `--panicOnWarning`, which treats warnings as build failures.
+
+Both layouts use the same compact text list in print and PDF. Markdown, JSON Resume and structured data keep the labels without icon names.
 
 ### Employment date format
 

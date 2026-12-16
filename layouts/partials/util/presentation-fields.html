@@ -10,12 +10,13 @@
     {{- end -}}
   {{- end -}}
 {{- end -}}
-{{- range $key := slice "core_competencies" "skills" -}}
-  {{- $values := index $.cv $key -}}
-  {{- if ne $values nil -}}
-    {{- $items := partial "util/presentation-tags.html" (dict "items" $values "field" (print $source "." $key)) -}}
-    {{- $fields = merge $fields (dict $key $items) -}}
-  {{- end -}}
+{{- if ne .cv.core_competencies nil -}}
+  {{- $items := partial "util/core-competencies.html" (dict "items" .cv.core_competencies "field" (print $source ".core_competencies")) -}}
+  {{- $fields = merge $fields (dict "core_competencies" $items.labels "_solidresume" (dict "competencyIcons" $items.icons)) -}}
+{{- end -}}
+{{- if ne .cv.skills nil -}}
+  {{- $items := partial "util/presentation-tags.html" (dict "items" .cv.skills "field" (print $source ".skills")) -}}
+  {{- $fields = merge $fields (dict "skills" $items) -}}
 {{- end -}}
 {{- if ne .cv.tag_sections nil -}}
   {{- $sections := slice -}}
