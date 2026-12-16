@@ -81,8 +81,8 @@
   .employer + .employer { margin-block-start: 1.625rem; padding-block-start: 1.625rem; }
   .role { margin-block-start: .9rem; }
   .role + .role { margin-block-start: 2rem; }
-  .description { max-width: 60ch; }
   .description p { margin-block-start: .3rem; }
+  .description > .result-list { box-sizing: border-box; max-width: 65ch; }
   .description .result-list,
   .description:has(> .result-list) + .experience-tags { margin-block-start: 1rem; }
   .list.result-list > li + li { margin-block-start: .45rem; }
