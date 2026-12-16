@@ -918,12 +918,15 @@ test('PDF return corrects a late fragment jump unless the reader has started scr
     await page.keyboard.press('Enter');
     await waitForCounter(page);
 
-    // Simulate the browser aligning the footer to the bottom after the fonts load.
+    // Simulate a late native fragment jump that ignores the saved scroll margin.
+    // WebKit can repeat this jump, so every native jump must use the same alignment.
     await page.addInitScript(stop => window.addEventListener('pageshow', async () => {
       await document.fonts.ready;
       requestAnimationFrame(() => {
         if (stop) window.dispatchEvent(new WheelEvent('wheel'));
-        scrollTo(0, document.documentElement.scrollHeight);
+        const target = document.querySelector(':target');
+        target.style.scrollMarginTop = '0px';
+        target.scrollIntoView();
         window.footerY = scrollY;
       });
     }), interrupted);
