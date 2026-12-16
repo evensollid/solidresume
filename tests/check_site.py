@@ -707,7 +707,7 @@ class SiteTests(unittest.TestCase):
         build = self.build(site)
         self.assertEqual(build.returncode, 0, build.stdout)
         page = Page(self.output / "index.html")
-        self.check_modernresume_palette(page, "#286983", "#26233a")
+        self.check_modernresume_palette(page, "#286983", "#123a4a")
         self.check_color_mode_toggle(page, True)
         self.assertNotIn("palette-preview", [attrs.get("id") for _, attrs in page.elements])
         self.assertFalse(any("palette-preview" in attrs.get(key, "") for _, attrs in page.elements
@@ -748,9 +748,9 @@ class SiteTests(unittest.TestCase):
             ("en", "skog", "#203c25", "#1d3a24"),
             ("nb", "kobber", "#815e46", "#3e3128"),
             ("de", "lavendel", "#8839ef", "#313244"),
-            ("sv", "petrol", "#286983", "#26233a"),
+            ("sv", "petrol", "#286983", "#123a4a"),
             ("da", "mono", "#202020", "#242424"),
-            ("fr", "", "#286983", "#26233a"),
+            ("fr", "", "#286983", "#123a4a"),
         ]
         with (site / "hugo.toml").open("a") as config:
             config.write('[params]\npalette = "skog"\n')
@@ -772,7 +772,7 @@ class SiteTests(unittest.TestCase):
         site = self.standalone()
         (site / "data/cv/en.yaml").write_text("profile:\n  name: Alex\n")
         palette = Path("data/modernresume_palettes/petrol.yaml")
-        colors = (ROOT / palette).read_text().replace("#286983", "#124578").replace("#26233a", "#342178")
+        colors = (ROOT / palette).read_text().replace("#286983", "#124578").replace("#123a4a", "#342178")
         (site / palette).parent.mkdir()
         (site / palette).write_text(colors)
         build = self.build(site)
@@ -789,7 +789,7 @@ class SiteTests(unittest.TestCase):
         (site / palette).unlink()
         build = self.build(site)
         self.assertEqual(build.returncode, 0, build.stdout)
-        self.check_modernresume_palette(Page(self.output / "index.html"), "#476921", "#26233a")
+        self.check_modernresume_palette(Page(self.output / "index.html"), "#476921", "#123a4a")
 
     def test_unknown_palette_identifies_setting_and_value(self):
         site = self.standalone()
