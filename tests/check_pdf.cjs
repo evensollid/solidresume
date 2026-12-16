@@ -906,6 +906,40 @@ test('Back to CV and Escape return to the export link across PDF jumps and reloa
   }
 });
 
+test('PDF return corrects a late fragment jump unless the reader has started scrolling', async t => {
+  for (const interrupted of [false, true]) {
+    const page = await openPage(t, { url: home });
+    await page.evaluate(() => document.fonts.ready);
+    const y = await page.locator('#pdf-customize').evaluate(link => {
+      link.scrollIntoView({ block: 'end' });
+      link.focus({ preventScroll: true });
+      return scrollY;
+    });
+    await page.keyboard.press('Enter');
+    await waitForCounter(page);
+
+    // Simulate the browser aligning the footer to the bottom after the fonts load.
+    await page.addInitScript(stop => window.addEventListener('pageshow', async () => {
+      await document.fonts.ready;
+      requestAnimationFrame(() => {
+        if (stop) window.dispatchEvent(new WheelEvent('wheel'));
+        scrollTo(0, document.documentElement.scrollHeight);
+        window.footerY = scrollY;
+      });
+    }), interrupted);
+    await page.locator('.pdf-back').click();
+    await page.waitForURL(home + '#pdf-customize');
+    await page.waitForFunction(() => window.footerY !== undefined);
+    const result = await page.evaluate(async () => {
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      return { bottom: window.footerY, restored: scrollY };
+    });
+    assert.ok(result.bottom > y + 1);
+    const expected = interrupted ? result.bottom : y;
+    assert.ok(Math.abs(result.restored - expected) <= 1, `expected ${expected}, got ${result.restored}`);
+  }
+});
+
 test('mobile A4 view, per-language choices, Escape and direct print work under CSP', async t => {
   const page = await openPage(t, { width: 390 });
   await waitForCounter(page);
